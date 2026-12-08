@@ -1,0 +1,7 @@
+OpenArm 2.0 and 1.0 description files (Apache License 2.0)
+
+Copied from https://github.com/enactic/openarm_description (commit 8cc96e5f103463cb0142ff593e6d9cf08bafced8 for 2.0,
+commit 38c64af1dd6f3bc246883754875cbb4259dce0fc for v1.urdf) and https://github.com/enactic/openarm_driver (commit
+5c73d835b31875057695f1b8688e0bf9c0bf87b0), each file under its own header: Copyright 2026 Enactic, Inc., licensed
+under the Apache License, Version 2.0 (LICENSE beside this file). v2.urdf and v1.urdf are changed: their visual and
+collision shapes were removed (SOURCE.txt says how).

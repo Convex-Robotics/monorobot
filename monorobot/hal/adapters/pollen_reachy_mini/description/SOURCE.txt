@@ -1,0 +1,33 @@
+The Reachy Mini joint limits the driver reads, written from the maker's package, and its licence.
+
+Package:    reachy_mini 1.14.0 (Pollen Robotics, Apache License 2.0)
+Wheel:      https://files.pythonhosted.org/packages/2a/c3/d730d3cc35db95e189238056ca8fa18e4f208b7b8ca5eb1147cbbc9ae113/reachy_mini-1.14.0-py3-none-any.whl
+Read:       2026-11-12, as a zip file; none of its code was imported or run
+
+SHA-256 of each file as downloaded:
+  reachy_mini-1.14.0-py3-none-any.whl                      7fc5fb12d209d59ee053590ac43f13ee712c9906793b00f733bef67f554f77b9
+  reachy_mini/descriptions/reachy_mini/urdf/robot.urdf     0a95c5e5506019e1f049d8b9ea9d9c5af941824d8579afc32c08547375b6b744
+  reachy_mini-1.14.0.dist-info/licenses/LICENSE            1cd66cd7ef50bb247f43d247f7c2a3259a600d951170e778d75c9278e5680f03
+
+SHA-256 of each file here:
+  reachy_mini_joints.urdf  4a9934a5bf511651f1bfbc724f42e99518ed6895367581d9a1ac4525f909a18a
+  LICENSE                  1cd66cd7ef50bb247f43d247f7c2a3259a600d951170e778d75c9278e5680f03
+
+reachy_mini_joints.urdf is written by scripts/derive_reachy_mini_urdf.py from robot.urdf: the nine joints a motor
+turns (yaw_body, stewart_1 to stewart_6, right_antenna, left_antenna), each with its name, type, parent, child and
+<limit> as the maker wrote them, and an empty <link> for each link they name. No mesh, no origin, no inertia and no
+passive joint is kept. LICENSE is the wheel's, unchanged.
+
+What the driver takes from where:
+  body_yaw  yaw_body's limit here, -2.79253..2.79253 rad (160 degrees each way).
+  antenna   right_antenna's and left_antenna's limits here, -pi..pi rad (the same for both).
+  yaw       the head's yaw from the body's, at most 65 degrees each way: max_relative_yaw=np.deg2rad(65) in
+            reachy_mini/kinematics/analytical_kinematics.py:88 of the same wheel (SHA-256 of that file
+            602b522febefa6c465be6cd92ba7934e0d4837cc6b7052bfbb3c6229eacbc942), the daemon's own solver; its next
+            line bounds the body to max_body_yaw=np.deg2rad(160), as yaw_body above.
+  roll, pitch  -40..40 degrees each: the "Safety Limits" table of docs/source/SDK/core-concept.md of
+            https://github.com/pollen-robotics/reachy_mini, main branch, read 2026-11-12 from
+            https://raw.githubusercontent.com/pollen-robotics/reachy_mini/main/docs/source/SDK/core-concept.md
+            (SHA-256 18c70253952bfca11b5cae2f1c87610ac076fb249816938cfb6c0ac3c2e811a1). The same table says head
+            yaw -180..180, body yaw -160..160 and at most 65 degrees between the head's yaw and the body's.
+The stewart_* limits are kept for reference; the daemon turns a head pose into those six motors itself.

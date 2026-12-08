@@ -1,0 +1,51 @@
+The RB-Y1 A and M joints, from the robot descriptions in the maker's SDK.
+
+Source:   https://github.com/RainbowRobotics/rby1-sdk
+Commit:   300a585c297d1bdf8554312c3a1659610a9823f5 (version 0.10.1)
+Read:     2026-11-14
+Licence:  Apache-2.0, Copyright (c) Rainbow Robotics; the upstream LICENSE and NOTICE files, copied unchanged
+          beside this file.
+
+Each *_joints.urdf keeps every joint of one model file (the wheels, the torso, both arms with their tool frames,
+the grippers' fingers and the head), each with its parent and child link, origin, axis and limit, written as the
+maker wrote them. Left out: meshes, inertia, collision shapes and visuals.
+
+rby1a_v1.0_joints.urdf
+  From:   models/rby1a/urdf/model_v1.0.urdf
+  sha256: 90db4858b8e020dd7827549f9b4d1ce291d2fa454f0b808e8f8ab94c6889c9d6 (the upstream file)
+          (models/rby1a/urdf/model.urdf is this file with one comment more)
+rby1a_v1.1_joints.urdf
+  From:   models/rby1a/urdf/model_v1.1.urdf
+  sha256: afc8850d4cc229150af6bc103799c30320201e69905b631bb4e777c9c2c5654f (the upstream file)
+rby1a_v1.2_joints.urdf
+  From:   models/rby1a/urdf/model_v1.2.urdf
+  sha256: 3e0df2e108a26b2c9170bd2f55f577fe8de5d744814b3a492b57a88fc86ba967 (the upstream file)
+rby1m_v1.0_joints.urdf
+  From:   models/rby1m/urdf/model_v1.0.urdf (models/rby1m/urdf/model.urdf is the same file)
+  sha256: 959fdc76143d4f31dcffe53d987284fd3663f4031fc2239a21bc86338ed93891 (the upstream file)
+rby1m_v1.1_joints.urdf
+  From:   models/rby1m/urdf/model_v1.1.urdf
+  sha256: 07742f91a178b310fbb4d97a8f81202aabb704a4ee5046ecd2ff582057981a6e (the upstream file)
+rby1m_v1.2_joints.urdf
+  From:   models/rby1m/urdf/model_v1.2.urdf
+  sha256: 2948b03f9e521532f567c77841a0c82f5fa473dc8f5878693db011becbf962d7 (the upstream file)
+rby1m_v1.3_joints.urdf
+  From:   models/rby1m/urdf/model_v1.3.urdf
+  sha256: 0a86eeaeec5aee704be9f635469d607f199ea0a8c90267b9c78bbebd805b3a82 (the upstream file)
+
+rby1a_v1.2_upper.urdf, rby1m_v1.2_upper.urdf
+  From:   models/rby1a/urdf/model_v1.2.urdf and models/rby1m/urdf/model_v1.2.urdf
+  Kept:   only the joints from link_torso_5 (the top of the torso) up: both arms with their tool frames, the
+          grippers' fingers and the head, written the same way. The torso and the wheels are left out, so a pose is
+          solved in the frame of the top of the torso, whatever the torso's angles.
+
+How the driver uses them:
+  - Each arm's and the head's limits are the tighter, joint by joint, of every version file of that model here.
+    The versions differ: v1.0 and v1.1 give the head a smaller range than v1.2 and v1.3, and the M's v1.3 gives
+    the last two joints of each arm a smaller range. The arm speeds are half each file's velocity limit (the same in
+    every version). tests/unit/test_rby1_adapter.py checks that the driver's limits are these.
+  - move_to_pose solves the pose on the v1.2 upper file, and is refused on a robot that reports another model
+    version: the tool frame of v1.0 and v1.1 is 2.9 cm shorter, and the M's v1.3 arm has a longer forearm and
+    its last joint turns about another axis.
+  - The torso joints of the v1.2 file give the height of the top of the torso above the floor, for the floor
+    check of move_to_pose. The driver never moves the torso.

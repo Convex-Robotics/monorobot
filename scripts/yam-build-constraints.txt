@@ -1,0 +1,3 @@
+# I2RT's ruckig 0.15.3 uses cmake.targets, removed in scikit-build-core 0.10.
+# For uv pip install / pip install builds; uv sync uses pyproject.toml instead.
+scikit-build-core<0.10

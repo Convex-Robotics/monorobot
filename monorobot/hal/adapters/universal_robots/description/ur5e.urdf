@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="ur5e">
+  <!-- Written by scripts/derive_twin_urdfs.py from UniversalRobots/Universal_Robots_ROS2_Description at 0eb1a861f7772fceb38510d90fa2f98ec668070c (BSD 3-Clause, see LICENSE): config/ur5e/default_kinematics.yaml, config/ur5e/joint_limits.yaml and urdf/ur_macro.xacro, with their defaults. Do not edit: run the script. No meshes, no collision shapes, no inertia, no dynamics. See SOURCE.txt. -->
+  <link name="base" />
+  <link name="shoulder_link" />
+  <joint name="shoulder_pan_joint" type="revolute">
+    <origin xyz="0 0 0.1625" rpy="0 0 0" />
+    <parent link="base" />
+    <child link="shoulder_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="150" velocity="3.141592653589793" />
+  </joint>
+  <link name="upper_arm_link" />
+  <joint name="shoulder_lift_joint" type="revolute">
+    <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+    <parent link="shoulder_link" />
+    <child link="upper_arm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="150" velocity="3.141592653589793" />
+  </joint>
+  <link name="forearm_link" />
+  <joint name="elbow_joint" type="revolute">
+    <origin xyz="-0.425 0 0" rpy="0 0 0" />
+    <parent link="upper_arm_link" />
+    <child link="forearm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="150" velocity="3.141592653589793" />
+  </joint>
+  <link name="wrist_1_link" />
+  <joint name="wrist_1_joint" type="revolute">
+    <origin xyz="-0.3922 0 0.1333" rpy="0 0 0" />
+    <parent link="forearm_link" />
+    <child link="wrist_1_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28" velocity="3.141592653589793" />
+  </joint>
+  <link name="wrist_2_link" />
+  <joint name="wrist_2_joint" type="revolute">
+    <origin xyz="0 -0.0997 -2.044881182297852e-11" rpy="1.570796327 0 0" />
+    <parent link="wrist_1_link" />
+    <child link="wrist_2_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28" velocity="3.141592653589793" />
+  </joint>
+  <link name="wrist_3_link" />
+  <joint name="wrist_3_joint" type="revolute">
+    <origin xyz="0 0.0996 -2.042830148012698e-11" rpy="1.570796326589793 3.141592653589793 3.141592653589793" />
+    <parent link="wrist_2_link" />
+    <child link="wrist_3_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28" velocity="3.141592653589793" />
+  </joint>
+  <link name="flange" />
+  <joint name="wrist_3-flange" type="fixed">
+    <origin xyz="0 0 0" rpy="0 -1.5707963267948966 -1.5707963267948966" />
+    <parent link="wrist_3_link" />
+    <child link="flange" />
+  </joint>
+  <link name="tool0" />
+  <joint name="flange-tool0" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5707963267948966 0 1.5707963267948966" />
+    <parent link="flange" />
+    <child link="tool0" />
+  </joint>
+</robot>

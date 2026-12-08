@@ -1,0 +1,47 @@
+# The Unitree Go2 EDU and Go2-W, over Ethernet through the maker's high-level sport service. The engine keeps its
+# own copy of the maker's Python SDK (BSD-3-Clause, monorobot/hal/adapters/unitree_sdk/) on cyclonedds 11.0.1,
+# which has wheels for macOS and Linux x86_64 on Python 3.12 and 3.13, but not for Linux arm64 or Python 3.14.
+# A Stop stops walking and leaves the dog standing; it damps only if the dog does not stop. The window adds one by
+# the robot's address and runs apps on it; the driver takes the host alone and checks the robot as it connects.
+family = "unitree_go2"
+position = 60
+extra = "unitree_go2"
+extras = ["unitree_go2"]
+
+[shared]
+maker = "Unitree"
+kind = "dog"
+macos = "by_hand"
+linux = "by_hand"
+machines_by_os = { linux = ["x86_64"] }
+python_below = "3.14"
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+address_clears = ["interface"]
+stop_effect = "stops"
+capabilities = ["dog"]
+joints = ["fr_hip", "fr_thigh", "fr_calf", "fl_hip", "fl_thigh", "fl_calf",
+          "rr_hip", "rr_thigh", "rr_calf", "rl_hip", "rl_thigh", "rl_calf"]
+preview = true
+tested_against = "a stand-in for the maker's sport service and state topics, through the maker's Python SDK at 814556d on cyclonedds 11.0.1"
+
+[[robot]]
+slug = "unitree_go2"
+name = "Go2 EDU"
+model = "Go2"
+limits_source = "https://github.com/unitreerobotics/unitree_ros at 725b59b6de39a26c425632120c89f23c49a36f1e, robots/go2_description/urdf/go2_description.urdf (BSD-3-Clause), read 2026-11-12"
+adapter = "monorobot.hal.adapters.unitree_go2:Go2Adapter"
+hal_ports = [5565, 5566]
+
+[[robot]]
+slug = "unitree_go2w"
+name = "Go2-W"
+model = "Go2-W"
+limits_source = "https://github.com/unitreerobotics/unitree_ros at 725b59b6de39a26c425632120c89f23c49a36f1e, robots/go2w_description/urdf/go2w_description.urdf (BSD-3-Clause), the twelve leg joints, read 2026-11-12"
+adapter = "monorobot.hal.adapters.unitree_go2:Go2WAdapter"
+hal_ports = [5567, 5568]
+
+[env]
+# What the env check imports after a build: cyclonedds, and the module of the engine's SDK copy that loads it.
+driver_modules = { unitree_go2 = ["cyclonedds.domain", "monorobot.hal.adapters.unitree_sdk.unitree_sdk2py.core.channel"] }

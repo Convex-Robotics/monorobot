@@ -1,0 +1,6 @@
+ROBOTIS OMX descriptions (Apache License 2.0)
+
+Copied from https://github.com/ROBOTIS-GIT/open_manipulator (commit cb946894a8b5d242d2d4e012f93f01eecac5a3ce):
+Copyright ROBOTIS CO., LTD., licensed under the Apache License, Version 2.0 (LICENSE beside this file). omx_f.urdf,
+omx_l.urdf and open_manipulator_x.urdf are changed: every link's visual, collision and inertial elements were removed
+(SOURCE.txt says how).

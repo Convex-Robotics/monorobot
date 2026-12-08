@@ -1,0 +1,10 @@
+run:
+  isolate: true
+  robot_type: lynxmotion_al5d
+  peers:
+    leader: null
+robots:
+  lynxmotion_al5d:
+    kwargs:
+      port: /dev/cu.usbserial-A9X1
+devices: {}

@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<!-- px100.urdf.xacro of interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9,
+     expanded by hand with the default arguments (robot_name, show_gripper_bar and show_gripper_fingers),
+     with every visual, collision, inertial, transmission and mesh left out. BSD-3-Clause, see LICENSE. -->
+<robot name="px100">
+  <link name="px100/base_link"/>
+  <link name="px100/shoulder_link"/>
+  <link name="px100/upper_arm_link"/>
+  <link name="px100/forearm_link"/>
+  <link name="px100/gripper_link"/>
+  <link name="px100/ee_arm_link"/>
+  <link name="px100/gripper_prop_link"/>
+  <link name="px100/gripper_bar_link"/>
+  <link name="px100/fingers_link"/>
+  <link name="px100/left_finger_link"/>
+  <link name="px100/right_finger_link"/>
+  <link name="px100/ee_gripper_link"/>
+  <joint name="waist" type="revolute">
+    <axis xyz="0 0 1"/>
+    <limit effort="1" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.05085"/>
+    <parent link="px100/base_link"/>
+    <child link="px100/shoulder_link"/>
+  </joint>
+  <joint name="shoulder" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="2" lower="-1.9373154697137058" upper="1.8675022996339325" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.04225"/>
+    <parent link="px100/shoulder_link"/>
+    <child link="px100/upper_arm_link"/>
+  </joint>
+  <joint name="elbow" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="2" lower="-2.111848394913139" upper="1.6057029118347832" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.035 0 0.1"/>
+    <parent link="px100/upper_arm_link"/>
+    <child link="px100/forearm_link"/>
+  </joint>
+  <joint name="wrist_angle" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="1" lower="-1.7453292519943295" upper="2.1467549799530254" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.1 0 0"/>
+    <parent link="px100/forearm_link"/>
+    <child link="px100/gripper_link"/>
+  </joint>
+  <joint name="ee_arm" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.063 0 0"/>
+    <parent link="px100/gripper_link"/>
+    <child link="px100/ee_arm_link"/>
+  </joint>
+  <joint name="gripper" type="continuous">
+    <axis xyz="1 0 0"/>
+    <limit effort="1" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.0055 0 0"/>
+    <parent link="px100/ee_arm_link"/>
+    <child link="px100/gripper_prop_link"/>
+  </joint>
+  <joint name="gripper_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="px100/ee_arm_link"/>
+    <child link="px100/gripper_bar_link"/>
+  </joint>
+  <joint name="ee_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.023 0 0"/>
+    <parent link="px100/gripper_bar_link"/>
+    <child link="px100/fingers_link"/>
+  </joint>
+  <joint name="left_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="0.015" upper="0.037" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="px100/fingers_link"/>
+    <child link="px100/left_finger_link"/>
+  </joint>
+  <joint name="right_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="-0.037" upper="-0.015" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="px100/fingers_link"/>
+    <child link="px100/right_finger_link"/>
+    <mimic joint="left_finger" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="ee_gripper" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.027575 0 0"/>
+    <parent link="px100/fingers_link"/>
+    <child link="px100/ee_gripper_link"/>
+  </joint>
+</robot>

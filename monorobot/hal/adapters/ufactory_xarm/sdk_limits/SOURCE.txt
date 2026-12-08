@@ -1,0 +1,23 @@
+The joint limits table of the UFACTORY arms, copied unchanged from the maker's Python SDK.
+
+Package:    xarm-python-sdk 1.18.4 on the Python Package Index (BSD 3-Clause)
+            https://pypi.org/project/xarm-python-sdk/1.18.4/
+Wheel:      xarm_python_sdk-1.18.4-py3-none-any.whl
+            sha256 943ce66308bc49619386d6eaf428a2783bcd202c1fbe3fe79de87d5f89647989 (the hash uv.lock pins)
+Files:      xarm/core/config/x_config.py, saved here as x_config.py.txt so it is never imported, and
+            xarm_python_sdk-1.18.4.dist-info/licenses/LICENSE (the same text as LICENSE in the sdist)
+Read:       2026-11-11
+
+SHA-256 of each file as unpacked:
+  x_config.py.txt  323f3fc9df34d642d128062da1867bea82bb5a18a107ed8d59f84b39ded53519
+  LICENSE          3f14a09c97aae546da459e135d1257c3ba37a692ec1a6be4628da078d38b75a4
+
+Notes:
+- XCONF.Robot.JOINT_LIMITS is keyed by the number of joints, then by the arm's device type. The xArm 5, 6 and 7
+  have two tables each: the type itself (5, 6, 7) and the type with 1305 after it, which the SDK uses for arms whose
+  serial number reads 1305 or more in its third to sixth characters (xarm/x3/xarm.py, _is_out_of_joint_range). The
+  driver declares the tighter of the two, so a target either arm refuses is refused before it is sent.
+- The Lite 6 is device type 9 and the 850 device type 12, each with one table (xarm/x3/base.py, is_lite6, is_850).
+- Cross-check: MuJoCo Menagerie ufactory_xarm7/xarm7.xml and ufactory_lite6/lite6.xml at commit
+  370c43965323c0944b433b202aac5058b5f907a9 give the same ranges, rounded, for the xArm 7 (type 7) and the Lite 6.
+- tests/unit/test_ufactory_xarm_limits.py reads x_config.py.txt on its own and checks the driver's numbers.

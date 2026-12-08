@@ -1,0 +1,75 @@
+{
+  "schema": "monorobot-catalog/1.0",
+  "updated": "2026-10-30T10:00:05+00:00",
+  "apps": {
+    "Convex-Robotics/teleop": {
+      "description": "Move the leader arm and the follower copies it.",
+      "robots": [
+        "hf_so101_follower"
+      ],
+      "repo": "https://github.com/Convex-Robotics/teleop",
+      "latest": "0.1.0",
+      "versions": {
+        "0.1.0": {
+          "mrbot_url": "https://github.com/Convex-Robotics/teleop/releases/download/v0.1.0/teleop-0.1.0.mrbot",
+          "sha256": "cccf1860f22b5e2fd3e5c5cb959ce8a94a80e672569c5fd3559a2c1bef31fbcf",
+          "size": 6291456,
+          "sig_url": "https://github.com/Convex-Robotics/teleop/releases/download/v0.1.0/teleop-0.1.0.mrbot.sig",
+          "signed_by": "Convex-Robotics",
+          "monorobot": ">=0.2.0",
+          "published_at": "2026-10-01T09:00:00+00:00",
+          "permissions": {
+            "network": false,
+            "filesystem_write": [],
+            "gpu": "no"
+          },
+          "devices": {
+            "required": [],
+            "optional": []
+          },
+          "also_uses": []
+        }
+      },
+      "pick": "starter"
+    },
+    "tinkerbench/desk-lamp": {
+      "description": "Point the arm at the desk and light it up.",
+      "robots": [
+        "hf_so101_follower"
+      ],
+      "repo": "https://github.com/tinkerbench/desk-lamp",
+      "latest": "0.2.0",
+      "versions": {
+        "0.2.0": {
+          "mrbot_url": "https://github.com/tinkerbench/desk-lamp/releases/download/v0.2.0/desk-lamp-0.2.0.mrbot",
+          "sha256": "3f0b8f2b9c1d4e5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c",
+          "size": 4699,
+          "sig_url": "https://github.com/tinkerbench/desk-lamp/releases/download/v0.2.0/desk-lamp-0.2.0.mrbot.sig",
+          "signed_by": "tinkerbench",
+          "monorobot": ">=0.2.0",
+          "published_at": "2026-10-30T10:00:00+00:00",
+          "permissions": {
+            "network": false,
+            "filesystem_write": [],
+            "gpu": "no"
+          },
+          "devices": {
+            "required": [],
+            "optional": [
+              "camera"
+            ]
+          },
+          "also_uses": [],
+          "notes": "Needs a lamp clipped to the gripper.",
+          "media": {
+            "icon": "icon.png",
+            "screenshots": [
+              "screenshot-1.png"
+            ]
+          },
+          "remix_of": "Convex-Robotics/teleop@0.1.0"
+        }
+      }
+    }
+  }
+}

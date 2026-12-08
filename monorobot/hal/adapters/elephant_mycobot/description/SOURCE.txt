@@ -1,0 +1,42 @@
+The Elephant Robotics M5 arms' descriptions, and where each number of the driver's joint limits comes from.
+
+mycobot_ros
+  Repository: https://github.com/elephantrobotics/mycobot_ros
+  Commit:     c0d6fbe8f7d9b18b46a9fcb0b041e5bc2d66196b
+  Read:       2026-11-14
+  Licence:    BSD 3-Clause, the repository's LICENSE, saved here as LICENSE as it is. It still holds the template
+              line "Copyright (c) 2023, [fullname]".
+  Files (each the maker's URDF with every <visual> and <collision> block removed, each on its own lines; nothing
+  else was changed: the links, joints, origins, axes and limits are the maker's, and no mesh is named or shipped):
+    mycobot_description/urdf/mycobot_280_m5/mycobot_280_m5.urdf -> mycobot_280_m5.urdf
+    mycobot_description/urdf/mycobot_320_m5_2022/new_mycobot_pro_320_m5_2022.urdf -> new_mycobot_pro_320_m5_2022.urdf
+    mycobot_description/urdf/mecharm_270_m5/mecharm_270_m5.urdf -> mecharm_270_m5.urdf
+
+SHA-256 as downloaded (the maker's files):
+  mycobot_280_m5.urdf                9d8a533ebf7f8aa0376735b32d9ec039f2e78f22778de3995615cb126084edb9
+  new_mycobot_pro_320_m5_2022.urdf   39ad40bf83d15e9ec4678badb8abc968ab3e2060aba2fec7c7fb4c7b5f4944bd
+  mecharm_270_m5.urdf                1f2fbad4f60b2c04e803468322bdb19339f9c7738a56e74e189300fff0bd2c3a
+
+SHA-256 of each file here:
+  mycobot_280_m5.urdf                645c1d79e9670d851479f1f2d09e42095b0a9c29383befb6813d14161b918b3e
+  new_mycobot_pro_320_m5_2022.urdf   c9d5b16ec9c7617d86653edbdbbe2be790853198d0f0cc618cdf48264a271cf8
+  mecharm_270_m5.urdf                598bf97c1d81df36e90db77da863e94a2563e84e9c115e728643c7ca4c2b22ab
+  LICENSE                            4f92a59ae8b059b11a4196d41b891bde0d4e29d472a47afe2886be9eee041efc
+
+The joint limits the driver declares (adapter.py): joint by joint, the tightest of three sources, then 0.5 degree
+inside each end (our margin):
+  pymycobot 4.0.7 (MIT), pymycobot/robot_info.py, the "MyCobot280", "MyCobot320" and "MechArm270" entries
+    (angles_min and angles_max, degrees); wheel sha256
+    cbcde96238af4a1a30a6ee38ba584164ea8aae00340c5afc0e7e811366d4adc4.
+  The URDFs above (radians).
+  The maker's product parameters pages, read 2026-11-14 (degrees):
+    https://docs.elephantrobotics.com/docs/gitbook-en/2-serialproduct/2.1-280/2.1.6.1-IntroductionOfProductParameters.html
+      myCobot 280 M5: J1 to J5 -165..165, J6 -175..175
+    the 320 M5 2022 page (2.2-320/2.2.1.1 Introduction of product parameters): J1 to J5 -165..165, J6 -175..175
+    the mechArm 270 M5 page (2.6-mecharm_270/2.6.2.1 Introduction of product parameters): J1 -160..160,
+      J2 -85..90, J3 -180..45, J4 -160..160, J5 -100..100, J6 no limit given
+tests/unit/test_mycobot_limits.py reads these URDFs on its own and checks the driver's numbers.
+
+The arm's zero is the URDF's zero: the maker's ROS scripts publish the arm's angles to these joints unchanged
+(mycobot_280/mycobot_280/scripts/listen_real.py at that commit). That the same holds on a real 320 and mechArm 270
+is not confirmed.

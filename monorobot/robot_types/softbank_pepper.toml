@@ -1,0 +1,32 @@
+family = "softbank_pepper"
+position = 70
+extra = "softbank_pepper"
+extras = ["softbank_pepper"]
+
+[[robot]]
+slug = "softbank_pepper"
+name = "Pepper"
+model = "Pepper"
+maker = "SoftBank Robotics"
+kind = "humanoid"
+macos = "by_hand"
+linux = "by_hand"
+# The machines and Python that qi 3.1.5, the LibQi wheel the lock takes, has wheels for: macOS on Apple silicon
+# (macOS 13 or later) and Linux x86_64, Python 3.12 at most.
+machines_by_os = { macos = ["arm64"], linux = ["x86_64"] }
+python_below = "3.13"
+connect = "network"
+add_by_hand = ["address"]
+stop_effect = "stops"
+capabilities = ["humanoid", "gripper"]
+joints = ["LShoulderPitch", "LShoulderRoll", "LElbowYaw", "LElbowRoll", "LWristYaw",
+          "RShoulderPitch", "RShoulderRoll", "RElbowYaw", "RElbowRoll", "RWristYaw"]
+default_net_port = 9559   # NAOqi
+# The adapter's argument names for the host and the TCP port of a robot added by its address.
+address_kwargs = ["ip", "port"]
+adapter = "monorobot.hal.adapters.softbank_pepper:PepperAdapter"
+hal_ports = [5563, 5564]
+
+[env]
+# What the env check imports after a build: LibQi's Python bindings, which the driver imports.
+driver_modules = { softbank_pepper = ["qi"] }

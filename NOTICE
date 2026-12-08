@@ -1,0 +1,326 @@
+monorobot
+Copyright 2026 Convex Robotics
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It includes and depends on third-party components, attributed below as their
+licenses require.
+
+SO-101 URDF + meshes (Apache License 2.0)
+  Upstream: https://github.com/TheRobotStudio/SO-ARM100
+  Pinned:   7629d2ad9853d10fb903093a33ef6114099d97e5
+  Vendored: monorobot/hal/adapters/hf_so101/urdf/
+  Sources:  monorobot/hal/adapters/hf_so101/urdf/SOURCE.txt
+
+SO-100 URDF (Apache License 2.0)
+  Upstream: https://github.com/TheRobotStudio/SO-ARM100
+  Pinned:   a758567c3978dfeefe282ede0500085a48fe8f78
+  Vendored: monorobot/hal/adapters/hf_so101/urdf/so100.urdf
+  Derived:  monorobot/hal/adapters/hf_so101/urdf/so100_middle_zero.urdf
+  Sources:  monorobot/hal/adapters/hf_so101/urdf/SO100_SOURCE.txt
+
+MuJoCo Menagerie trs_so_arm100 numbers (Apache License 2.0)
+  Upstream: https://github.com/google-deepmind/mujoco_menagerie (trs_so_arm100/so_arm100.xml)
+  Pinned:   370c43965323c0944b433b202aac5058b5f907a9
+  Used for: the SO-100's joint ranges, where tighter than the maker's, and the position of the fixed jaw's pad
+            (fixed_jaw_pad_1), as numbers in scripts/derive_so100_urdf.py and
+            monorobot/hal/adapters/hf_so101/urdf/so100_middle_zero.urdf (sources in SO100_SOURCE.txt); no file of
+            it is copied. Its ufactory_xarm7 and ufactory_lite6 models at the same commit are read only to
+            cross-check the UFACTORY limits.
+
+i2rt YAM Pro models + SDK (MIT License)
+  Upstream: https://github.com/i2rt-robotics/i2rt
+  Pinned:   cbe48976b44aae45af856c62545be00ea2feed11
+  Used at runtime via the `i2rt_yam_pro` extra; models read from the installed SDK.
+
+Universal Robots joint limits, config/<model>/joint_limits.yaml (BSD 3-Clause License)
+  Upstream: https://github.com/UniversalRobots/Universal_Robots_ROS2_Description
+  Pinned:   0eb1a861f7772fceb38510d90fa2f98ec668070c
+  Vendored: monorobot/hal/adapters/universal_robots/joint_limits/ (licence text in its LICENSE)
+
+AgileX Piper URDF, src/piper_description/urdf/piper_description.urdf (MIT License)
+  Upstream: https://github.com/agilexrobotics/piper_ros
+  Pinned:   017ffefa64511bc6325bd77ddc4e16065c152051
+  Vendored: monorobot/hal/adapters/agilex_piper/urdf/ (licence text in its LICENSE; no meshes)
+
+AgileX piper_sdk 0.6.2 (MIT License, Copyright (c) 2024 Agilex Robotice Co., Ltd.)
+  Upstream: https://github.com/agilexrobotics/piper_sdk
+  Pinned:   c9e8a28174e71eeaac448593cb65f8ab258a92fe (tag 0.6.2)
+  Used for: the CAN ids, byte layouts and units the AgileX driver speaks
+            (monorobot/hal/adapters/agilex_piper/protocol.py); no code of it is copied or installed.
+
+python-can 4.5.0 (GNU Lesser General Public License v3)
+  Upstream: https://github.com/hardbyte/python-can
+  Used at runtime via the `agilex_piper` extra; installed as its own package, never bundled.
+
+UFACTORY xarm-python-sdk joint limits table, xarm/core/config/x_config.py (BSD 3-Clause License)
+  Upstream: https://pypi.org/project/xarm-python-sdk/1.18.4/
+  Pinned:   1.18.4 (wheel sha256 943ce66308bc49619386d6eaf428a2783bcd202c1fbe3fe79de87d5f89647989)
+  Vendored: monorobot/hal/adapters/ufactory_xarm/sdk_limits/ (licence text in its LICENSE)
+  Used at runtime via the `ufactory_xarm` extra.
+
+Franka FR3 description files, robots/fr3/ and the xacro files they need (Apache License 2.0)
+  franka_description, Copyright 2023 Franka Robotics GmbH
+  Upstream: https://github.com/frankarobotics/franka_description
+  Pinned:   7aeeddc449edf8d62b594f9e36a81da53e7796f9
+  Vendored: monorobot/hal/adapters/franka/description/ (licence text in its LICENSE, the upstream NOTICE beside it)
+  Derived:  monorobot/hal/adapters/franka/description/fr3.urdf, without meshes (scripts/derive_fr3_urdf.py)
+
+franky-control 2.0.0 (MIT License, Copyright (c) 2019-2026 Tim Schneider, Nick Walker, and Lars Berscheid)
+  Upstream: https://github.com/TimSchneider42/franky
+  Licence:  as its PyPI 2.0.0 metadata and the upstream LICENSE file state (read 2026-11-11)
+  Used at runtime via the `franka` extra, on Linux x86_64 only; installed as its own package, never bundled.
+
+Franka Panda (FER) joint limits, robots/fer/joint_limits.yaml (Apache License 2.0)
+  franka_description, Copyright 2023 Franka Robotics GmbH
+  Upstream: https://github.com/frankarobotics/franka_description
+  Pinned:   7aeeddc449edf8d62b594f9e36a81da53e7796f9
+  Vendored: monorobot/hal/adapters/franka/description/fer/ (licence text and the upstream NOTICE one folder up)
+
+panda-python 1.1.1 (Apache License 2.0, by Jean Elsner), which bundles libfranka 0.9.2 (Apache License 2.0)
+  Upstream: https://github.com/JeanElsner/panda-py
+  Licence:  as its PyPI 1.1.1 metadata and the upstream LICENSE file state (read 2026-11-12)
+  Used at runtime via the `franka` extra, on Linux x86_64 only; installed as its own package, never bundled.
+
+UFACTORY xarm_ros2 kinematics and xacro files, xarm_description/ (BSD 3-Clause License, Copyright (c) 2018, UFACTORY Inc.)
+  Upstream: https://github.com/xArm-Developer/xarm_ros2
+  Pinned:   ac736c92b02de7ca7e0be6f737d77d46707464d8
+  Vendored: monorobot/hal/adapters/ufactory_xarm/description/ (licence text in its LICENSE; no meshes)
+  Derived:  monorobot/hal/adapters/ufactory_xarm/description/{xarm6,xarm7,lite6}.urdf, without meshes
+            (scripts/derive_twin_urdfs.py)
+
+Universal Robots UR5e kinematics, config/ur5e/default_kinematics.yaml (BSD 3-Clause License)
+  Upstream: https://github.com/UniversalRobots/Universal_Robots_ROS2_Description
+  Pinned:   0eb1a861f7772fceb38510d90fa2f98ec668070c
+  Vendored: monorobot/hal/adapters/universal_robots/description/ (licence text in its LICENSE)
+  Derived:  monorobot/hal/adapters/universal_robots/description/ur5e.urdf, without meshes
+            (scripts/derive_twin_urdfs.py)
+
+Reachy Mini joint limits, from reachy_mini/descriptions/reachy_mini/urdf/robot.urdf (Apache License 2.0)
+  reachy_mini 1.14.0, Copyright 2025 Pollen Robotics
+  Upstream: https://pypi.org/project/reachy-mini/1.14.0/ (source: https://github.com/pollen-robotics/reachy_mini)
+  Pinned:   1.14.0 (wheel sha256 7fc5fb12d209d59ee053590ac43f13ee712c9906793b00f733bef67f554f77b9)
+  Vendored: monorobot/hal/adapters/pollen_reachy_mini/description/ (licence text in its LICENSE; no meshes)
+  Derived:  monorobot/hal/adapters/pollen_reachy_mini/description/reachy_mini_joints.urdf, the nine motor joints
+            and their limits only (scripts/derive_reachy_mini_urdf.py)
+  Used for: the routes and payloads of the daemon's HTTP API, which the driver speaks with the standard library;
+            no code of it is copied or installed.
+
+Unitree Python SDK, unitree_sdk2py (BSD 3-Clause License, Copyright (c) 2016-2024 HangZhou YuShu TECHNOLOGY CO.,LTD.
+("Unitree Robotics"))
+  Upstream: https://github.com/unitreerobotics/unitree_sdk2_python
+  Pinned:   814556d15970dd2ecf1c9984e845ca02ab07e206
+  Vendored: monorobot/hal/adapters/unitree_sdk/unitree_sdk2py/, the files the Unitree drivers import (licence text
+            in monorobot/hal/adapters/unitree_sdk/LICENSE; what was copied and each patch in SOURCE.txt beside it)
+
+Unitree Go2 and Go2-W descriptions, robots/go2_description and robots/go2w_description (BSD 3-Clause License,
+Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics"))
+  Upstream: https://github.com/unitreerobotics/unitree_ros
+  Pinned:   725b59b6de39a26c425632120c89f23c49a36f1e
+  Vendored: monorobot/hal/adapters/unitree_go2/description/ (licence text in its LICENSE; the joints only, no meshes)
+
+Unitree G1 and R1 descriptions, robots/g1_description (g1_29dof_rev_1_0.urdf, g1_23dof_rev_1_0.urdf) and
+robots/r1_description (R1.urdf) (BSD 3-Clause License, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD.
+("Unitree Robotics"))
+  Upstream: https://github.com/unitreerobotics/unitree_ros
+  Pinned:   725b59b6de39a26c425632120c89f23c49a36f1e
+  Vendored: monorobot/hal/adapters/unitree_humanoid/description/ (licence text in its LICENSE; the arm joints only,
+            no meshes)
+
+Eclipse Cyclone DDS Python, cyclonedds 11.0.1 (Eclipse Public License 2.0 or BSD 3-Clause License)
+  Upstream: https://github.com/eclipse-cyclonedds/cyclonedds-python
+  Used at runtime via the `unitree_go2` and `unitree_humanoid` extras; installed as its own package, never bundled.
+
+OpenArm 2.0 description files (Apache License 2.0)
+  openarm_description and openarm_driver, Copyright 2026 Enactic, Inc.
+  Upstream: https://github.com/enactic/openarm_description
+  Pinned:   8cc96e5f103463cb0142ff593e6d9cf08bafced8
+  Upstream: https://github.com/enactic/openarm_driver
+  Pinned:   5c73d835b31875057695f1b8688e0bf9c0bf87b0
+  Vendored: monorobot/hal/adapters/enactic_openarm/description/ (licence text in its LICENSE, sources and
+            changes in its SOURCE.txt and NOTICE)
+  Derived:  monorobot/hal/adapters/enactic_openarm/description/v2.urdf, the maker's URDF without its visual and
+            collision shapes
+
+Enactic openarm_can (Apache License 2.0), Copyright 2025 Enactic, Inc.
+  Upstream: https://github.com/enactic/openarm_can
+  Pinned:   26b266ae90c36ead9f84dcba2d747c4762a94c18
+  Used for: the CAN ids, byte layouts, scales and status words the OpenArm driver speaks
+            (monorobot/hal/adapters/enactic_openarm/protocol.py); no code of it is copied or installed.
+
+LeRobot (Apache License 2.0), Copyright The HuggingFace Inc. team
+  Upstream: https://github.com/huggingface/lerobot
+  Pinned:   e6ffde60312365c5452c46189a26872483943154
+  Used for: the OpenArm's per-side joint limits (src/lerobot/robots/openarm_follower/config_openarm_follower.py)
+            and a second reading of the Damiao motors' messages (src/lerobot/motors/damiao/); no code of it is
+            copied. python-can 4.5.0, above, is also used at runtime via the `enactic_openarm` extra.
+
+LeRobot 0.6.1 LeKiwi numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
+  Upstream: https://pypi.org/project/lerobot/0.6.1/ (lerobot/robots/lekiwi/lekiwi.py)
+  Used for: LeKiwi's motor names and ids, the arm's gains, the wheels' velocity mode and the wheel kinematics
+            (wheel angles, wheel and base radii, the 3000 steps a second cap) the LeKiwi driver speaks
+            (monorobot/hal/adapters/hf_so101/lekiwi.py); its formulas are written out again, no code of it is
+            copied. LeRobot itself is used at runtime via the `hf_so101` extra; installed as its own package.
+  LeKiwi:   https://github.com/SIGRobotics-UIUC/LeKiwi (Apache License 2.0), read at
+            efa608d7ee5a495a4803b1d28cd0c955b4f1e033; its URDF gives no joint limits, so none are taken from it.
+
+dynamixel-sdk 4.1.0 (Apache License 2.0), Copyright 2017 ROBOTIS CO., LTD.
+  Upstream: https://github.com/ROBOTIS-GIT/DynamixelSDK
+  Used at runtime via the `interbotix_xsarm` and `robotis_omx` extras; installed as its own package, never bundled.
+  Copied:   tests/unit/fixtures/dynamixel_sdk_4.1.0/ (the wheel's control tables for six models and its LICENSE.txt,
+            as test data; sources and hashes in its SOURCE.txt)
+  Used for: the X-series register addresses (monorobot/hal/adapters/dynamixel_bus/registers.py)
+
+Interbotix X-series arm descriptions and configs (BSD 3-Clause License), Copyright (c) 2023, Trossen Robotics
+  Upstream: https://github.com/Interbotix/interbotix_ros_manipulators
+  Pinned:   0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9
+  Vendored: monorobot/hal/adapters/interbotix_xsarm/description/ (licence text in its LICENSE, sources and
+            changes in its SOURCE.txt and NOTICE)
+  Derived:  wx250s.urdf, vx300s.urdf, px100.urdf, px150.urdf, rx150.urdf, rx200.urdf, wx200.urdf, wx250.urdf,
+            vx250.urdf and vx300.urdf, the maker's xacro files expanded by hand with no meshes; the servo IDs,
+            register values, sleep poses and gripper geometry of interbotix_xsarm_control/config/<model>.yaml for
+            those ten models and modes.yaml (monorobot/hal/adapters/interbotix_xsarm/adapter.py)
+  Used for: the Goal Current of the ViperX 300 S's gripper, which the ViperX 250's and the ViperX 300's take too:
+            the gripper's Current_Limit in interbotix_xsarm_control/config/aloha_vx300s.yaml, as a number; that
+            file is not vendored.
+
+Interbotix X-series documentation (no licence stated)
+  Upstream: https://github.com/TrossenRobotics/interbotix_xsarms_docs
+  Read at:  f1ee35e1edeb80b3ef45f9ad4068983d9bb0d3b6
+  Used for: each servo's model by ID (docs/_data/servos_<model>.csv) and the spec pages' joint limits, cited in
+            the robot table; no text of it is copied.
+
+Interbotix X-series driver (BSD 3-Clause License), Copyright (c) 2022, Trossen Robotics
+  Upstream: https://github.com/Interbotix/interbotix_xs_driver
+  Used for: the order of the shadow servos' setup writes, the shadow calibration formula and the gripper's horn
+            geometry (src/xs_driver.cpp); no code of it is copied.
+
+Interbotix ALOHA, aloha/robot_utils.py (MIT License, as the repository's LICENSE states it: "Copyright (c) 2023
+Tony Z. Zhao")
+  Upstream: https://github.com/Interbotix/aloha
+  Read at:  4fa6b2c4428f5334441a7bee5ab2b2e8071cff93
+  Licence:  the repository's LICENSE at that commit; the file read carries no licence header of its own.
+  Used for: the staged pose the WidowX 250 S and the ViperX 300 S go through, on a Lower and at the end of an app,
+            when the direct way to their sleep pose is blocked: the six joint values of sleep_arms(), as numbers
+            (ALOHA_STAGED in monorobot/hal/adapters/interbotix_xsarm/adapter.py); no code of it is copied.
+
+ROBOTIS OMX descriptions (Apache License 2.0), Copyright ROBOTIS CO., LTD.
+  Upstream: https://github.com/ROBOTIS-GIT/open_manipulator
+  Pinned:   cb946894a8b5d242d2d4e012f93f01eecac5a3ce
+  Vendored: monorobot/hal/adapters/robotis_omx/description/ (licence text in its LICENSE, sources and changes in
+            its SOURCE.txt and NOTICE)
+  Derived:  omx_f.urdf, omx_l.urdf and open_manipulator_x.urdf, the maker's URDFs without the links' shapes and
+            masses; the servo IDs, modes, position limits, gripper units and poses of its ros2_control xacro files,
+            omx_f.srdf and open_manipulator_x.srdf
+
+ROBOTIS dynamixel_hardware_interface (Apache License 2.0), Copyright ROBOTIS CO., LTD.
+  Upstream: https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface (branch jazzy, read 2026-11-14)
+  Used for: how a servo's ticks map to the OMX joints' radians (param/dxl_model/*.model,
+            dynamixel_info.hpp); no code of it is copied.
+
+LeRobot 0.6.1 Koch v1.1 numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
+  Upstream: https://pypi.org/project/lerobot/0.6.1/ (lerobot/robots/koch_follower/koch_follower.py,
+            lerobot/teleoperators/koch_leader/koch_leader.py, lerobot/scripts/lerobot_calibrate.py,
+            lerobot/motors/, lerobot/utils/constants.py)
+  Used for: the Koch v1.1 follower's and leader's motor names, IDs and servo models, the leader's reversed elbow,
+            the modes LeRobot's calibration and its setup leave the servos in, and where LeRobot keeps a
+            calibration and what its file holds (monorobot/hal/adapters/robotis_omx/koch.py); no code of it is
+            copied, and the `robotis_omx` extra does not install it.
+  Koch v1.1: https://github.com/jess-moss/koch-v1-1 (Apache License 2.0), read at
+            1a553e1fa7d5404b51bbd83b99b0f7eba54888e0 for its name and parts list; it holds CAD only, no joint
+            limits or URDF, so none are taken from it.
+
+Trossen WidowX AI description files (BSD 3-Clause License, Copyright (c) 2025, Trossen Robotics)
+  trossen_arm_description and trossen_arm
+  Upstream: https://github.com/TrossenRobotics/trossen_arm_description
+  Pinned:   1f36d47d104ad9370eb9a30ac255f682c42449c5
+  Upstream: https://github.com/TrossenRobotics/trossen_arm
+  Pinned:   65c1532e1be3102a8d1c0862a96c7df2b8b1ac49
+  Vendored: monorobot/hal/adapters/trossen_arm/description/ (licence text in its LICENSE, sources and changes in
+            its SOURCE.txt)
+  Derived:  monorobot/hal/adapters/trossen_arm/description/wxai_follower.urdf, the maker's URDF without its visual
+            and collision shapes
+  Used for: the staged pose a Lower goes by when the straight way to the sleep pose is blocked: the six arm values
+            of staged_positions in trossen_arm's docs/tutorials/lerobot_plugin/configuration.rst at the commit
+            above, as numbers (STAGED_RAD in monorobot/hal/adapters/trossen_arm/adapter.py); that page is not
+            vendored.
+
+Trossen Robotics trossen-arm 1.11.0 (BSD 3-Clause License, Copyright (c) 2025, Trossen Robotics; it compiles in
+pinocchio (BSD 2-Clause), ik-geo and console_bridge (BSD 3-Clause), yaml-cpp (MIT), tinyxml2 (zlib) and Eigen
+(MPL-2.0), as its LICENSE-3RD-PARTY.txt lists)
+  Upstream: https://github.com/TrossenRobotics/trossen_arm
+  Used at runtime via the `trossen_arm` extra; installed as its own package, never bundled.
+
+Elephant Robotics URDFs, mycobot_description/urdf/ (BSD 3-Clause License)
+  The repository's LICENSE holds the copyright line "Copyright (c) 2023, [fullname]" as the maker left it.
+  Upstream: https://github.com/elephantrobotics/mycobot_ros
+  Pinned:   c0d6fbe8f7d9b18b46a9fcb0b041e5bc2d66196b
+  Vendored: monorobot/hal/adapters/elephant_mycobot/description/ (licence text in its LICENSE, sources in its
+            SOURCE.txt; the myCobot 280 M5, myCobot 320 M5 2022 and mechArm 270 M5 URDFs)
+  Derived:  each URDF without its visual and collision shapes, so none names a mesh
+
+Elephant Robotics pymycobot 4.0.7 (MIT License, Copyright () 2020 Elephant Robotics)
+  Upstream: https://pypi.org/project/pymycobot/4.0.7/
+  Pinned:   4.0.7 (wheel sha256 cbcde96238af4a1a30a6ee38ba584164ea8aae00340c5afc0e7e811366d4adc4)
+  Copied:   the command codes, the framing and the reading of the replies the Elephant Robotics driver speaks
+            (monorobot/hal/adapters/elephant_mycobot/protocol.py, which carries the licence text); the joint
+            limits of robot_info.py are used as numbers. The package itself is not installed.
+
+OpenArm 1.0 description file (Apache License 2.0)
+  openarm_description, Copyright 2026 Enactic, Inc.
+  Upstream: https://github.com/enactic/openarm_description
+  Pinned:   38c64af1dd6f3bc246883754875cbb4259dce0fc
+  Derived:  monorobot/hal/adapters/enactic_openarm/description/v1.urdf, the maker's URDF without its visual and
+            collision shapes (licence text in the LICENSE beside it, sources and changes in its SOURCE.txt)
+  Upstream: https://github.com/enactic/openarm_ros2
+  Pinned:   8f23aeabb372c256f7807b9a74d48e035fc68386
+  Used for: the OpenArm 1.0 gripper's map from finger opening to motor angle
+            (openarm_hardware/src/openarm_simple_hardware.cpp); no code of it is copied.
+
+Kinova Kortex API 2.8.0, Python (BSD 3-Clause License, Copyright (c) 2018, Kinova inc.)
+  Upstream: kortex_api-2.8.0.post5-py3-none-any.whl from the maker's download server, with the LICENSE of
+            https://github.com/Kinovarobotics/Kinova-kortex2_Gen3_G3L
+  Pinned:   9782b6baca1a69a1a5204f9de8924d2dec7159aa (the repository's LICENSE); the wheel by its sha256
+  Vendored: monorobot/hal/adapters/kinova_sdk/ (licence text in its LICENSE; the files copied, their sums and the
+            two changes in its SOURCE.txt). Its message modules were generated from the maker's .proto files
+            (protos.tar.gz, API 2.8.0) by protoc 33.5; protobuf 6.33.5 is used at runtime via the `kinova_gen3`
+            extra, installed as its own package, never bundled.
+
+Kinova Gen3 description files, kortex_description/arms/gen3/7dof and 6dof (BSD 3-Clause License, Copyright (c) 2018,
+Kinova inc.)
+  Upstream: https://github.com/Kinovarobotics/ros2_kortex
+  Pinned:   b2aa46b29ae8fadd5b293c57e3500925c61eb8e8
+  Vendored: monorobot/hal/adapters/kinova_gen3/description/ (licence text in its LICENSE, sources in its
+            SOURCE.txt)
+  Derived:  monorobot/hal/adapters/kinova_gen3/description/gen3_7dof.urdf and gen3_6dof.urdf, the maker's macros
+            without their shapes, the joints that turn without end held to one turn
+  Used for: the maker's Retract poses, a Lower's goal on the 7-joint and the 6-joint arm: the group state "Retract"
+            of kortex_moveit_config/kinova_gen3_7dof_robotiq_2f_85_moveit_config/config/gen3.srdf and
+            kortex_moveit_config/kinova_gen3_6dof_robotiq_2f_85_moveit_config/config/gen3.srdf at the commit
+            above, as numbers (RETRACT_7DOF_RAD and RETRACT_6DOF_RAD in
+            monorobot/hal/adapters/kinova_gen3/adapter.py, the 7-joint arm's joint 3 moved from 3.14 to 3.12 rad);
+            those files are not vendored.
+
+Rainbow Robotics RB-Y1 robot descriptions, models/rby1a/urdf/ and models/rby1m/urdf/ (Apache License 2.0)
+  rby1-sdk, Copyright Rainbow Robotics
+  Upstream: https://github.com/RainbowRobotics/rby1-sdk
+  Pinned:   300a585c297d1bdf8554312c3a1659610a9823f5 (version 0.10.1)
+  Vendored: monorobot/hal/adapters/rainbow_rby1/description/ (licence text in its LICENSE, the upstream NOTICE
+            beside it, sources and hashes in its SOURCE.txt)
+  Derived:  the joints of every model version, and each v1.2 upper body from the top of the torso, without meshes,
+            inertia or shapes
+
+rby1-sdk 0.10.1 (Apache License 2.0), Copyright Rainbow Robotics; it bundles DynamixelSDK (Apache License 2.0),
+OSQP (Apache License 2.0) and osqp-eigen (BSD 3-Clause License), among the libraries its NOTICE names
+  Upstream: https://github.com/RainbowRobotics/rby1-sdk
+  Used at runtime via the `rainbow_rby1` extra; installed as its own package, never bundled.
+
+XLeRobot (Apache License 2.0), Copyright 2024 The HuggingFace Inc. team (the header of the file read)
+  Upstream: https://github.com/Vector-Wangel/XLeRobot
+  Pinned:   b017b5e6354bd9f61f4247a920c72622ca0aade0
+  Used for: what the XLeRobot driver (monorobot/hal/adapters/hf_so101/xlerobot.py) speaks: the omni XLeRobot's
+            bus layout (which servo ids are on which of its two boards), its servo names and calibration file, the
+            gains its own configure() writes and its wheels' velocity mode, read as text from
+            software/src/robots/xlerobot/xlerobot.py (sha256
+            077a83faf06babbcb87ef4828226f37f9112c01c48090a9febce515a9ce93ef1); no code of it is copied or
+            installed. Its wheel kinematics are the same numbers as LeKiwi's, above. It gives no limits for the real
+            servos, so none are taken.

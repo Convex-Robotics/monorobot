@@ -1,0 +1,21 @@
+# Capability words (GET /v0/health) whose stages must run on this branch: a skip fails.
+# Each wave's last engine end-to-end package adds its words.
+catalog
+apps
+jobs
+install
+envs
+account
+robots
+cameras
+sim
+runs
+stop
+park
+shutdown
+drivers
+clips
+video
+recordings
+publish
+remix

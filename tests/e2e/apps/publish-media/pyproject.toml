@@ -1,0 +1,23 @@
+[project]
+name = "publish-media"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["monorobot"]
+
+[tool.monorobot]
+description = "Holds still for a moment. Its store page has an icon and two screenshots."
+publisher = "convex-robotics"
+license = "MIT"
+whats_new = "First version."
+
+# The stage writes these PNGs into its copy at run time (store_fixture.make_png): none is kept in the repo.
+[tool.monorobot.store]
+icon = "store/icon.png"
+screenshots = ["store/screenshot-1.png", "store/screenshot-2.png"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]

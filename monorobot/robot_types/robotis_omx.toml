@@ -1,0 +1,95 @@
+# ROBOTIS OMX: the OMX-F follower (12 V) and the OMX-L leader (5 V) on Dynamixel servos, each through its own USB-C
+# board. The engine speaks protocol 2.0 itself through dynamixel-sdk, with the same code as the Interbotix arms. The
+# follower's servos hold with their torque on while powered; a servo that overloads or overheats turns its torque off
+# and the arm drops. Every joint is kept inside one turn. At the end of an app with no Stop the follower moves by
+# itself to its rest pose, then its torque turns off (one whose torque never came on is left as it is). From the app,
+# Lower and release moves it there and turns its torque off. Both take the same way down, checked first against the
+# arm's limits and the table it stands on: through the maker's init pose (every joint 0) when the direct way is
+# blocked, so it may rise first. When no way passes the check nothing moves and the follower stays as it was: one
+# that held still holds. When it does not get there in time it holds where it is, torque on, instead of pushing.
+# The OpenMANIPULATOR-X (12 V, through a U2D2) holds where it is at the end of an app, torque on (one whose torque
+# never came on is left as it is): support it, then switch it off.
+family = "robotis_omx"
+position = 200
+extra = "robotis_omx"
+extras = ["robotis_omx"]
+
+[shared]
+maker = "ROBOTIS"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "usb"
+add_by_hand = ["usb"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5"]
+preview = true
+tested_against = "a stand-in for Dynamixel X-series servos on protocol 2.0, written from the maker's control tables"
+limits_source = "ros2_control/omx_f.ros2_control.xacro of https://github.com/ROBOTIS-GIT/open_manipulator at cb946894a8b5d242d2d4e012f93f01eecac5a3ce (Apache-2.0) and https://ai.robotis.com/omx/hardware_omx.html, the tighter of the two; joints 1 and 5 held to one turn and 0.02 rad inside each end, our numbers; read 2026-11-14"
+
+[[robot]]
+slug = "robotis_omx_f"
+name = "OMX-F"
+model = "OMX"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.robotis_omx:OMXFollowerAdapter"
+hal_ports = [5750, 5751]
+
+[[robot]]
+slug = "robotis_omx_l"
+name = "OMX-L"
+model = "OMX"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.robotis_omx:OMXLeaderAdapter"
+hal_ports = [5752, 5753]
+
+[[robot]]
+slug = "robotis_open_manipulator_x"
+name = "OpenMANIPULATOR-X"
+model = "OpenMANIPULATOR-X"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["joint1", "joint2", "joint3", "joint4"]
+limits_source = "open_manipulator_description/urdf/open_manipulator_x/open_manipulator_x.urdf of https://github.com/ROBOTIS-GIT/open_manipulator at cb946894a8b5d242d2d4e012f93f01eecac5a3ce (Apache-2.0); the maker sets no servo position limits; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.robotis_omx:OpenManipulatorXAdapter"
+hal_ports = [5754, 5755]
+
+# Koch v1.1, the project's own name for its arms: a follower (two XL430-W250 and four XL330-M288 servos) and a leader
+# (six XL330-M077), each on its own board, added by hand. The maker publishes no joint limits or URDF, so connect
+# needs the arm's LeRobot calibration and cuts our own limits to its ranges, and the follower's servos keep those
+# limits themselves. The follower holds where it is at the end of an app and has no Lower: support it, then switch
+# it off. Power it as the maker's build guide says; nothing here checks its wiring.
+[[robot]]
+slug = "koch_v11_follower"
+name = "Koch v1.1 follower"
+model = "Koch v1.1"
+maker = "Koch v1.1"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+limits_source = "no maker limits or URDF (https://github.com/jess-moss/koch-v1-1 at 1a553e1fa7d5404b51bbd83b99b0f7eba54888e0 holds CAD only): our own limits, cut at connect to the owner's LeRobot calibration ranges, 0.02 rad inside each end; read 2026-11-14"
+adapter = "monorobot.hal.adapters.robotis_omx:KochFollowerAdapter"
+hal_ports = [5756, 5757]
+
+[[robot]]
+slug = "koch_v11_leader"
+name = "Koch v1.1 leader"
+model = "Koch v1.1"
+maker = "Koch v1.1"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+limits_source = "(as koch_v11_follower)"
+adapter = "monorobot.hal.adapters.robotis_omx:KochLeaderAdapter"
+hal_ports = [5758, 5759]
+
+[env]
+# What the env check imports after a build: the driver imports dynamixel_sdk only.
+driver_modules = { robotis_omx = ["dynamixel_sdk"] }

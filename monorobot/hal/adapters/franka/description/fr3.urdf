@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="fr3">
+  <!-- Written by scripts/derive_fr3_urdf.py from frankarobotics/franka_description at 7aeeddc449edf8d62b594f9e36a81da53e7796f9 (Apache-2.0, see LICENSE and NOTICE): kinematics.yaml, joint_limits.yaml, fr3.urdf.xacro, franka_arm.xacro and franka_hand.xacro, with their defaults. Do not edit: run the script. No meshes, no collision shapes, no inertia, no dynamics. See SOURCE.txt. -->
+  <link name="base" />
+  <joint name="fr3_base_joint" type="fixed">
+    <parent link="base" />
+    <child link="fr3_link0" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="fr3_link0" />
+  <link name="fr3_link1" />
+  <joint name="fr3_joint1" type="revolute">
+    <origin xyz="0 0 0.333" rpy="0 0 0" />
+    <parent link="fr3_link0" />
+    <child link="fr3_link1" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.9007" upper="2.9007" effort="87" velocity="2.62" />
+  </joint>
+  <link name="fr3_link2" />
+  <joint name="fr3_joint2" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.570796326794897 0 0" />
+    <parent link="fr3_link1" />
+    <child link="fr3_link2" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.8361" upper="1.8361" effort="87" velocity="2.62" />
+  </joint>
+  <link name="fr3_link3" />
+  <joint name="fr3_joint3" type="revolute">
+    <origin xyz="0 -0.316 0" rpy="1.570796326794897 0 0" />
+    <parent link="fr3_link2" />
+    <child link="fr3_link3" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.9007" upper="2.9007" effort="87" velocity="2.62" />
+  </joint>
+  <link name="fr3_link4" />
+  <joint name="fr3_joint4" type="revolute">
+    <origin xyz="0.0825 0 0" rpy="1.570796326794897 0 0" />
+    <parent link="fr3_link3" />
+    <child link="fr3_link4" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.077" upper="-0.1169" effort="87" velocity="2.62" />
+  </joint>
+  <link name="fr3_link5" />
+  <joint name="fr3_joint5" type="revolute">
+    <origin xyz="-0.0825 0.384 0" rpy="-1.570796326794897 0 0" />
+    <parent link="fr3_link4" />
+    <child link="fr3_link5" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.8763" upper="2.8763" effort="12" velocity="5.26" />
+  </joint>
+  <link name="fr3_link6" />
+  <joint name="fr3_joint6" type="revolute">
+    <origin xyz="0 0 0" rpy="1.570796326794897 0 0" />
+    <parent link="fr3_link5" />
+    <child link="fr3_link6" />
+    <axis xyz="0 0 1" />
+    <limit lower="0.4398" upper="4.6216" effort="12" velocity="4.18" />
+  </joint>
+  <link name="fr3_link7" />
+  <joint name="fr3_joint7" type="revolute">
+    <origin xyz="0.088 0 0" rpy="1.570796326794897 0 0" />
+    <parent link="fr3_link6" />
+    <child link="fr3_link7" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.0508" upper="3.0508" effort="12" velocity="5.26" />
+  </joint>
+  <link name="fr3_link8" />
+  <joint name="fr3_joint8" type="fixed">
+    <origin xyz="0 0 0.107" rpy="0 0 0" />
+    <parent link="fr3_link7" />
+    <child link="fr3_link8" />
+  </joint>
+  <link name="fr3_hand" />
+  <joint name="fr3_hand_joint" type="fixed">
+    <parent link="fr3_link8" />
+    <child link="fr3_hand" />
+    <origin xyz="0 0 0" rpy="0 0 -0.7853981633974483" />
+  </joint>
+  <link name="fr3_hand_tcp" />
+  <joint name="fr3_hand_tcp_joint" type="fixed">
+    <origin xyz="0 0 0.1034" rpy="0 0 0" />
+    <parent link="fr3_hand" />
+    <child link="fr3_hand_tcp" />
+  </joint>
+  <link name="fr3_leftfinger" />
+  <joint name="fr3_finger_joint1" type="prismatic">
+    <parent link="fr3_hand" />
+    <child link="fr3_leftfinger" />
+    <origin xyz="0 0 0.0584" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="0.04" effort="100" velocity="0.2" />
+  </joint>
+  <link name="fr3_rightfinger" />
+  <joint name="fr3_finger_joint2" type="prismatic">
+    <parent link="fr3_hand" />
+    <child link="fr3_rightfinger" />
+    <origin xyz="0 0 0.0584" rpy="0 0 3.141592653589793" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="0.04" effort="100" velocity="0.2" />
+    <mimic joint="fr3_finger_joint1" />
+  </joint>
+</robot>

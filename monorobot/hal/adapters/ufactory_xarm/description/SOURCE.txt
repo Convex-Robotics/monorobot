@@ -1,0 +1,40 @@
+The UFACTORY xArm 6, xArm 7 and Lite 6 kinematics, copied unchanged from the maker's ROS 2 package, and three URDFs
+written from them for the arms' kinematic twins (monorobot/hal/adapters/sim_arms/).
+
+Repository: https://github.com/xArm-Developer/xarm_ros2
+Commit:     ac736c92b02de7ca7e0be6f737d77d46707464d8 (the head of the humble branch, last updated 2026-10-20)
+Files:      xarm_description/config/kinematics/default/xarm6_default_kinematics.yaml,
+            xarm_description/config/kinematics/default/xarm7_default_kinematics.yaml,
+            xarm_description/config/kinematics/default/lite6_default_kinematics.yaml,
+            xarm_description/urdf/xarm6/xarm6.urdf.xacro, xarm_description/urdf/xarm7/xarm7.urdf.xacro,
+            xarm_description/urdf/lite6/lite6.urdf.xacro, xarm_description/urdf/common/common.link.xacro and
+            LICENSE (BSD 3-Clause, Copyright (c) 2018, UFACTORY Inc.), each from
+            https://raw.githubusercontent.com/xArm-Developer/xarm_ros2/<commit>/<path>
+Read:       2026-11-11
+
+SHA-256 of each file as downloaded:
+  xarm6_default_kinematics.yaml  9e02c7ec66a06574d27cddebacfb294b8259b4e8b43cfc05d3bf38e8f358eac1
+  xarm7_default_kinematics.yaml  6338a365caa6ba5df47db7a9c0a5dc372944486a0b241dbf8dfe3d3f352949bd
+  lite6_default_kinematics.yaml  fcc5fb95d48bc164ddda0eabd3a0d7c74c6c9dcd5d73f90bc5cf274494f8875f
+  xarm6.urdf.xacro               73afc631fde21296af2f60f037e26234a294113f6e6a22e09dec43bc8b461593
+  xarm7.urdf.xacro               f9ed88538d60b56f588b6ecaba1b88aad543a6cc555c6432feb37e1692ad9c35
+  lite6.urdf.xacro               79e25a4a801e0078cf81e09410c885a06c45c27a935fbce7020c2c3f89174340
+  common.link.xacro              bcdb75c2d56195d93e4637b790f9804782eacf5cb5d37a77ce31bf8bba9bc55d
+  LICENSE                        685e81e0cd30124e24e834ea2bf39bfead4efc9907d021bc9d1ae0f2dcea1431
+
+xarm6.urdf, xarm7.urdf and lite6.urdf are written by scripts/derive_twin_urdfs.py from these files, as the maker's
+xacro files would expand them with their defaults, but with no meshes, no collision shapes, no inertia and no
+dynamics: only the links, the joints, their origins, axes and limits, and link_eef. No mesh file is copied; the
+xacro files name meshes but hold none.
+
+Notes:
+- Each joint's origin is its entry in <model>_default_kinematics.yaml: common.link.xacro's common_joint_origin
+  writes x, y, z as the origin's xyz and roll, pitch, yaw as its rpy. Every joint turns about z.
+- The limits are the defaults of the <model>_urdf macro's parameters in <model>.urdf.xacro (the macro the maker's
+  <model>_robot_macro.xacro calls without limits unless asked to). They are wider than the SDK's table that the
+  driver declares (sdk_limits/); the twins bound their IK by the driver's limits instead.
+- link_eef sits on the last link at no offset, as xarm_description/urdf/xarm_device_macro.xacro puts it (commit
+  above, SHA-256 571dd90dd5ae4d8aa549686a253050e0576d0ef29755121cd2d7a95b24649eda; not copied): the flange, where
+  the SDK's pose is when no tool offset is set.
+- tests/unit/test_sim_arms.py reads the YAML files on its own, chains the origins by hand and checks the twins'
+  FK against them.

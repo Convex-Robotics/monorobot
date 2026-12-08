@@ -1,0 +1,16 @@
+run:
+  isolate: true
+  robot_type: sim_so101_follower
+  peers:
+    leader:
+      type: sim_so101_leader
+robots:
+  sim_so101_follower:
+    kwargs:
+      robot_id: sim-follower-1
+      connect_mode: configure
+      on_exit: rest
+  sim_so101_leader:
+    kwargs:
+      robot_id: sim-leader-1
+devices: {}

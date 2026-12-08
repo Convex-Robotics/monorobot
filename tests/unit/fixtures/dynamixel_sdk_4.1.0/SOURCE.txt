@@ -1,0 +1,14 @@
+The control tables of the dynamixel-sdk 4.1.0 wheel (Apache-2.0, by ROBOTIS), copied as text for the tests of
+monorobot/hal/adapters/dynamixel_bus/registers.py. Nothing here is imported.
+
+Wheel: dynamixel_sdk-4.1.0-py3-none-any.whl from the Python package index,
+sha256 4cb91491edcb5c0b9d7eda34935c26ae6a37c1fe766cc6c4b58bc6583fb941f2, read 2026-11-14.
+
+Files (from dynamixel_easy_sdk/control_table/ in the wheel) and their sha256:
+758dca66c04e321f5d614ebed5307d5936f57e9a749e728439f2737f7b66cfd5  dynamixel.model
+6af92564079c6b7a04f08bf4e2d7f6fcf4d487343a5ba8a9064109379398b699  xl330_m077.model
+6af92564079c6b7a04f08bf4e2d7f6fcf4d487343a5ba8a9064109379398b699  xl330_m288.model
+57c19adf439a3e8360e5fd8002d26e728f579d065746933174d0b228e6663484  xl430_w250.model
+c00654848797c212d42fa8ffeb9e99e5afa6289aaee3f814d3ab2bf2c646baa8  xm430_w350.model
+ef3058cd32ea0796fe9e1a7bbca197d2fbc700a6fd22109d427b9d6f77746b25  xm540_w270.model
+c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851  LICENSE.txt

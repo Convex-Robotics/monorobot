@@ -1,0 +1,14 @@
+# Robot App Store (Convex Robotics): USB access to the robots' serial boards.
+#
+# Only the four USB serial chips the robots use: the SO-101's CH343 (1a86:55d3), the CH340 some
+# SO-101 boards use (1a86:7523), the AL5D's FT231X (0403:6015) and the Create 2's FT232R (0403:6001).
+# The account at the seat gets access (uaccess: this file's number is below 73, so systemd's seat
+# rules apply it), and so does the dialout group (for SSH sessions). No other account may open them
+# (mode 0660), and ModemManager leaves them alone.
+#
+# Installed by scripts/linux/setup-usb-access.sh into /etc/udev/rules.d/, or by the .deb into
+# /usr/lib/udev/rules.d/. monorobot/detect/access.py and that script hold the same lines.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", TAG+="uaccess", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", TAG+="uaccess", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", TAG+="uaccess", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", TAG+="uaccess", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1"

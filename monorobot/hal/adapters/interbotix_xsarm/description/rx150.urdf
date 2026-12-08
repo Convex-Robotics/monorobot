@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!-- rx150.urdf.xacro of interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9,
+     expanded by hand with the default arguments (robot_name, show_gripper_bar and show_gripper_fingers),
+     with every visual, collision, inertial, transmission and mesh left out. BSD-3-Clause, see LICENSE. -->
+<robot name="rx150">
+  <link name="rx150/base_link"/>
+  <link name="rx150/shoulder_link"/>
+  <link name="rx150/upper_arm_link"/>
+  <link name="rx150/forearm_link"/>
+  <link name="rx150/wrist_link"/>
+  <link name="rx150/gripper_link"/>
+  <link name="rx150/ee_arm_link"/>
+  <link name="rx150/gripper_prop_link"/>
+  <link name="rx150/gripper_bar_link"/>
+  <link name="rx150/fingers_link"/>
+  <link name="rx150/left_finger_link"/>
+  <link name="rx150/right_finger_link"/>
+  <link name="rx150/ee_gripper_link"/>
+  <joint name="waist" type="revolute">
+    <axis xyz="0 0 1"/>
+    <limit effort="8" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.06566"/>
+    <parent link="rx150/base_link"/>
+    <child link="rx150/shoulder_link"/>
+  </joint>
+  <joint name="shoulder" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="18" lower="-1.8500490071139892" upper="1.7453292519943295" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.03891"/>
+    <parent link="rx150/shoulder_link"/>
+    <child link="rx150/upper_arm_link"/>
+  </joint>
+  <joint name="elbow" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="13" lower="-1.7802358370342162" upper="1.6580627893946132" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.05 0 0.15"/>
+    <parent link="rx150/upper_arm_link"/>
+    <child link="rx150/forearm_link"/>
+  </joint>
+  <joint name="wrist_angle" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="-1.7453292519943295" upper="2.1467549799530254" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.15 0 0"/>
+    <parent link="rx150/forearm_link"/>
+    <child link="rx150/wrist_link"/>
+  </joint>
+  <joint name="wrist_rotate" type="revolute">
+    <axis xyz="1 0 0"/>
+    <limit effort="1" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.065 0 0"/>
+    <parent link="rx150/wrist_link"/>
+    <child link="rx150/gripper_link"/>
+  </joint>
+  <joint name="ee_arm" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.043 0 0"/>
+    <parent link="rx150/gripper_link"/>
+    <child link="rx150/ee_arm_link"/>
+  </joint>
+  <joint name="gripper" type="continuous">
+    <axis xyz="1 0 0"/>
+    <limit effort="1" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.0055 0 0"/>
+    <parent link="rx150/ee_arm_link"/>
+    <child link="rx150/gripper_prop_link"/>
+  </joint>
+  <joint name="gripper_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="rx150/ee_arm_link"/>
+    <child link="rx150/gripper_bar_link"/>
+  </joint>
+  <joint name="ee_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.023 0 0"/>
+    <parent link="rx150/gripper_bar_link"/>
+    <child link="rx150/fingers_link"/>
+  </joint>
+  <joint name="left_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="0.015" upper="0.037" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="rx150/fingers_link"/>
+    <child link="rx150/left_finger_link"/>
+  </joint>
+  <joint name="right_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="-0.037" upper="-0.015" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="rx150/fingers_link"/>
+    <child link="rx150/right_finger_link"/>
+    <mimic joint="left_finger" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="ee_gripper" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.027575 0 0"/>
+    <parent link="rx150/fingers_link"/>
+    <child link="rx150/ee_gripper_link"/>
+  </joint>
+</robot>

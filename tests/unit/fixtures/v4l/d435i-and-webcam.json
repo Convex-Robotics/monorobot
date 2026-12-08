@@ -1,0 +1,138 @@
+{
+  "about": "A Linux machine's cameras as sysfs describes them, read from a real machine: the webcam's USB device 3-1, 04f2:b76b, product 'HP HD Camera', serial '01.00.00' (a firmware version, the same on every unit of its model), its interface 3-1:1.0. Modeled, since no video driver was loaded when it was read: its nodes' names and index files, its interface string, and 'removable'. The D435i (8086:0b3a) is modeled on its USB descriptors: a depth function (interface 0, 'Depth', its depth and infrared views) and a color function (interface 3, 'RGB'), each stream with a metadata node. Each device's `uvc` is its USB descriptors (tests/unit/v4l_fakes.py uvc_descriptors): the D435i's depth stream offers Z16, its infrared stream gray formats (modeled with UYVY beside them, so a format OpenCV may open it with can't make it a color view), its color stream YUY2; then its motion module's HID interface. A by-hand check on real cameras confirms them.",
+  "usb": {
+    "3-1": {
+      "idVendor": "04f2",
+      "idProduct": "b76b",
+      "manufacturer": "SunplusIT Inc",
+      "product": "HP HD Camera",
+      "removable": "fixed",
+      "interfaces": {
+        "3-1:1.0": {
+          "bInterfaceNumber": "00",
+          "interface": "HP HD Camera"
+        }
+      },
+      "serial": "01.00.00",
+      "uvc": {
+        "functions": [
+          {
+            "control": 0,
+            "streams": [
+              {
+                "interface": 1,
+                "formats": [
+                  "MJPG",
+                  "YUY2"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "2-2": {
+      "idVendor": "8086",
+      "idProduct": "0b3a",
+      "manufacturer": "Intel(R) RealSense(TM) Depth Camera 435i",
+      "product": "Intel(R) RealSense(TM) Depth Camera 435i",
+      "serial": "143322071584",
+      "removable": "removable",
+      "interfaces": {
+        "2-2:1.0": {
+          "bInterfaceNumber": "00",
+          "interface": "Intel(R) RealSense(TM) Depth Camera 435i Depth"
+        },
+        "2-2:1.3": {
+          "bInterfaceNumber": "03",
+          "interface": "Intel(R) RealSense(TM) Depth Camera 435i RGB"
+        }
+      },
+      "uvc": {
+        "functions": [
+          {
+            "control": 0,
+            "streams": [
+              {
+                "interface": 1,
+                "formats": [
+                  "Z16 "
+                ]
+              },
+              {
+                "interface": 2,
+                "formats": [
+                  "GREY",
+                  "Y8I ",
+                  "Y12I",
+                  "Y16 ",
+                  "UYVY"
+                ]
+              }
+            ]
+          },
+          {
+            "control": 3,
+            "streams": [
+              {
+                "interface": 4,
+                "formats": [
+                  "YUY2"
+                ]
+              }
+            ]
+          }
+        ],
+        "extra_interfaces": 1
+      }
+    }
+  },
+  "video": {
+    "video0": {
+      "interface": "3-1:1.0",
+      "name": "HP HD Camera: HP HD Camera",
+      "index": "0"
+    },
+    "video1": {
+      "interface": "3-1:1.0",
+      "name": "HP HD Camera: HP HD Camera",
+      "index": "1"
+    },
+    "video2": {
+      "interface": "2-2:1.0",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "0"
+    },
+    "video3": {
+      "interface": "2-2:1.0",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "1"
+    },
+    "video4": {
+      "interface": "2-2:1.0",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "2"
+    },
+    "video5": {
+      "interface": "2-2:1.0",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "3"
+    },
+    "video6": {
+      "interface": "2-2:1.3",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "0"
+    },
+    "video7": {
+      "interface": "2-2:1.3",
+      "name": "Intel(R) RealSense(TM) Depth Ca",
+      "index": "1"
+    }
+  },
+  "formats": {
+    "video0": "YUYV",
+    "video2": "Z16 ",
+    "video4": "Y8I ",
+    "video6": "YUYV"
+  }
+}

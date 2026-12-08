@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<!-- vx300s.urdf.xacro of interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9,
+     expanded by hand with the default arguments (robot_name, show_gripper_bar and show_gripper_fingers),
+     with every visual, collision, inertial, transmission and mesh left out. BSD-3-Clause, see LICENSE. -->
+<robot name="vx300s">
+  <link name="vx300s/base_link"/>
+  <link name="vx300s/shoulder_link"/>
+  <link name="vx300s/upper_arm_link"/>
+  <link name="vx300s/upper_forearm_link"/>
+  <link name="vx300s/lower_forearm_link"/>
+  <link name="vx300s/wrist_link"/>
+  <link name="vx300s/gripper_link"/>
+  <link name="vx300s/ee_arm_link"/>
+  <link name="vx300s/gripper_prop_link"/>
+  <link name="vx300s/gripper_bar_link"/>
+  <link name="vx300s/fingers_link"/>
+  <link name="vx300s/left_finger_link"/>
+  <link name="vx300s/right_finger_link"/>
+  <link name="vx300s/ee_gripper_link"/>
+  <joint name="waist" type="revolute">
+    <axis xyz="0 0 1"/>
+    <limit effort="10" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.079"/>
+    <parent link="vx300s/base_link"/>
+    <child link="vx300s/shoulder_link"/>
+  </joint>
+  <joint name="shoulder" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="20" lower="-1.8500490071139892" upper="1.2566370614359172" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0 0 0.04805"/>
+    <parent link="vx300s/shoulder_link"/>
+    <child link="vx300s/upper_arm_link"/>
+  </joint>
+  <joint name="elbow" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="15" lower="-1.7627825445142729" upper="1.6057029118347832" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.05955 0 0.3"/>
+    <parent link="vx300s/upper_arm_link"/>
+    <child link="vx300s/upper_forearm_link"/>
+  </joint>
+  <joint name="forearm_roll" type="revolute">
+    <axis xyz="1 0 0"/>
+    <limit effort="2" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.2 0 0"/>
+    <parent link="vx300s/upper_forearm_link"/>
+    <child link="vx300s/lower_forearm_link"/>
+  </joint>
+  <joint name="wrist_angle" type="revolute">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="-1.8675022996339325" upper="2.234021442552742" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.1 0 0"/>
+    <parent link="vx300s/lower_forearm_link"/>
+    <child link="vx300s/wrist_link"/>
+  </joint>
+  <joint name="wrist_rotate" type="revolute">
+    <axis xyz="1 0 0"/>
+    <limit effort="1" lower="-3.141582653589793" upper="3.141582653589793" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.069744 0 0"/>
+    <parent link="vx300s/wrist_link"/>
+    <child link="vx300s/gripper_link"/>
+  </joint>
+  <joint name="ee_arm" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.042825 0 0"/>
+    <parent link="vx300s/gripper_link"/>
+    <child link="vx300s/ee_arm_link"/>
+  </joint>
+  <joint name="gripper" type="continuous">
+    <axis xyz="1 0 0"/>
+    <limit effort="1" velocity="3.141592653589793"/>
+    <origin rpy="0 0 0" xyz="0.005675 0 0"/>
+    <parent link="vx300s/ee_arm_link"/>
+    <child link="vx300s/gripper_prop_link"/>
+  </joint>
+  <joint name="gripper_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="vx300s/ee_arm_link"/>
+    <child link="vx300s/gripper_bar_link"/>
+  </joint>
+  <joint name="ee_bar" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.025875 0 0"/>
+    <parent link="vx300s/gripper_bar_link"/>
+    <child link="vx300s/fingers_link"/>
+  </joint>
+  <joint name="left_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="0.021" upper="0.057" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="vx300s/fingers_link"/>
+    <child link="vx300s/left_finger_link"/>
+  </joint>
+  <joint name="right_finger" type="prismatic">
+    <axis xyz="0 1 0"/>
+    <limit effort="5" lower="-0.057" upper="-0.021" velocity="1"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="vx300s/fingers_link"/>
+    <child link="vx300s/right_finger_link"/>
+    <mimic joint="left_finger" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="ee_gripper" type="fixed">
+    <axis xyz="1 0 0"/>
+    <origin rpy="0 0 0" xyz="0.0385 0 0"/>
+    <parent link="vx300s/fingers_link"/>
+    <child link="vx300s/ee_gripper_link"/>
+  </joint>
+</robot>

@@ -1,0 +1,69 @@
+The Interbotix X-series joint chains (WidowX 250 S, ViperX 300 S, PincherX 100 and 150, ReactorX 150 and 200, WidowX
+200 and 250, ViperX 250 and 300), expanded by hand from the maker's xacro files (BSD-3-Clause), and the register
+values the driver writes, read from the maker's config files.
+
+interbotix_ros_manipulators
+  Repository: https://github.com/Interbotix/interbotix_ros_manipulators
+  Commit:     0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9
+  Files:      interbotix_ros_xsarms/interbotix_xsarm_descriptions/urdf/<model>.urdf.xacro for wx250s, vx300s, px100,
+              px150, rx150, rx200, wx200, wx250, vx250 and vx300 (each expanded here as <model>.urdf), LICENSE (saved
+              here as LICENSE); and, read only, the register values, sleep poses and gripper geometry of
+              interbotix_ros_xsarms/interbotix_xsarm_control/config/<model>.yaml for the same ten models and
+              modes.yaml, which the driver's tables in ../adapter.py carry. The humble branch at
+              b66d5b905725351dd71d3251a06cd3f4c777940f has the same IDs, directions, limits, sleep poses and
+              gripper geometry in the eight newer models' YAML files.
+  Read:       2026-11-14
+
+interbotix_xsarms_docs
+  Repository: https://github.com/TrossenRobotics/interbotix_xsarms_docs
+  Commit:     f1ee35e1edeb80b3ef45f9ad4068983d9bb0d3b6
+  Files:      docs/_data/servos_<model>.csv (each servo's model by ID) and docs/specifications/<model>.rst (the
+              spec pages' joint limits), read only. That repository states no licence: its numbers are cited, none
+              of its text is copied.
+  Read:       2026-11-14
+
+How the xacro was expanded: robot_name took its default (the model's name, so every link is <model>/<link>),
+show_gripper_bar and show_gripper_fingers their default (true), use_world_frame its default (false), show_ar_tag its
+default (false in every file but vx250.urdf.xacro, where it is true, so vx250.urdf keeps the fixed ar_tag joint and
+its link). ${pi} is 3.141592653589793, pi_offset is 0.00001, and ${radians(d)} is d * pi / 180, written out in full.
+Each joint keeps its name, type, axis, origin, parent, child, limit and mimic; every link keeps only its name. The
+eight newer files were expanded by our own small reader of those elements, which reads the xacro as XML data and
+works out each ${...} from numbers, pi, radians() and the file's pi_offset only; run on wx250s.urdf.xacro and
+vx300s.urdf.xacro it gives wx250s.urdf and vx300s.urdf byte for byte. xacro itself was never run.
+
+SHA-256 of each maker file read:
+  8a1453028377aa97f9addb9eeabc2350f4463296506692e6e960188cfb344a50  interbotix_xsarm_descriptions/urdf/wx250s.urdf.xacro
+  a599b6da772a3a5d66618e0add2ba8ae3543e3479e641c3d94b515a378643668  interbotix_xsarm_descriptions/urdf/vx300s.urdf.xacro
+  76ec83ddddfca8ff69b41a4c46248354302b2fdfda22e069297f2d4fb4d076bb  interbotix_xsarm_descriptions/urdf/px100.urdf.xacro
+  00828915c4865d64197c610bf4b5fd72a52d52a8ac56e8e625683a1ddd045a8d  interbotix_xsarm_descriptions/urdf/px150.urdf.xacro
+  83b10256137c07468cd152963c6255175405bffa58b16068afd9790f2c701c63  interbotix_xsarm_descriptions/urdf/rx150.urdf.xacro
+  fddc3a9b7750da660b7db4d2a24c6b8b9f7bbb2b4102e4abb24a152e4f310a38  interbotix_xsarm_descriptions/urdf/rx200.urdf.xacro
+  e7130d4705b4f548c979500fe2dcd46c4ee23584669460c7778c04026eb336b0  interbotix_xsarm_descriptions/urdf/wx200.urdf.xacro
+  28a4cc3e47ab1b88ac86cc6ce20a9661c61842f4fe9d2be43eddd34b4120a2a6  interbotix_xsarm_descriptions/urdf/wx250.urdf.xacro
+  67eeab4ab7f78abc33ece013b73145cf46302471ba82dc308664f646257a2ff3  interbotix_xsarm_descriptions/urdf/vx250.urdf.xacro
+  71bbefdcf1e85966a38a1c77f40377e8f2efde9570148b173b7337ac1546e50b  interbotix_xsarm_descriptions/urdf/vx300.urdf.xacro
+  1286b36627a2f4581c661e4f7e9e724b51a4f8e04a1458486d6a643eaf258b7d  interbotix_xsarm_control/config/wx250s.yaml
+  817474206a5df79e1fcb581df8bed9867d6f793ec5915fdaa4af186b656bb532  interbotix_xsarm_control/config/vx300s.yaml
+  adc26dcd0b418fd0bd14a7d5e962414116d53f392a77f60f4ee42d4b7b870996  interbotix_xsarm_control/config/px100.yaml
+  96da1829e08eb508577965507d8c7aa5076f9ed3183a8dc7e7fd98387dd82350  interbotix_xsarm_control/config/px150.yaml
+  08f46f5947914e90f76bc4ece29d581958c60cae9c0635efc2376a5f4b35a3b4  interbotix_xsarm_control/config/rx150.yaml
+  8c02fa81b84cae1e7a90f4cbb8076b318e3a48748a88f9f81fd049dd447ff050  interbotix_xsarm_control/config/rx200.yaml
+  5c101291ea926aecaafd40c24656a3f1386b3ef1d4a7d5faa41e328ee4d2a397  interbotix_xsarm_control/config/wx200.yaml
+  89ee5406544eed58068892ca4afd21984fcea19c4d6246235d14cf8c94cef860  interbotix_xsarm_control/config/wx250.yaml
+  41df6cede16a4b4bc41da54b5835eb9bfd81d62d76778f878b1e872c32807b67  interbotix_xsarm_control/config/vx250.yaml
+  166176341d0a2334edfe89c8ddb541db82a2f71a57970e5d7331775ceae3e854  interbotix_xsarm_control/config/vx300.yaml
+  ee7f2b5fcd367442419396c2feeaa111b7b1776d8302a4ca2dd0c4f3d13cb95f  interbotix_xsarm_control/config/modes.yaml
+  4eab000b04ce3f3b2746e2c22c1475c83c67a55ba5caf9becc089db26a2688d4  ../LICENSE
+
+SHA-256 of each file here:
+  da3753ab7a75717a25012df5e6b2cdcf65cc456a84070bd47668fc0f0158ede9  wx250s.urdf
+  3273d5467c3328c429ead2724f3cd3aa9a0dc3cd3929861ed72a35604c454617  vx300s.urdf
+  24d8de6d0b062775d51a25a048f949440e366fe3d5e00eec4b5ecdc6046b51b5  px100.urdf
+  7206c34f587b92768e64fefc0be4e25ffa232da0492d88a0327164c6ea9ee4bc  px150.urdf
+  f5bfaa2437104530c2fa0229e5c0c5b355330f2bacd543ae27456e3098d72c37  rx150.urdf
+  afc7dbbc76adbdf11273c570e1211029171856eb6494108179e8fd7a4e99ef47  rx200.urdf
+  18197d2d35708cbc9d1fe26d342220875c81be55fe75cf38a5ebd3d4a399600e  wx200.urdf
+  af7262a27625cd6534407972d226101a35fb0f4eeb4e1933e6ee120e26140f84  wx250.urdf
+  9d68b3ec964eed225a5b949f8037dbd051f2afb7e287e1c19555b1213c8a502f  vx250.urdf
+  4d63b15980be966eaa3bc0bee70092e513fa24148d343c904bb9560bb243f6e9  vx300.urdf
+  4eab000b04ce3f3b2746e2c22c1475c83c67a55ba5caf9becc089db26a2688d4  LICENSE

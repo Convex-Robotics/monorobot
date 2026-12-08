@@ -1,0 +1,7 @@
+rate_hz: 30
+robot:
+  type: sim_so101_follower
+  isolate: true
+  kwargs: {robot_id: sim-follower-1, on_exit: rest}
+devices:
+  - {name: front, type: camera, required: true, kwargs: {device_index: 0}}

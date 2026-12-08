@@ -1,0 +1,7 @@
+Interbotix X-series arm descriptions (BSD 3-Clause License)
+
+Derived from https://github.com/Interbotix/interbotix_ros_manipulators (commit
+0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9): Copyright (c) 2023, Trossen Robotics, licensed under the BSD 3-Clause
+License (LICENSE beside this file). wx250s.urdf, vx300s.urdf, px100.urdf, px150.urdf, rx150.urdf, rx200.urdf,
+wx200.urdf, wx250.urdf, vx250.urdf and vx300.urdf are the maker's xacro files expanded by hand, with every visual,
+collision, inertial and transmission element left out (SOURCE.txt says how).

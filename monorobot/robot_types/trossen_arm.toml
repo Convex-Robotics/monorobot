@@ -1,0 +1,47 @@
+# The Trossen WidowX AI, over Ethernet to the maker's Arm Controller, through the maker's trossen-arm package. The
+# controller runs every motor loop, and holds the arm with its motors at a Stop and when the connection is lost,
+# while it has power.
+# The controller's firmware must be 1.11.x for this driver. If the arm's power is cut it may drop.
+family = "trossen_arm"
+position = 210
+extra = "trossen_arm"
+extras = ["trossen_arm"]
+
+[shared]
+maker = "Trossen Robotics"
+model = "WidowX AI"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+machines_by_os = { macos = ["arm64"] }
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+joints = ["joint_0", "joint_1", "joint_2", "joint_3", "joint_4", "joint_5"]
+preview = true
+tested_against = "a stand-in for trossen-arm 1.11.0"
+limits_source = "demos/python/default_configurations_wxai_v0.yaml of https://github.com/TrossenRobotics/trossen_arm at 65c1532e1be3102a8d1c0862a96c7df2b8b1ac49 and urdf/generated/wxai of https://github.com/TrossenRobotics/trossen_arm_description at 1f36d47d104ad9370eb9a30ac255f682c42449c5 (BSD-3-Clause), the tighter of the two; read 2026-11-14"
+
+[[robot]]
+slug = "trossen_wxai"
+name = "WidowX AI"
+role = "follower"
+stop_effect = "holds"
+# Lower from the window: slowly to the maker's sleep pose; the controller keeps holding it there while it has power.
+lower = "hold"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.trossen_arm:WidowXAIAdapter"
+hal_ports = [5760, 5761]
+
+[[robot]]
+slug = "trossen_wxai_leader"
+name = "WidowX AI leader"
+role = "leader"
+stop_effect = "holds"
+lower = "hold"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.trossen_arm:WidowXAILeaderAdapter"
+hal_ports = [5762, 5763]
+
+[env]
+driver_modules = { trossen_arm = ["trossen_arm"] }

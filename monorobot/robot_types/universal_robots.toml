@@ -1,0 +1,93 @@
+# Universal Robots arms, e-Series (PolyScope 5) and CB3 (PolyScope 3), over Ethernet. PolyScope X is refused at
+# connect. The driver speaks the controller's own interfaces with the standard library, so there is no extra.
+family = "universal_robots"
+position = 120
+extra = ""
+extras = []
+
+[shared]
+maker = "Universal Robots"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "network"
+add_by_hand = ["address"]
+stop_effect = "stops"
+capabilities = ["arm"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
+default_net_port = 29999   # the dashboard server; the driver also uses 30002 (scripts) and 30004 (RTDE)
+address_kwargs = ["host", "net_port"]
+preview = true
+tested_against = "a stand-in for the controller's dashboard, script and RTDE interfaces"
+
+[[robot]]
+slug = "universal_robots_ur3e"
+name = "UR3e"
+model = "UR3e"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur3e/joint_limits.yaml, BSD 3-Clause, read 2026-11-11; wrist 3 has no position limit there, so the driver bounds it to -360..360 degrees"
+adapter = "monorobot.hal.adapters.universal_robots:UR3eAdapter"
+hal_ports = [5620, 5621]
+
+[[robot]]
+slug = "universal_robots_ur5e"
+name = "UR5e"
+model = "UR5e"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur5e/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR5eAdapter"
+hal_ports = [5622, 5623]
+
+[[robot]]
+slug = "universal_robots_ur10e"
+name = "UR10e"
+model = "UR10e"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur10e/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR10eAdapter"
+hal_ports = [5624, 5625]
+
+[[robot]]
+slug = "universal_robots_ur16e"
+name = "UR16e"
+model = "UR16e"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur16e/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR16eAdapter"
+hal_ports = [5626, 5627]
+
+[[robot]]
+slug = "universal_robots_ur20"
+name = "UR20"
+model = "UR20"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur20/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR20Adapter"
+hal_ports = [5628, 5629]
+
+[[robot]]
+slug = "universal_robots_ur30"
+name = "UR30"
+model = "UR30"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur30/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR30Adapter"
+hal_ports = [5630, 5631]
+
+[[robot]]
+slug = "universal_robots_ur3"
+name = "UR3 (CB3)"
+model = "UR3"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur3/joint_limits.yaml, BSD 3-Clause, read 2026-11-11; wrist 3 has no position limit there, so the driver bounds it to -360..360 degrees"
+adapter = "monorobot.hal.adapters.universal_robots:UR3Adapter"
+hal_ports = [5632, 5633]
+
+[[robot]]
+slug = "universal_robots_ur5"
+name = "UR5 (CB3)"
+model = "UR5"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur5/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR5Adapter"
+hal_ports = [5634, 5635]
+
+[[robot]]
+slug = "universal_robots_ur10"
+name = "UR10 (CB3)"
+model = "UR10"
+limits_source = "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/0eb1a861f7772fceb38510d90fa2f98ec668070c/config/ur10/joint_limits.yaml, BSD 3-Clause, read 2026-11-11"
+adapter = "monorobot.hal.adapters.universal_robots:UR10Adapter"
+hal_ports = [5636, 5637]

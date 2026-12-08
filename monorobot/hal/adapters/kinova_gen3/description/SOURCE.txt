@@ -1,0 +1,34 @@
+The Kinova Gen3's description files (7 and 6 joints), copied unchanged from the maker's ROS 2 package, and one URDF
+for each written from them.
+
+Repository: https://github.com/Kinovarobotics/ros2_kortex
+Commit:     b2aa46b29ae8fadd5b293c57e3500925c61eb8e8 (committed 2026-09-18)
+Files:      kortex_description/arms/gen3/7dof/urdf/gen3_macro.xacro and kortex_description/arms/gen3/7dof/config/
+            joint_limits.yaml (here in gen3_7dof/), the same two of arms/gen3/6dof/ (here in gen3_6dof/), and LICENSE
+            (BSD-3-Clause, "Copyright (c) 2018, Kinova inc."), each from
+            https://raw.githubusercontent.com/Kinovarobotics/ros2_kortex/<commit>/<path>
+Read:       2026-11-14
+Read only:  kortex_moveit_config/kinova_gen3_7dof_robotiq_2f_85_moveit_config/config/gen3.srdf and the same file of
+            kinova_gen3_6dof_robotiq_2f_85_moveit_config, at the same commit: their group state "Retract" is the
+            driver's rest pose (RETRACT_7DOF_RAD and RETRACT_6DOF_RAD in ../adapter.py). Not copied here.
+
+SHA-256 of each file as downloaded:
+  gen3_7dof/gen3_macro.xacro   5c15206b34444e030b6a07bac6f728bee2b786b0896257ac380a7af1074c04e3
+  gen3_7dof/joint_limits.yaml  22a795460ad61a70dd1ca4e3805cec77457b8314b155e7c3a2fea8820f6e02a0
+  gen3_6dof/gen3_macro.xacro   68700fa0326661af31e4a5f9b8eb1cd62417e9e1256b0be02fc86ca8c8824c84
+  gen3_6dof/joint_limits.yaml  cbd3c11c16e2d03872bd651ca8587ded185a906fa137a98ef15c87674ac27ad6
+  LICENSE                      bac9561b1f2b94aad4e33e3379cf3e2d6cca140b0276339762f0d411b1e85610
+
+gen3_7dof.urdf and gen3_6dof.urdf are written from each gen3_macro.xacro as it expands with no prefix, no vision
+module and the internal cable (the maker's defaults, use_external_cable false), but with no meshes, no collision
+shapes and no inertia: only the links, the joints, their origins, axes and limits. The root is base_link (the
+maker's macro hangs it from a parent link the robot file names). Each joint keeps the maker's name.
+
+One change: the joints the maker marks continuous (they turn without end: 1, 3, 5 and 7 of the 7-joint arm, 1, 4
+and 6 of the 6-joint arm) are written as revolute joints from -pi to pi. That bound is our number, not the maker's:
+the arm reports each joint from 0 to 360 degrees, and the driver counts each such joint's angle within one turn
+(any angle it is given is normalised into it, with no margin, since the joint has no end). The
+kinematics library the engine uses does not read continuous joints.
+
+joint_limits.yaml gives each joint's top speed, 0.8727 rad/s on every joint of both arms, which the driver's speed
+cap is a share of. The URDF's own velocity entries (1.3963 and 1.2218 rad/s) are the actuators' and are not used.

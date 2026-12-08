@@ -1,0 +1,3 @@
+#!/bin/sh
+# A fake uv for the end-to-end tests: see ../fake_uv.py. The harness sets FAKE_UV_PYTHON.
+exec "${FAKE_UV_PYTHON:?FAKE_UV_PYTHON is not set}" "$(dirname "$0")/../fake_uv.py" "$@"

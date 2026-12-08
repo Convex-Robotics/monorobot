@@ -1,0 +1,12 @@
+rate_hz: 60
+robot:
+  type: sim_so101_follower
+  isolate: true
+  kwargs: {robot_id: sim-follower-1, on_exit: hold, ready_timeout_s: 30}
+also_uses:
+  - name: leader
+    type: sim_so101_leader
+    required: true
+    isolate: true
+    kwargs: {robot_id: sim-leader-1, ready_timeout_s: 30}
+devices: []

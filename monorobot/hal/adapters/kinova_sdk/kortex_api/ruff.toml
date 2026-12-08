@@ -1,0 +1,3 @@
+# The maker's code and the compiler's output, copied as they are (see ../SOURCE.txt): the engine's lint
+# rules do not apply to them.
+exclude = ["*"]

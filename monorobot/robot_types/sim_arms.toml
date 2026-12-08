@@ -1,0 +1,83 @@
+# Kinematic twins of six arms: no hardware and no extra, state in ~/.monorobot/sim/<robot_id>.json. Each moves by
+# its real arm's URDF (forward and inverse kinematics through ikpy) within its real driver's joint limits. It does
+# not run the robot's own software. Each row takes the real row's role, joints and capabilities (a test checks they
+# agree). Its stop effect is what the twin does: a Stop freezes it where it is, so every twin "stops", even the
+# Piper's, whose real arm settles.
+family = "sim_arms"
+position = 150
+extra = ""
+extras = []
+
+[shared]
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "sim"
+add_by_hand = ["sim"]
+simulated = true
+
+[[robot]]
+slug = "sim_agilex_piper"
+name = "Simulated Piper"
+model = "Piper"
+stands_in_for = "agilex_piper"
+stop_effect = "stops"
+capabilities = ["arm", "gripper"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
+adapter = "monorobot.hal.adapters.sim_arms:SimPiperAdapter"
+hal_ports = [5660, 5661]
+
+[[robot]]
+slug = "sim_ufactory_xarm6"
+name = "Simulated xArm 6"
+model = "xArm 6"
+stands_in_for = "ufactory_xarm6"
+stop_effect = "stops"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
+adapter = "monorobot.hal.adapters.sim_arms:SimXArm6Adapter"
+hal_ports = [5662, 5663]
+
+[[robot]]
+slug = "sim_ufactory_xarm7"
+name = "Simulated xArm 7"
+model = "xArm 7"
+stands_in_for = "ufactory_xarm7"
+stop_effect = "stops"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
+adapter = "monorobot.hal.adapters.sim_arms:SimXArm7Adapter"
+hal_ports = [5664, 5665]
+
+[[robot]]
+slug = "sim_ufactory_lite6"
+name = "Simulated Lite 6"
+model = "Lite 6"
+stands_in_for = "ufactory_lite6"
+stop_effect = "stops"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
+adapter = "monorobot.hal.adapters.sim_arms:SimLite6Adapter"
+hal_ports = [5666, 5667]
+
+[[robot]]
+slug = "sim_franka_fr3"
+name = "Simulated FR3"
+model = "FR3"
+stands_in_for = "franka_fr3"
+stop_effect = "stops"
+capabilities = ["arm", "gripper"]
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7"]
+adapter = "monorobot.hal.adapters.sim_arms:SimFR3Adapter"
+hal_ports = [5668, 5669]
+
+[[robot]]
+slug = "sim_universal_robots_ur5e"
+name = "Simulated UR5e"
+model = "UR5e"
+stands_in_for = "universal_robots_ur5e"
+stop_effect = "stops"
+capabilities = ["arm"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
+adapter = "monorobot.hal.adapters.sim_arms:SimUR5eAdapter"
+hal_ports = [5670, 5671]

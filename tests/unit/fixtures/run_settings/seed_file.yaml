@@ -1,0 +1,17 @@
+run:
+  isolate: true
+robots:
+  hf_so101_follower:
+    kwargs:
+      port: /dev/cu.usbmodem5B3D0502141
+      robot_id: usb-5B3D050214
+      use_default_calibration: true
+      connect_mode: configure
+      on_exit: rest
+      rest_pose_deg:
+        - 0.0
+        - -100.0
+        - 95.0
+        - 70.0
+        - 0.0
+devices: {}

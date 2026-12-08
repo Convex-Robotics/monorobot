@@ -1,0 +1,29 @@
+The AgileX Piper's arm description, and where each number of the AgileX driver's limits comes from.
+
+piper_description.urdf
+    The maker's file, byte for byte. Its meshes are not copied: the file names them, but no mesh ships.
+    From:     https://github.com/agilexrobotics/piper_ros/blob/017ffefa64511bc6325bd77ddc4e16065c152051/src/piper_description/urdf/piper_description.urdf
+    Raw:      https://raw.githubusercontent.com/agilexrobotics/piper_ros/017ffefa64511bc6325bd77ddc4e16065c152051/src/piper_description/urdf/piper_description.urdf
+    Commit:   017ffefa64511bc6325bd77ddc4e16065c152051 (the head of the humble branch)
+    Read:     2026-11-11
+    SHA-256:  22c15f95e50003b01713bae158638f7d19cdb71b1bd1095289865b835067002b
+    Licence:  MIT, the repository's LICENSE, which is the LICENSE file in this folder (the same file, same
+              SHA-256 e32d78fd3761052ab0b2bb42fef8a7a9ad3f298d315d305333c349d2aff1f134, at that commit).
+
+The joint limits the driver declares (adapter.py), before the arm's own report narrows them at connect
+    Piper: joint by joint, the tighter of this URDF and the presets of the maker's two SDKs:
+      piper_sdk 0.6.2 (MIT), piper_sdk/piper_param/piper_param_manager.py:29-34, tag 0.6.2, commit
+        c9e8a28174e71eeaac448593cb65f8ab258a92fe: j1 -2.6179..2.6179, j2 0..3.14, j3 -2.967..0, j4 -1.745..1.745,
+        j5 -1.22..1.22, j6 -2.09439..2.09439 rad.
+      pyAgxArm 1.0.0, pyAgxArm/api/constants.py:43-50 (radians) and 87-94 (degrees), commit
+        d90e234ba8e408cfa964b38aa9120b3131fc9f85: degrees +-150, 0..180, -170..0, +-100, +-70, +-170
+        (only the numbers are used; pyAgxArm is LGPL-3.0 and nothing of it is copied or installed).
+      So joints 1 and 6 come from piper_sdk (2.6179 and 2.09439, tighter than the URDF's 2.618 and 2.0944) and the
+      rest from the URDF.
+    Piper H, Piper L, Piper X: the pyAgxArm 1.0.0 presets at that commit (constants.py:51-58 and 95-102, 59-66 and
+      103-110, 67-74 and 111-118): joints 1 to 3 and 6 as the Piper's preset; joint 4 +-135, +-127 and +-89
+      degrees; joint 5 +-89.5, +-89.5 and +-89 degrees.
+    NERO: the tighter of pyAgxArm 1.0.0's document docs/nero/nero_api.md:196-202 (commit
+      d90e234ba8e408cfa964b38aa9120b3131fc9f85) and its presets pyAgxArm/api/constants.py:34-42, 78-86. They agree
+      except joint 6's upper bound: 0.959932 rad (55 degrees) in the document, 0.872665 (50 degrees) in the presets.
+    tests/unit/test_agilex_piper_limits.py reads this URDF on its own and checks the driver's numbers.

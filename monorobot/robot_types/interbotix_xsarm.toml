@@ -1,0 +1,179 @@
+# Interbotix X-series arms (Trossen Robotics) on Dynamixel servos, through the owner's U2D2 board over USB. The
+# engine speaks the servos' protocol 2.0 itself through dynamixel-sdk. The servos run their own position loop and
+# hold with their torque on while powered, with no program running. A servo that overloads or overheats turns its
+# own torque off, and the arm drops: keep loads light and the arm over a clear area. At the end of an app with no
+# Stop the arm moves by itself to its sleep pose, then its torque turns off (an arm whose torque never came on is left
+# as it is). From the app, Lower and release moves it there and turns its torque off. Both take the same way down,
+# checked first against the arm's limits and the table it stands on. When the direct way is blocked, the WidowX 250 S
+# and the ViperX 300 S go through a raised pose of the maker's, so they may rise first; no maker file gives the other
+# arms one. When no way passes the check nothing moves and the arm stays as it was: one that held still holds. When
+# it does not get there in time it holds where it is, torque on, instead of pushing.
+family = "interbotix_xsarm"
+position = 190
+extra = "interbotix_xsarm"
+extras = ["interbotix_xsarm"]
+
+[shared]
+maker = "Trossen Robotics"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "usb"
+add_by_hand = ["usb"]
+joints = ["waist", "shoulder", "elbow", "forearm_roll", "wrist_angle", "wrist_rotate"]
+preview = true
+tested_against = "a stand-in for Dynamixel X-series servos on protocol 2.0, written from the maker's control tables"
+
+[[robot]]
+slug = "interbotix_wx250s"
+name = "WidowX 250 S"
+model = "WidowX 250 S"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+limits_source = "interbotix_xsarm_descriptions/urdf/wx250s.urdf.xacro and interbotix_xsarm_control/config/wx250s.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), which agree; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:WX250sAdapter"
+hal_ports = [5740, 5741]
+
+[[robot]]
+slug = "interbotix_vx300s"
+name = "ViperX 300 S"
+model = "ViperX 300 S"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+limits_source = "interbotix_xsarm_descriptions/urdf/vx300s.urdf.xacro and interbotix_xsarm_control/config/vx300s.yaml at the same commit (BSD-3-Clause), which agree; looser than the maker's spec page on the shoulder's low end and tighter on its high end (the page -101 to 101 degrees, the URDF and the registers -106 to 72; the maker's own sleep pose, shoulder -106, is past the page's low end); 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:VX300sAdapter"
+hal_ports = [5742, 5743]
+
+[[robot]]
+slug = "interbotix_wx250s_leader"
+name = "WidowX 250 S leader"
+model = "WidowX 250 S"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+limits_source = "(as interbotix_wx250s)"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:WX250sLeaderAdapter"
+hal_ports = [5744, 5745]
+
+[[robot]]
+slug = "interbotix_vx300s_leader"
+name = "ViperX 300 S leader"
+model = "ViperX 300 S"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+limits_source = "(as interbotix_vx300s)"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:VX300sLeaderAdapter"
+hal_ports = [5746, 5747]
+
+[[robot]]
+slug = "interbotix_px100"
+name = "PincherX 100"
+model = "PincherX 100"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle"]
+limits_source = "interbotix_xsarm_descriptions/urdf/px100.urdf.xacro and interbotix_xsarm_control/config/px100.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:PX100Adapter"
+hal_ports = [5810, 5811]
+
+[[robot]]
+slug = "interbotix_px150"
+name = "PincherX 150"
+model = "PincherX 150"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/px150.urdf.xacro and interbotix_xsarm_control/config/px150.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:PX150Adapter"
+hal_ports = [5812, 5813]
+
+[[robot]]
+slug = "interbotix_rx150"
+name = "ReactorX 150"
+model = "ReactorX 150"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/rx150.urdf.xacro and interbotix_xsarm_control/config/rx150.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:RX150Adapter"
+hal_ports = [5814, 5815]
+
+[[robot]]
+slug = "interbotix_rx200"
+name = "ReactorX 200"
+model = "ReactorX 200"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/rx200.urdf.xacro and interbotix_xsarm_control/config/rx200.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:RX200Adapter"
+hal_ports = [5816, 5817]
+
+[[robot]]
+slug = "interbotix_wx200"
+name = "WidowX 200"
+model = "WidowX 200"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/wx200.urdf.xacro and interbotix_xsarm_control/config/wx200.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:WX200Adapter"
+hal_ports = [5818, 5819]
+
+[[robot]]
+slug = "interbotix_wx250"
+name = "WidowX 250"
+model = "WidowX 250"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/wx250.urdf.xacro and interbotix_xsarm_control/config/wx250.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; the maker's spec page gives the elbow -108 degrees, the URDF and the registers -123: we follow the URDF and the registers; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:WX250Adapter"
+hal_ports = [5820, 5821]
+
+[[robot]]
+slug = "interbotix_vx250"
+name = "ViperX 250"
+model = "ViperX 250"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/vx250.urdf.xacro and interbotix_xsarm_control/config/vx250.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:VX250Adapter"
+hal_ports = [5822, 5823]
+
+[[robot]]
+slug = "interbotix_vx300"
+name = "ViperX 300"
+model = "ViperX 300"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["waist", "shoulder", "elbow", "wrist_angle", "wrist_rotate"]
+limits_source = "interbotix_xsarm_descriptions/urdf/vx300.urdf.xacro and interbotix_xsarm_control/config/vx300.yaml of https://github.com/Interbotix/interbotix_ros_manipulators at 0bb2b0e6d0e619bff02cf74dbd5af5681dcf80c9 (BSD-3-Clause), the tighter of the two; looser than the maker's spec page on the shoulder's low end and tighter on its high end (the page -101 to 101 degrees, the URDF and the registers -106 to 72; the maker's own sleep pose, shoulder -106, is past the page's low end); 0.02 rad inside each end, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.interbotix_xsarm:VX300Adapter"
+hal_ports = [5824, 5825]
+
+[env]
+# What the env check imports after a build: the driver imports dynamixel_sdk only.
+driver_modules = { interbotix_xsarm = ["dynamixel_sdk"] }

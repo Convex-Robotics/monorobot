@@ -1,0 +1,28 @@
+The UR5e's kinematics, copied unchanged from the maker's description package, and a URDF written from them for the
+arm's kinematic twin (monorobot/hal/adapters/sim_arms/).
+
+Repository: https://github.com/UniversalRobots/Universal_Robots_ROS2_Description
+Commit:     0eb1a861f7772fceb38510d90fa2f98ec668070c (the commit the driver's joint_limits/ come from)
+Files:      config/ur5e/default_kinematics.yaml and LICENSE (BSD 3-Clause), both from
+            https://raw.githubusercontent.com/UniversalRobots/Universal_Robots_ROS2_Description/<commit>/<path>
+Read:       2026-11-11
+
+SHA-256 of each file as downloaded:
+  ur5e/default_kinematics.yaml  4ffc6086bb0118a5a8e4a3576ef41de878de946710799ea4835789063fa9c0bc
+  LICENSE                       143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8
+                                (the same file as joint_limits/LICENSE)
+
+ur5e.urdf is written by scripts/derive_twin_urdfs.py from that file and the driver's
+joint_limits/ur5e/joint_limits.yaml, with the chain urdf/ur_macro.xacro draws (commit above, SHA-256
+5e496360ce0f5c7e7302a49e93f65ae9f52a4a433689d2c08298ff0e9d1648bc; not copied), and no meshes, no collision shapes,
+no inertia and no dynamics: only the links, the joints, their origins, axes and limits, flange and tool0.
+
+Notes:
+- The chain starts at base, the controller's own base frame, so poses read as the controller gives them.
+  ur_macro.xacro turns both base and base_link_inertia from base_link by pi about z, so they are one frame; the
+  shoulder joint hangs from base_link_inertia there, and from base here.
+- flange is wrist_3_link turned by rpy (0, -pi/2, -pi/2), and tool0 is flange turned by rpy (pi/2, 0, pi/2), as
+  ur_macro.xacro writes them. tool0 is the tool flange with no TCP offset.
+- tests/unit/test_sim_arms.py checks the twin's FK against the UR5e's published Denavit-Hartenberg parameters
+  (https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/,
+  the page physical_parameters.yaml cites) to 1 mm.

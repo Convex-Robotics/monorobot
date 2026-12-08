@@ -1,0 +1,118 @@
+# The end-to-end suite (tests/e2e): the real engine against fakegh, a fake GitHub on
+# 127.0.0.1, with the fixture store and the fake uv. No hardware, no network: any request
+# that tries to leave the machine fails the run. See tests/e2e/README.md, "In CI".
+#
+# - `e2e` (ubuntu-22.04) runs on pull requests to main and pushes to main. It fetches the pinned
+#   OpenH264 library once, as test.yml does, so the recording stages' real-encoder legs run
+#   (RAS_REQUIRE_OPENH264=1); every other stage encodes with the fake.
+# - `e2e-macos` runs only by hand (Actions, e2e, Run workflow): macOS minutes count ten times.
+#   It fetches nothing, so its real-encoder legs skip.
+#
+# No secret reaches either job: the store the tests publish to is fakegh's own fake store.
+
+name: e2e
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A run by hand never cancels a push's run on the same branch, or the other way round.
+concurrency:
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: e2e (ubuntu)
+    if: github.event_name != 'workflow_dispatch'
+    # ubuntu-22.04, never ubuntu-latest, as in test.yml.
+    runs-on: ubuntu-22.04
+    # About 6 minutes before the recording stages, which add about 10: two runs recorded for 2 minutes
+    # each, the Stop with recording on, the retention stage and the recorder child on noise.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # opencv-python and sounddevice dlopen these at import time (as in test.yml).
+      - name: Install system libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libportaudio2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "3.12"
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev --extra camera
+
+      # The recording stages' real-encoder legs, as in test.yml: this job's one download of the
+      # OpenH264 library, the runner's pinned 2.7.0 .bz2 from the codec's host, checked against the engine's own pins.
+      # The harness passes it to the legs that ask for it; with RAS_REQUIRE_OPENH264=1 a leg without it fails.
+      - name: Fetch the pinned OpenH264 library
+        run: |
+          library=$(uv run python -I scripts/fetch_openh264.py --home "$RUNNER_TEMP/openh264")
+          echo "MONOROBOT_OPENH264=$library" >> "$GITHUB_ENV"
+          echo "RAS_REQUIRE_OPENH264=1" >> "$GITHUB_ENV"
+
+      - name: Run the end-to-end tests
+        env:
+          E2E_TMP: ${{ runner.temp }}/e2e
+        run: uv run pytest tests/e2e -q --e2e-keep
+
+      # Logs only: never the fixture store, which holds the fixture signing keys.
+      - name: Upload the logs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-logs-ubuntu
+          path: ${{ runner.temp }}/e2e/*/logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  e2e-macos:
+    name: e2e (macOS)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "3.12"
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev --extra camera
+
+      - name: Run the end-to-end tests
+        env:
+          E2E_TMP: ${{ runner.temp }}/e2e
+        run: uv run pytest tests/e2e -q --e2e-keep
+
+      - name: Upload the logs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-logs-macos
+          path: ${{ runner.temp }}/e2e/*/logs/
+          retention-days: 7
+          if-no-files-found: ignore

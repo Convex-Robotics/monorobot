@@ -1,0 +1,31 @@
+The G1 EDU (29 and 23 joints) and R1 EDU arm joints, from the maker's robot descriptions.
+
+Source:   https://github.com/unitreerobotics/unitree_ros
+Commit:   725b59b6de39a26c425632120c89f23c49a36f1e
+Read:     2026-11-12
+Licence:  BSD-3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics");
+          the upstream LICENSE file, copied unchanged as LICENSE beside this file.
+
+g1_29dof_joints.urdf
+  From:   robots/g1_description/g1_29dof_rev_1_0.urdf (the G1 29-DoF of mode_machine 5)
+  sha256: c0ae739c640c3e2c00d1bdd8810b5d6e59601487bd1a3995859f9543269ee5c8 (the upstream file)
+  Kept:   the fourteen revolute arm joints (shoulder pitch, roll and yaw, elbow, wrist roll, pitch and yaw, left
+          then right), each with its parent and child link, origin, axis and limit, written as the maker wrote
+          them. Left out: meshes, inertia, collision shapes, the legs, the waist and every fixed joint. The arm
+          position limits of the newer 29-joint builds (mode_machine 6 and 11 to 18) are the same; only the wrist
+          motors' speed and torque differ.
+
+g1_23dof_joints.urdf
+  From:   robots/g1_description/g1_23dof_rev_1_0.urdf (the G1 23-DoF of mode_machine 4)
+  sha256: 7a16cc8fc1cd053ba8ee7b03057585959336c9aee2bad720bb4d2fa980034efb (the upstream file)
+  Kept:   the ten revolute arm joints (shoulder pitch, roll and yaw, elbow, wrist roll, left then right), the same
+          way.
+
+r1_joints.urdf
+  From:   robots/r1_description/R1.urdf
+  sha256: bbbb069452b16f8a1e1cace210324741ab635cefe3eb173b2425985df4e14b0b (the upstream file)
+  Kept:   the ten revolute arm joints, the same way. Left out also: the head joints.
+
+The drivers' arm limits are read from these files (tests/unit/test_unitree_humanoid_adapter.py checks that they
+equal them). Nothing in the drivers moves a joint by angle: the limits describe the telemetry, and the arm-pose
+step that may come later starts from them.

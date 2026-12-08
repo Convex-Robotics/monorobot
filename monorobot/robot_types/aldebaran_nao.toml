@@ -1,0 +1,38 @@
+# NAO 6 by Aldebaran, on NAOqi 2.8, over the network through LibQi (port 9559). Apps walk it by velocity, play the
+# maker's standing gestures and read each arm. A Stop stops walking and leaves NAO standing, balanced by its own
+# controller; it never goes limp, which would make a standing NAO fall. At the end of an app NAO crouches with the
+# maker's rest move, then relaxes, after a Stop too. Keep a person within reach during every run.
+family = "aldebaran_nao"
+position = 230
+extra = "aldebaran_nao"
+extras = ["aldebaran_nao"]
+
+[[robot]]
+slug = "aldebaran_nao6"
+name = "NAO"
+model = "NAO 6"
+maker = "Aldebaran"
+kind = "humanoid"
+macos = "by_hand"
+linux = "by_hand"
+# The machines and Python that qi 3.1.5 has wheels for: macOS 13 or later on Apple silicon, and Linux x86_64.
+machines_by_os = { macos = ["arm64"], linux = ["x86_64"] }
+python_below = "3.13"
+connect = "network"
+add_by_hand = ["address"]
+# The adapter's argument names for the host and the TCP port of a robot added by its address.
+address_kwargs = ["ip", "port"]
+default_net_port = 9559   # NAOqi
+stop_effect = "stops"
+capabilities = ["humanoid"]
+joints = ["LShoulderPitch", "LShoulderRoll", "LElbowYaw", "LElbowRoll", "LWristYaw",
+          "RShoulderPitch", "RShoulderRoll", "RElbowYaw", "RElbowRoll", "RWristYaw"]
+preview = true
+tested_against = "a stand-in for NAOqi's ALMotion, ALRobotPosture and ALAnimationPlayer"
+limits_source = "NAO 6 joints, http://doc.aldebaran.com/2-8/family/nao_technical/joints_naov6.html (the research read the same page on a mirror of the maker's 2.8 docs), read 2026-11-14"
+adapter = "monorobot.hal.adapters.aldebaran_nao:NaoAdapter"
+hal_ports = [5780, 5781]
+
+[env]
+# What the env check imports after a build: LibQi's Python bindings, which the driver imports.
+driver_modules = { aldebaran_nao = ["qi"] }

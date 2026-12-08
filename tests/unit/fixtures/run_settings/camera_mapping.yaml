@@ -1,0 +1,13 @@
+run:
+  isolate: true
+  robot_type: sim_so101_follower
+robots:
+  sim_so101_follower:
+    kwargs:
+      robot_id: sim-follower-1
+      connect_mode: configure
+      on_exit: rest
+devices:
+  camera:
+    kwargs:
+      device_index: 1

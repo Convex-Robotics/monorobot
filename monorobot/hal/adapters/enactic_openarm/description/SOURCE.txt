@@ -1,0 +1,64 @@
+The OpenArm 2.0 description files, copied from the maker's repositories (Apache-2.0), and one URDF with the visual
+and collision shapes taken out.
+
+openarm_description
+  Repository: https://github.com/enactic/openarm_description
+  Commit:     8cc96e5f103463cb0142ff593e6d9cf08bafced8
+  Files:      assets/robot/openarm_v2.0/urdf/example/v2.urdf (the maker's xacro output: a body with two arms),
+              assets/robot/openarm_v2.0/config/arm/joint/joint_limits.yaml (saved here as joint_limits.yaml),
+              assets/end_effector/pinch_gripper/config/joint/joint_limits.yaml (saved here as
+              pinch_gripper_joint_limits.yaml), LICENSE.txt (saved here as LICENSE)
+
+openarm_driver
+  Repository: https://github.com/enactic/openarm_driver
+  Commit:     5c73d835b31875057695f1b8688e0bf9c0bf87b0
+  File:       src/openarm_driver/configs/openarm_pedestal.yaml, lines 1 to 37 (its licence header and its
+              joint_limits block), saved here as openarm_pedestal_limits.yaml
+
+Read: 2026-11-12
+
+SHA-256 of each file as copied:
+  joint_limits.yaml                 f26a871a68d92f67323f05e7c812462a6cd07bc84656a3add6a022b448be771e
+  pinch_gripper_joint_limits.yaml   38cb8a541e53763c360c0d088620d9a2f645906480e5809011159b73f64057a3
+  openarm_pedestal_limits.yaml      314d94ca48391680caaaa26e83e06a9699b3909b056f9a4333b0d275fdfc7c8c
+  LICENSE                           c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  v2.urdf                           13038c0eb1f31840b651b769a77cf60ee5108c0c1d3f94b5d5d23d4728b5e140
+
+v2.urdf is the maker's file (SHA-256 3327ee1cc58e10ec0dd63134108b2e835f805fb482725a76661107849d2d9fbb as
+downloaded) with every <visual> and <collision> block removed, each with its own lines. Nothing else was changed:
+the links, joints, origins, axes, limits and inertials are the maker's. It names no mesh.
+
+Notes:
+- The driver's joint limits are the tighter, joint by joint, of v2.urdf, the pedestal config's limits and LeRobot's
+  per-side defaults (https://github.com/huggingface/lerobot at e6ffde60312365c5452c46189a26872483943154,
+  src/lerobot/robots/openarm_follower/config_openarm_follower.py, Apache-2.0). All three are in the URDF's frame for
+  an arm whose offsets are zero.
+- The gripper's range is the tighter of the pinch gripper's finger joint (v2.urdf, per side) and the pedestal
+  config's joint8 (per side).
+- tests/unit/test_openarm_limits.py reads these files on its own and checks the driver's numbers.
+
+OpenArm 1.0
+
+openarm_description
+  Repository: https://github.com/enactic/openarm_description
+  Commit:     38c64af1dd6f3bc246883754875cbb4259dce0fc
+  File:       assets/robot/openarm_v1.0/urdf/example/v1.urdf (the maker's xacro output: a body with two arms),
+              saved here as v1.urdf
+
+Read: 2026-11-14
+
+SHA-256 of v1.urdf as copied: 81f87a3d06a5133811bf00b27c2ce19858d17dec59bb3dd99e452736f85dee0d
+
+v1.urdf is the maker's file (SHA-256 745e1d85b5b7ada3d99b215b5d60fc40bc08abafa4c92de4cdf5966fcf17ed9b as
+downloaded) with every <visual> and <collision> block removed, each with its own lines, as for v2.urdf. Nothing else
+was changed. It names no mesh. The LICENSE beside it is the same file at this commit.
+
+Notes:
+- The 1.0 joint limits are the same numbers as v2.urdf's, per side, and are tightened by the same pedestal config
+  and LeRobot defaults as the 2.0 ones.
+- The 1.0 gripper map (each finger 0 to 0.044 m, the motor 0 to -1.0472 rad) is from
+  https://github.com/enactic/openarm_ros2 at 8f23aeabb372c256f7807b9a74d48e035fc68386,
+  openarm_hardware/src/openarm_simple_hardware.cpp (joint_to_motor_radians, motor_radians_to_joint) and
+  openarm_hardware/include/openarm_hardware/openarm_simple_hardware.hpp (Apache-2.0); no code of it is copied. The
+  left arm's mirror, 0 to +1.0472 rad, is from the pedestal config's joint8.
+- tests/unit/test_openarm_v1.py reads v1.urdf on its own and checks the driver's numbers.

@@ -1,0 +1,181 @@
+# The SO-101 and SO-100 arm pairs, leader and follower, on a Feetech servo bus (shared values are the SO-101's;
+# the SO-100 rows set their own model).
+family = "hf_so101"
+position = 10
+extra = "hf_so101"
+extras = ["hf_so101", "hf_so101_ik"]
+
+[shared]
+model = "SO-101"
+maker = "Hugging Face"
+kind = "arm"
+macos = "auto"
+linux = "auto"
+connect = "usb"
+add_by_hand = ["usb"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+usb_ids = ["1a86:55d3", "1a86:7523"]   # CH343 (seen on SO-101 boards), CH340 (generic)
+auto_usb_ids = ["1a86:55d3"]
+# Bytes the driver environment downloads from an empty uv cache, measured, with cmake left out (the driver imports
+# without it). A platform nobody measured has no hint.
+size_hints = [
+    { system = "Darwin", machine = "arm64", bytes = 184541749 },
+    { system = "Linux", machine = "x86_64", bytes = 337748937 },
+]
+
+[[robot]]
+slug = "hf_so101_follower"
+name = "SO-101 follower"
+role = "follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.hf_so101:SO101FollowerAdapter"
+hal_ports = [5571, 5572]
+
+[[robot]]
+slug = "hf_so101_leader"
+name = "SO-101 leader"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.hf_so101:SO101LeaderAdapter"
+hal_ports = [5573, 5574]
+
+# The SO-100: the same board, USB chip and servos, so the same family. The motors cannot tell the two arms apart,
+# so a plugged-in board is found as an SO-101, and an SO-100 is added by hand.
+[[robot]]
+slug = "hf_so100_follower"
+name = "SO-100 follower"
+model = "SO-100"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.hf_so101:SO100FollowerAdapter"
+hal_ports = [5581, 5582]
+preview = true
+tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.6.1"
+limits_source = "TheRobotStudio/SO-ARM100 Simulation/SO100/so100.urdf at a758567c3978dfeefe282ede0500085a48fe8f78 (Apache-2.0) and MuJoCo Menagerie trs_so_arm100 at 370c43965323c0944b433b202aac5058b5f907a9, the tighter of the two, each counted from the middle of its range; read 2026-11-11"
+
+[[robot]]
+slug = "hf_so100_leader"
+name = "SO-100 leader"
+model = "SO-100"
+role = "leader"
+macos = "by_hand"
+linux = "by_hand"
+stop_effect = "released"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.hf_so101:SO100LeaderAdapter"
+hal_ports = [5583, 5584]
+preview = true
+tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.6.1"
+limits_source = "TheRobotStudio/SO-ARM100 Simulation/SO100/so100.urdf at a758567c3978dfeefe282ede0500085a48fe8f78 (Apache-2.0) and MuJoCo Menagerie trs_so_arm100 at 370c43965323c0944b433b202aac5058b5f907a9, the tighter of the two, each counted from the middle of its range; read 2026-11-11"
+
+# Two SO-101 followers (or two leaders) as one robot, each arm on its own board and port. Made in the app from two
+# SO-101 arms already in My robots, or bound from a terminal (`monorobot robot bind <slug> --kwarg left_port=...
+# --kwarg right_port=...`); each arm keeps its own calibration. Never added by one port, so add_by_hand stays empty.
+[[robot]]
+slug = "hf_so101_bimanual"
+name = "SO-101 bimanual"
+model = "SO-101 bimanual"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+add_by_hand = []
+device_kwargs = ["left_port", "right_port"]
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
+          "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
+preview = true
+tested_against = "two SO-101 follower drivers on stand-ins for LeRobot 0.6.1"
+limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm"
+adapter = "monorobot.hal.adapters.hf_so101:SO101BimanualAdapter"
+hal_ports = [5585, 5586]
+
+[[robot]]
+slug = "hf_so101_bimanual_leader"
+name = "SO-101 bimanual leader"
+model = "SO-101 bimanual"
+role = "leader"
+macos = "by_hand"
+linux = "by_hand"
+add_by_hand = []
+device_kwargs = ["left_port", "right_port"]
+stop_effect = "released"
+capabilities = ["arm"]
+joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
+          "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
+preview = true
+tested_against = "two SO-101 leader drivers on stand-ins for LeRobot 0.6.1"
+limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm"
+adapter = "monorobot.hal.adapters.hf_so101:SO101BimanualLeaderAdapter"
+hal_ports = [5587, 5588]
+
+# LeKiwi: an SO-101 follower arm (servos 1 to 6) and three omni wheels (servos 7 to 9) on one Feetech bus, wired to
+# the computer by USB. A Stop stops the wheels and holds the arm where it is. If the driver stops or the cable comes
+# out, the arm keeps holding but the wheels keep their last speed until the robot's power is cut. At the end of an
+# app the wheels stay stopped with their torque on, so the base does not roll while powered. It shows as a base:
+# apps that ask for an arm are not offered it. Not through its Raspberry Pi.
+[[robot]]
+slug = "lerobot_lekiwi"
+name = "LeKiwi"
+model = "LeKiwi"
+maker = "SIGRobotics UIUC"
+kind = "base"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+add_by_hand = ["usb"]
+stop_effect = "holds"
+capabilities = ["base", "gripper"]
+joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+preview = true
+tested_against = "a stand-in for LeRobot 0.6.1's Feetech bus with nine servos"
+limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf: the arm of a LeKiwi is an SO-101 follower; LeKiwi.urdf of https://github.com/SIGRobotics-UIUC/LeKiwi at efa608d7ee5a495a4803b1d28cd0c955b4f1e033 gives no limits"
+adapter = "monorobot.hal.adapters.hf_so101:LeKiwiAdapter"
+hal_ports = [5589, 5590]
+
+# XLeRobot with its omni base: two SO-101 follower arms, a head of two servos and three omni wheels on two Feetech
+# buses, each board wired to the computer by its own USB cable. The left board holds the left arm and the head, the
+# right board the right arm and the wheels. Bound from a terminal only (`monorobot robot bind xlerobot_omni --kwarg
+# left_port=... --kwarg right_port=...`): it never shows in the app, so add_by_hand stays empty. Calibrated with
+# XLeRobot's own tools. A Stop stops the wheels and holds both arms where they are. If the driver stops or a cable
+# comes out, the arms keep holding but the wheels keep their last speed until the robot's power is cut, so the base is
+# capped at half LeKiwi's speed and its first runs keep the wheels off the ground. The head is held still and never
+# moved. At the end of an app the wheels stay stopped with their torque on. Its arms hold only while the power station
+# has charge. Not through a Raspberry Pi; the two-wheel and mecanum bases are not this row.
+[[robot]]
+slug = "xlerobot_omni"
+name = "XLeRobot"
+model = "XLeRobot"
+maker = "XLeRobot"
+kind = "base"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+add_by_hand = []
+device_kwargs = ["left_port", "right_port"]
+stop_effect = "holds"
+capabilities = ["base", "gripper"]
+joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
+          "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
+preview = true
+tested_against = "stand-ins for LeRobot 0.6.1's Feetech bus with eight and with nine servos"
+limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm; the head is held still and never moved; https://github.com/Vector-Wangel/XLeRobot at b017b5e6354bd9f61f4247a920c72622ca0aade0 gives the bus layout and no limits for the real servos"
+adapter = "monorobot.hal.adapters.hf_so101:XLeRobotAdapter"
+hal_ports = [5595, 5596]
+
+[env]
+# What the env check imports after a build: the family's driver (its bytecode is written then).
+driver_modules = { hf_so101 = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"], hf_so101_ik = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"] }
+
+# Packages of each extra with no wheel on that OS.
+[env.needs_a_build]
+macos = { hf_so101 = ["feetech-servo-sdk"], hf_so101_ik = ["feetech-servo-sdk"] }
+linux = { hf_so101 = ["feetech-servo-sdk"], hf_so101_ik = ["feetech-servo-sdk"] }

@@ -1,0 +1,27 @@
+# The robot + devices this app depends on. The framework reads this file
+# at startup and spawns supervised subprocesses for the robot and each
+# device before your App.setup() / loop() runs.
+
+# Loop rate for App.loop() — this app runs at 30 Hz.
+rate_hz: 30
+
+# Which robot to load. `fake_arm` is registered by importing
+# examples/custom_robot/fake_arm.py — main.py does that at the top.
+# Swap this for `hf_so101_follower`, `i2rt_yam_pro_follower`, or your own registered
+# adapter with its required constructor kwargs. For YAM, the follower's startup
+# enables motors and calibrates the gripper — clear the gripper's physical travel
+# before setting allow_gripper_calibration=true.
+robot:
+  type: fake_arm
+  isolate: true                        # arm runs in its own subprocess
+  kwargs: {}
+
+# Devices attached to the robot. Each runs in ITS OWN subprocess and
+# streams sensor readings through shared memory (zero-copy reads on
+# `arm.devices["wrist_cam"].latest_frame()`).
+devices:
+  - name: wrist_cam
+    type: examples.custom_robot.fake_arm.MockCamera
+    kwargs:
+      resolution: [640, 480]
+      fps: 30

@@ -1,0 +1,46 @@
+# Elephant Robotics desktop arms, the M5 versions, over their USB-C cable at 115200 baud: the myCobot 280, the
+# myCobot 320 and the mechArm 270. The engine speaks the arm's serial commands itself. The servos hold where a Stop
+# leaves them, with no program running. They have no brakes: if the arm is switched off it falls, so support it
+# first. At the end of an app the arm stays where it is.
+family = "elephant_mycobot"
+position = 220
+extra = ""
+extras = ["elephant_mycobot"]   # no packages: pyserial is a core dependency
+
+[shared]
+maker = "Elephant Robotics"
+kind = "arm"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+connect = "usb"
+add_by_hand = ["usb"]
+stop_effect = "holds"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
+preview = true
+tested_against = "a stand-in for the arm's serial commands, written from pymycobot 4.0.7"
+
+[[robot]]
+slug = "elephant_mycobot_280"
+name = "myCobot 280"
+model = "myCobot 280 M5"
+limits_source = "pymycobot 4.0.7 robot_info.py, mycobot_description/urdf/mycobot_280_m5/mycobot_280_m5.urdf of https://github.com/elephantrobotics/mycobot_ros at c0d6fbe8f7d9b18b46a9fcb0b041e5bc2d66196b (BSD-3-Clause) and the maker's product parameters page, the tightest of the three; read 2026-11-14"
+adapter = "monorobot.hal.adapters.elephant_mycobot:MyCobot280Adapter"
+hal_ports = [5770, 5771]
+
+[[robot]]
+slug = "elephant_mycobot_320"
+name = "myCobot 320"
+model = "myCobot 320 M5"
+limits_source = "pymycobot 4.0.7 robot_info.py, mycobot_description/urdf/mycobot_320_m5_2022/new_mycobot_pro_320_m5_2022.urdf of https://github.com/elephantrobotics/mycobot_ros at c0d6fbe8f7d9b18b46a9fcb0b041e5bc2d66196b (BSD-3-Clause) and the maker's product parameters page, the tightest of the three; read 2026-11-14"
+adapter = "monorobot.hal.adapters.elephant_mycobot:MyCobot320Adapter"
+hal_ports = [5772, 5773]
+
+[[robot]]
+slug = "elephant_mecharm_270"
+name = "mechArm 270"
+model = "mechArm 270 M5"
+limits_source = "pymycobot 4.0.7 robot_info.py, mycobot_description/urdf/mecharm_270_m5/mecharm_270_m5.urdf of https://github.com/elephantrobotics/mycobot_ros at c0d6fbe8f7d9b18b46a9fcb0b041e5bc2d66196b (BSD-3-Clause) and the maker's product parameters page, the tightest of the three; read 2026-11-14"
+adapter = "monorobot.hal.adapters.elephant_mycobot:MechArm270Adapter"
+hal_ports = [5774, 5775]

@@ -1,0 +1,42 @@
+The SO-100 arm description, and where each number of the SO-100 driver comes from.
+
+so100.urdf
+    The maker's file, byte for byte, without its meshes.
+    From:     https://github.com/TheRobotStudio/SO-ARM100/blob/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO100/so100.urdf
+    Raw:      https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO100/so100.urdf
+    Commit:   a758567c3978dfeefe282ede0500085a48fe8f78 (the file last changed in 0c8e2892f2196d97376ee2a4c0844d4b08e137b1, 2025-06-25)
+    Read:     2026-11-11
+    SHA-256:  f7050417ebbb79358f113ddd4bca2b457b2c6d5048193331db5a04a0066439ed
+    Licence:  Apache-2.0, the repository's LICENSE, which is the LICENSE file in this folder (the same file, same
+              SHA-256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4, at that commit).
+
+so100_middle_zero.urdf
+    Written from so100.urdf by scripts/derive_so100_urdf.py (run it with --check to compare). The same links and
+    joints, with these changes, meant to count each joint as LeRobot 0.6.1 does. That holds only if the maker's
+    limits are the arm's real end stops, which nobody has checked on a real SO-100: LeRobot's zero is the middle
+    of the sweep the person makes between the stops at calibration, not the middle of the URDF's range.
+    - Each arm joint's zero is moved to the middle of its range, and its limits become plus and minus half the
+      range, or half of MuJoCo Menagerie's range for that joint where that is tighter (below), so the inverse
+      kinematics solved on this file keeps inside the limits the driver declares. LeRobot counts degrees from the
+      middle of the range it recorded at calibration (lerobot/motors/motors_bus.py, SerialMotorsBus._normalize,
+      "mid = (min_ + max_) / 2").
+    - shoulder_pan turns the other way: its axis points up in the maker's file and down in the SO-101's
+      so101_new_calib.urdf, which matches LeRobot on a real SO-101. The SO-100 and the SO-101 have the same joint
+      layout and the same servos; tests/unit/test_so100_urdf.py checks that each joint then moves the tip the same
+      way on both.
+    - A base_link turned 90 degrees about z, so +x points forward as on the SO-101.
+    - A gripper_frame_link at the outermost pad of the fixed jaw, z along the jaw, as the MuJoCo Menagerie model
+      places that pad (fixed_jaw_pad_1, pos 0.0089 -0.1014 0 in the jaw's body).
+    - No visual or collision geometry (no meshes ship).
+    None of this has been checked on a real SO-100.
+
+The joint limits the driver uses
+    The limits written in so100_middle_zero.urdf: the tighter, joint by joint, of the maker's so100.urdf and the
+    MuJoCo Menagerie model's ranges, both counted from the middle of each range (plus and minus half the range).
+    scripts/derive_so100_urdf.py holds Menagerie's numbers:
+    From:     https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/trs_so_arm100/so_arm100.xml
+    Commit:   370c43965323c0944b433b202aac5058b5f907a9
+    Read:     2026-11-11
+    Licence:  Apache-2.0 (only the numbers are used; no file of it is copied)
+    Ranges (rad): Rotation -1.92 1.92; Pitch -3.32 0.174; Elbow -0.174 3.14; Wrist_Pitch -1.66 1.66;
+                  Wrist_Roll -2.79 2.79 (Menagerie calls them approximate).

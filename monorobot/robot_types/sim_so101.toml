@@ -1,0 +1,37 @@
+# The simulated SO-101 pair: no hardware, state in ~/.monorobot/sim/<robot_id>.json.
+family = "sim_so101"
+position = 20
+extra = ""
+extras = []
+
+[shared]
+model = "SO-101"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "sim"
+add_by_hand = ["sim"]
+simulated = true
+# The real SO-101's joints (a test checks they agree with hf_so101.toml).
+joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+
+[[robot]]
+slug = "sim_so101_follower"
+name = "Simulated SO-101 follower"
+role = "follower"
+stands_in_for = "hf_so101_follower"
+stop_effect = "holds"
+lower = "release"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.sim_so101:SimSO101FollowerAdapter"
+hal_ports = [5575, 5576]
+
+[[robot]]
+slug = "sim_so101_leader"
+name = "Simulated SO-101 leader"
+role = "leader"
+stands_in_for = "hf_so101_leader"
+stop_effect = "released"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.sim_so101:SimSO101LeaderAdapter"
+hal_ports = [5579, 5580]

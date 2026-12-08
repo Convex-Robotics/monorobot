@@ -1,0 +1,62 @@
+# The Franka FR3, over Ethernet to its Control unit, through franky-control. franky-control has wheels for Linux
+# x86_64 only, so the FR3 does not run on macOS, nor on a Linux machine of another kind (``machines``). The window
+# adds it by its Control unit's address and runs apps on it on Linux. The driver takes the host alone, since
+# libfranka's command port on the Control unit is fixed, so nothing is tried before a run: the driver checks the
+# arm as it connects. The Panda goes through panda-python, which bundles the Panda's own libfranka 0.9.2, with
+# the same machine limits. franky-control 2.0.0 and panda-python 1.1.1 imported together in one process on Linux
+# x86_64, so one extra serves both, and an app may list an FR3 and a Panda together.
+family = "franka"
+position = 130
+extra = "franka"
+extras = ["franka"]
+
+[[robot]]
+slug = "franka_fr3"
+name = "FR3"
+model = "FR3"
+maker = "Franka Robotics"
+kind = "arm"
+macos = "no"
+linux = "by_hand"
+machines = ["x86_64"]
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+stop_effect = "stops"
+capabilities = ["arm", "gripper"]
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7"]
+preview = true
+tested_against = "a stand-in for franky-control 2.0.0"
+limits_source = "https://frankarobotics.github.io/docs/robot_specifications.html, the FR3 joint-space limits and the suggested rectangular position-velocity limits, the tighter of the two joint by joint, read 2026-11-11; the joint-space table is also robots/fr3/joint_limits.yaml of https://github.com/frankarobotics/franka_description at 7aeeddc449edf8d62b594f9e36a81da53e7796f9, Apache-2.0"
+adapter = "monorobot.hal.adapters.franka:FrankaFR3Adapter"
+hal_ports = [5640, 5641]
+
+[[robot]]
+slug = "franka_panda"
+name = "Panda"
+model = "Panda"
+maker = "Franka Robotics"
+kind = "arm"
+macos = "no"
+linux = "by_hand"
+machines = ["x86_64"]
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+stop_effect = "stops"
+capabilities = ["arm", "gripper"]
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7"]
+preview = true
+tested_against = "a stand-in for panda-python 1.1.1"
+limits_source = "https://frankarobotics.github.io/docs/robot_specifications.html, Limits for Franka Emika Robot (FER), read 2026-11-12, equal to robots/fer/joint_limits.yaml of https://github.com/frankarobotics/franka_description at 7aeeddc449edf8d62b594f9e36a81da53e7796f9 (Apache-2.0); 0.05 rad inside each end, our margin"
+adapter = "monorobot.hal.adapters.franka:FrankaPandaAdapter"
+hal_ports = [5642, 5643]
+
+[env]
+# What the env check imports after a build: the modules the drivers import from franky-control and panda-python.
+driver_modules = { franka = ["franky", "panda_py"] }
+
+# Packages of the extra with no wheel on that OS. franky-control and panda-python have wheels for Linux x86_64
+# only, and their markers leave them out everywhere else.
+[env.needs_a_build]
+macos = { franka = ["franky-control", "panda-python"] }

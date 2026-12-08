@@ -1,0 +1,21 @@
+family = "irobot_create2"
+position = 40
+extra = ""
+extras = ["irobot_create2"]   # no packages: pyserial is a core dependency
+
+[[robot]]
+slug = "irobot_create2"
+name = "Create 2"
+model = "Create 2"
+maker = "iRobot"
+kind = "base"
+macos = "by_hand"
+linux = "by_hand"
+connect = "usb"
+add_by_hand = ["usb"]
+stop_effect = "stops"
+capabilities = ["base"]
+joints = []
+usb_ids = ["0403:6001"]   # FT232R in the iRobot cable
+adapter = "monorobot.hal.adapters.irobot_create2:Create2Adapter"
+hal_ports = [5569, 5570]

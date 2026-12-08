@@ -1,0 +1,21 @@
+The Franka Panda's (FER) joint limits, copied unchanged from the maker's description package. The licence and the
+maker's NOTICE are those one folder up (the same files at the same commit).
+
+Repository: https://github.com/frankarobotics/franka_description
+Commit:     7aeeddc449edf8d62b594f9e36a81da53e7796f9 (the same commit as the FR3's files one folder up)
+File:       robots/fer/joint_limits.yaml, from
+            https://raw.githubusercontent.com/frankarobotics/franka_description/<commit>/robots/fer/joint_limits.yaml
+Read:       2026-11-12
+
+SHA-256 of the file as downloaded:
+  joint_limits.yaml   c531201d06715a3c90a9d793748b14d83f5b512c007dd56e3dc712eee6106ec7
+
+Notes:
+- The table equals "Limits for Franka Emika Robot (FER)" on the maker's page
+  https://frankarobotics.github.io/docs/robot_specifications.html (read 2026-11-12). The maker suggests no
+  tighter rectangular set for the FER.
+- The Panda driver declares each joint 0.05 rad inside each end of this table. That margin is our choice, not the
+  maker's.
+- robots/fer/kinematics.yaml is byte for byte the FR3's at this commit, so the FR3's reach and home pose hold for
+  the Panda; it is not copied again.
+- tests/unit/test_franka_panda_adapter.py reads this file on its own and checks the driver's numbers.

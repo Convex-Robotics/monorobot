@@ -1,0 +1,25 @@
+[project]
+name = "{{PROJECT_NAME}}"
+version = "0.1.0"
+description = "A monorobot app"
+requires-python = ">=3.12"
+dependencies = [
+    # With Robot App Store's command line tool, `monorobot start .` installs the drivers of the robots and the
+    # devices in robot.yaml by itself (not the YAM Pro, which needs a source checkout for now). Add an extra here
+    # only for what robot.yaml doesn't name, such as SO-101 kinematics: "monorobot[hf_so101_ik]". From a source
+    # checkout, add your robot's and devices' extras too, e.g. "monorobot[hf_so101,camera]", and pip install them
+    # where monorobot is installed.
+    "monorobot",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+# Store settings. Uncomment the lines you need.
+# [tool.monorobot]
+# robots = ["lynxmotion_al5d"]     # more robot types this app runs on, after the one in robot.yaml
+# whats_new = "What changed in this version, in one short paragraph."

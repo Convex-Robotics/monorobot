@@ -1,0 +1,21 @@
+family = "lynxmotion_al5d"
+position = 30
+extra = ""
+extras = ["lynxmotion_al5d"]   # no packages: pyserial is a core dependency
+
+[[robot]]
+slug = "lynxmotion_al5d"
+name = "AL5D arm"
+model = "AL5D"
+maker = "Lynxmotion"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "usb"
+add_by_hand = ["usb"]
+stop_effect = "stops"
+capabilities = ["arm", "gripper"]
+joints = ["base", "shoulder", "elbow", "wrist"]
+usb_ids = ["0403:6015"]   # FT231X on the SSC-32U
+adapter = "monorobot.hal.adapters.lynxmotion_al5d:AL5DAdapter"
+hal_ports = [5561, 5562]

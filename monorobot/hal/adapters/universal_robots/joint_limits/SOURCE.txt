@@ -1,0 +1,27 @@
+Joint limits of the Universal Robots arms, copied unchanged from the maker's description package.
+
+Repository: https://github.com/UniversalRobots/Universal_Robots_ROS2_Description
+Commit:     0eb1a861f7772fceb38510d90fa2f98ec668070c (the head of the rolling branch, last updated 2026-11-03)
+Files:      config/<model>/joint_limits.yaml for ur3e, ur5e, ur10e, ur16e, ur20, ur30, ur3, ur5, ur10,
+            and LICENSE (BSD 3-Clause), both from
+            https://raw.githubusercontent.com/UniversalRobots/Universal_Robots_ROS2_Description/<commit>/<path>
+Read:       2026-11-11
+
+SHA-256 of each file as downloaded:
+  ur3e/joint_limits.yaml   51f2e1d00f69154a49aca95c1f17497622861b1d14c2de5ace0a9687dc5424ca
+  ur5e/joint_limits.yaml   1e908454a0fb073761a0c675f708eb003ca7d5333a9e0863ef87fe40d9abb3c7
+  ur10e/joint_limits.yaml  de6b27680ef8ca8930d1902fc6869f49b9295dabbb40048eaa538f9d4796bc4b
+  ur16e/joint_limits.yaml  05d9279f87942504c1d7af4be1c9d30ac447c18f98be2f57307565c519182e3d
+  ur20/joint_limits.yaml   ba2be7ecf42ee235d83aa572ca3743532c45577affef0d75b65d9f0cd40aed66
+  ur30/joint_limits.yaml   ba2be7ecf42ee235d83aa572ca3743532c45577affef0d75b65d9f0cd40aed66
+  ur3/joint_limits.yaml    3ca03a6b107fab1d20a18a4e3a967ed0f14de228208a95c4735a6c966ea18534
+  ur5/joint_limits.yaml    279609c61e61c2097d3d7f47cc7fca1bfe66c939f1dc096eff8d140f9ec0e22f
+  ur10/joint_limits.yaml   9ebaa1369cf430da76683c38d0cafb101aa27b33997454a3c510046e8aa8a50c
+  LICENSE                  143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8
+
+Notes:
+- The ur30 file is byte for byte the ur20 file, and cites the UR20 manual.
+- On the UR3e and the UR3 the wrist 3 joint has no position limit in its file. The driver bounds it to
+  -360..360 degrees, as every other wrist joint of the family.
+- The files say the elbow is limited to half its travel (-180..180 degrees) on purpose; the driver keeps that.
+- tests/unit/test_universal_robots_limits.py reads these files on its own and checks the driver's numbers.

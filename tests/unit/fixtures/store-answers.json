@@ -1,0 +1,231 @@
+{
+  "catalog_200": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "etag": "W/\"9156f44f807d719c\"",
+      "cache-control": "no-cache"
+    },
+    "body": {
+      "$file": "catalog-v1.json"
+    }
+  },
+  "catalog_304": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"9156f44f807d719c\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  },
+  "post_201_listed": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "app": "tinkerbench/desk-lamp",
+      "version": "0.2.0",
+      "state": "listed",
+      "reason": null,
+      "already": false
+    }
+  },
+  "post_200_already": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "app": "tinkerbench/desk-lamp",
+      "version": "0.2.0",
+      "state": "listed",
+      "reason": null,
+      "already": true
+    }
+  },
+  "post_202_held": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "app": "tinkerbench/desk-lamp",
+      "version": "0.2.0",
+      "state": "held",
+      "reason": "new_account",
+      "already": false
+    }
+  },
+  "delete_200": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "app": "tinkerbench/desk-lamp",
+      "removed": [
+        "0.2.0"
+      ],
+      "listed": []
+    }
+  },
+  "delete_404": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "not_found",
+        "message": "Not found.",
+        "detail": "listing: tinkerbench/desk-lamp@0.3.0 is not listed"
+      }
+    }
+  },
+  "post_400": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "bad_request",
+        "message": "The request is not valid.",
+        "detail": "$.entry.sha256: 64 lowercase hex"
+      }
+    }
+  },
+  "post_401": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sign in to do this.",
+        "detail": ""
+      }
+    }
+  },
+  "post_403_google_only": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "message": "You can't do this.",
+        "detail": "github: publishing needs a GitHub account"
+      }
+    }
+  },
+  "post_403_owner": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "message": "You can't do this.",
+        "detail": "owner: only @tinkerbench may list under tinkerbench/"
+      }
+    }
+  },
+  "post_409_other_bytes": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "conflict",
+        "message": "Try again in a moment.",
+        "detail": "version: 0.2.0 is listed with other bytes; published versions can't change: remove it and publish a new version"
+      }
+    }
+  },
+  "post_409_hidden": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "conflict",
+        "message": "Try again in a moment.",
+        "detail": "version: 0.2.0 is hidden by a moderator"
+      }
+    }
+  },
+  "post_413": {
+    "status": 413,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "too_large",
+        "message": "The request is too large.",
+        "detail": "body: at most 65536 bytes"
+      }
+    }
+  },
+  "post_422": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "listing_refused",
+        "message": "The store can't list this version.",
+        "detail": "tinkerbench/desk-lamp@0.2.0: signature does not verify for @tinkerbench: Signature verification failed"
+      }
+    }
+  },
+  "post_429": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "540"
+    },
+    "body": {
+      "error": {
+        "code": "rate_limited",
+        "message": "Too many requests. Try again later.",
+        "detail": "listing: 10 per 600 s"
+      }
+    }
+  },
+  "post_502": {
+    "status": 502,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "60"
+    },
+    "body": {
+      "error": {
+        "code": "github_unavailable",
+        "message": "GitHub isn't answering. Try again later.",
+        "detail": "GitHub 500: Server Error"
+      }
+    }
+  },
+  "post_503": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "unavailable",
+        "message": "The server can't answer right now.",
+        "detail": "the check took too long, try again"
+      }
+    }
+  }
+}

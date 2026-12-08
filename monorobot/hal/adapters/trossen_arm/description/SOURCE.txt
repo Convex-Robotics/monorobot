@@ -1,0 +1,39 @@
+The Trossen WidowX AI's description and the controller's default configuration, copied from the maker's
+repositories (BSD 3-Clause, Copyright (c) 2025, Trossen Robotics), and one URDF with its visual and collision shapes
+taken out.
+
+trossen_arm_description
+  Repository: https://github.com/TrossenRobotics/trossen_arm_description
+  Commit:     1f36d47d104ad9370eb9a30ac255f682c42449c5 (package 1.0.0)
+  Files:      urdf/generated/wxai/wxai_follower.urdf (the maker's xacro output for the follower), LICENSE
+
+trossen_arm
+  Repository: https://github.com/TrossenRobotics/trossen_arm
+  Commit:     65c1532e1be3102a8d1c0862a96c7df2b8b1ac49
+  File:       demos/python/default_configurations_wxai_v0.yaml (the Arm Controller's default configuration, the
+              same numbers as docs/specifications/wxai.rst), copied unchanged. The repository's LICENSE is the
+              same file as the description's, byte for byte.
+
+Read: 2026-11-14
+
+SHA-256 of each file as copied:
+  wxai_follower.urdf                    1518a711752003d47215c8446eadd810cfaad44f4af1134cd0647ec6f7816062
+  default_configurations_wxai_v0.yaml   87cbe16ac43862b83ee686e00d5df6822c3121027ec2c5f2954dff15df707e3c
+  LICENSE                               110a998ebd9a901d31173892d43224f8f59f12ebfd6398b9f3dea0ee9a01ab16
+
+wxai_follower.urdf is the maker's file (SHA-256 10176fc822f77783b2f46f2103d300740b80e8d1397b4d306d5aa0aea60e16bf
+as downloaded) with every <visual> and <collision> block and the top-level <material> block removed, each with its
+own lines. Nothing else was changed: the links, joints, origins, axes, limits and inertials are the maker's. It
+names no mesh and no texture.
+
+Notes:
+- The joints are joint_0 to joint_5, as the driver and its robot types name them. The leader's URDFs
+  (wxai_leader_left.urdf, wxai_leader_right.urdf, not copied) give the same joints, origins and limits; only the
+  parts past the flange differ (a handle instead of the gripper), so the leader's driver reads its flange
+  (link_6) on this file.
+- The driver's joint limits are the tighter, joint by joint, of this URDF and the configuration's joint_limits,
+  0.02 rad inside each end (our margin). Only joint_0 differs between the two: the URDF's 175 degrees, which is also
+  the range in the controller's own error text, against the configuration's pi.
+- The gripper is the controller's seventh joint: 0 to 0.04 m in the configuration, 0 to 0.044 m per carriage in the
+  URDF; the driver takes 0 to 0.04 m.
+- tests/unit/test_widowx_ai_adapter.py reads these files on its own and checks the driver's numbers.

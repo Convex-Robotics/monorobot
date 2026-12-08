@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!-- Written from kortex_description/arms/gen3/6dof/urdf/gen3_macro.xacro of Kinovarobotics/ros2_kortex at b2aa46b29ae8fadd5b293c57e3500925c61eb8e8 (BSD-3-Clause, see LICENSE), as its xacro expands with no prefix, no vision module and the internal cable: the links, the joints, their origins, axes and limits only. No meshes, no collision shapes, no inertia. See SOURCE.txt. -->
+<robot name="gen3_6dof">
+  <link name="base_link"/>
+  <link name="shoulder_link"/>
+  <link name="bicep_link"/>
+  <link name="forearm_link"/>
+  <link name="spherical_wrist_1_link"/>
+  <link name="spherical_wrist_2_link"/>
+  <link name="bracelet_link"/>
+  <link name="end_effector_link"/>
+  <!-- The maker marks joint_1 continuous (it turns without end); held here to one turn, -pi to pi, our number. -->
+  <joint name="joint_1" type="revolute">
+    <origin xyz="0 0 0.15643" rpy="-3.1416 0.0 0.0"/>
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="39" velocity="1.3963"/>
+  </joint>
+  <joint name="joint_2" type="revolute">
+    <origin xyz="0 0.005375 -0.12838" rpy="1.5708 0.0 0.0"/>
+    <parent link="shoulder_link"/>
+    <child link="bicep_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.24" upper="2.24" effort="39" velocity="1.3963"/>
+  </joint>
+  <joint name="joint_3" type="revolute">
+    <origin xyz="0 -0.41 0" rpy="3.1416 0 0"/>
+    <parent link="bicep_link"/>
+    <child link="forearm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.57" upper="2.57" effort="39" velocity="1.3963"/>
+  </joint>
+  <!-- The maker marks joint_4 continuous (it turns without end); held here to one turn, -pi to pi, our number. -->
+  <joint name="joint_4" type="revolute">
+    <origin xyz="0 0.20843 -0.006375" rpy="1.5708 0.0 0.0"/>
+    <parent link="forearm_link"/>
+    <child link="spherical_wrist_1_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="9" velocity="1.2218"/>
+  </joint>
+  <joint name="joint_5" type="revolute">
+    <origin xyz="0 -0.00017505 -0.10593" rpy="-1.5708 0.0 0.0"/>
+    <parent link="spherical_wrist_1_link"/>
+    <child link="spherical_wrist_2_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.09" upper="2.09" effort="9" velocity="1.2218"/>
+  </joint>
+  <!-- The maker marks joint_6 continuous (it turns without end); held here to one turn, -pi to pi, our number. -->
+  <joint name="joint_6" type="revolute">
+    <origin xyz="0 0.10593 -0.00017505" rpy="1.5708 0.0 0.0"/>
+    <parent link="spherical_wrist_2_link"/>
+    <child link="bracelet_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="9" velocity="1.2218"/>
+  </joint>
+  <joint name="end_effector" type="fixed">
+    <origin xyz="0 0 -0.0615250000000001" rpy="3.14159265358979 1.09937075168372E-32 3.14159265358979"/>
+    <parent link="bracelet_link"/>
+    <child link="end_effector_link"/>
+  </joint>
+</robot>

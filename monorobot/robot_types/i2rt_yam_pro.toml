@@ -1,0 +1,42 @@
+# The YAM Pro and Go2 drivers need source builds, which ``--no-build`` refuses.
+family = "i2rt_yam_pro"
+position = 50
+extra = "i2rt_yam_pro"
+extras = ["i2rt_yam_pro", "i2rt_yam_pro_ik"]
+
+[shared]
+model = "YAM Pro"
+maker = "I2RT"
+kind = "arm"
+macos = "no"
+linux = "no"
+connect = "can"
+add_by_hand = []
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+
+[[robot]]
+slug = "i2rt_yam_pro_follower"
+name = "YAM Pro"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+adapter = "monorobot.hal.adapters.i2rt_yam_pro:YAMProFollowerAdapter"
+hal_ports = [5557, 5558]
+
+[[robot]]
+slug = "i2rt_yam_pro_leader"
+name = "YAM Pro leader"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+adapter = "monorobot.hal.adapters.i2rt_yam_pro:YAMProLeaderAdapter"
+hal_ports = [5577, 5578]
+
+[env]
+# What the env check imports after a build: the modules the driver imports from the I2RT SDK.
+driver_modules = { i2rt_yam_pro = ["i2rt.robots.get_robot", "i2rt.robots.utils"], i2rt_yam_pro_ik = ["i2rt.robots.get_robot", "i2rt.robots.utils", "i2rt.robots.kinematics"] }
+
+# Packages of each extra with no wheel on that OS. evdev ships only as source.
+[env.needs_a_build]
+macos = { i2rt_yam_pro = ["i2rt", "portal", "ruckig"], i2rt_yam_pro_ik = ["i2rt", "portal", "ruckig"] }
+linux = { i2rt_yam_pro = ["evdev", "i2rt", "portal", "ruckig"], i2rt_yam_pro_ik = ["evdev", "i2rt", "portal", "ruckig"] }

@@ -1,0 +1,48 @@
+# The Rainbow Robotics RB-Y1 A (two wheels) and M (mecanum wheels), over the network through the maker's rby1-sdk
+# 0.10.1, which has wheels for macOS 14 or later on Apple silicon and for Linux x86_64 and aarch64 (glibc 2.35 or
+# later), here on Python 3.12 or 3.13. The window adds one by the robot's address; the driver takes the host alone (the
+# SDK's port is fixed) and checks the robot as it connects.
+# The RB-Y1 weighs about 131 kg. Apps move its arms, head and base; never its torso. The base is capped at 0.3 m/s
+# and 0.5 rad/s and stops by itself 1 s after the app stops sending. A Stop stops all motion. Ready the robot with
+# the owner's checklist; an app never powers it on. Keep its hardware E-stop within reach during every run.
+family = "rainbow_rby1"
+position = 250
+extra = "rainbow_rby1"
+extras = ["rainbow_rby1"]
+
+[shared]
+maker = "Rainbow Robotics"
+kind = "humanoid"
+macos = "by_hand"
+linux = "by_hand"
+machines_by_os = { macos = ["arm64"], linux = ["x86_64", "arm64"] }
+python_below = "3.14"
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+stop_effect = "stops"
+capabilities = ["humanoid"]
+joints = ["left_arm_0", "left_arm_1", "left_arm_2", "left_arm_3", "left_arm_4", "left_arm_5", "left_arm_6",
+          "right_arm_0", "right_arm_1", "right_arm_2", "right_arm_3", "right_arm_4", "right_arm_5", "right_arm_6"]
+preview = true
+tested_against = "a stand-in for rby1-sdk 0.10.1"
+
+[[robot]]
+slug = "rainbow_rby1_a"
+name = "RB-Y1 A"
+model = "RB-Y1 A"
+limits_source = "models/rby1a/urdf/model_v1.0.urdf, model_v1.1.urdf and model_v1.2.urdf of https://github.com/RainbowRobotics/rby1-sdk at 300a585c297d1bdf8554312c3a1659610a9823f5 (Apache-2.0), the tighter of the three joint by joint (v1.0 and v1.1 give the head less range); arm speeds at half the URDF's, our number; read 2026-11-14"
+adapter = "monorobot.hal.adapters.rainbow_rby1:RBY1AAdapter"
+hal_ports = [5800, 5801]
+
+[[robot]]
+slug = "rainbow_rby1_m"
+name = "RB-Y1 M"
+model = "RB-Y1 M"
+limits_source = "models/rby1m/urdf/model_v1.0.urdf to model_v1.3.urdf of https://github.com/RainbowRobotics/rby1-sdk at 300a585c297d1bdf8554312c3a1659610a9823f5 (Apache-2.0), the tighter of the four joint by joint (v1.0 and v1.1 give the head less range, v1.3 the last two arm joints); arm speeds at half the URDF's, our number; read 2026-11-14"
+adapter = "monorobot.hal.adapters.rainbow_rby1:RBY1MAdapter"
+hal_ports = [5802, 5803]
+
+[env]
+# What the env check imports after a build: the maker's SDK, which the driver imports.
+driver_modules = { rainbow_rby1 = ["rby1_sdk"] }

@@ -1,0 +1,36 @@
+# Two toy arms for the tests of the Lower: one released at its rest pose, one held there by its own controller.
+# Test-only: these rows are never in the engine's table. A test lays them over it with ``lower_toys.install``.
+family = "lower_toys"
+position = 9100
+extra = ""
+extras = []
+
+[shared]
+model = "Toy arm"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+stop_effect = "holds"
+capabilities = ["arm"]
+joints = ["base", "shoulder", "elbow"]
+
+[[robot]]
+slug = "toy_lower_release"
+name = "Toy arm that lets go at rest"
+role = "follower"
+connect = "usb"
+add_by_hand = ["usb"]
+lower = "release"
+adapter = "tests.robots.lower_toys:ToyReleaseArm"
+hal_ports = [6201, 6202]
+
+[[robot]]
+slug = "toy_lower_hold"
+name = "Toy arm its controller holds"
+role = "follower"
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+lower = "hold"
+adapter = "tests.robots.lower_toys:ToyHoldArm"
+hal_ports = [6203, 6204]

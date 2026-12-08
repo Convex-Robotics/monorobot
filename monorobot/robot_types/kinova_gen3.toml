@@ -1,0 +1,52 @@
+# The Kinova Gen3, with 7 or 6 joints, over Ethernet to the arm's own controller, through the engine's copy of the
+# maker's Kortex API 2.8.0 (BSD-3-Clause), on protobuf 6.33.5. The kinova_gen3 extra pins protobuf, so an app whose own
+# packages need another protobuf may not install with a Kinova arm. The arm's controller plans and runs every move;
+# the driver sends one joint goal per move and never a cyclic, torque or low-level command. A Stop is the arm's own
+# Stop: the arm holds where it is with its motors while it has power. If its power is cut or its own E-stop is
+# pressed it may sag or fall: whether it has mechanical brakes is not yet read from a real arm. The arm needs
+# firmware 2.8 and single-level servoing; the login is the maker's factory one unless the owner sets one, and the
+# robot's settings keep it in plain text. One type per model: the driver checks at connect that the arm is the
+# model and the number of joints of its type, and refuses a Gen3 lite.
+family = "kinova_gen3"
+position = 240
+extra = "kinova_gen3"
+extras = ["kinova_gen3"]
+
+[shared]
+maker = "Kinova"
+model = "Gen3"
+kind = "arm"
+role = "follower"
+macos = "by_hand"
+linux = "by_hand"
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+stop_effect = "holds"
+# Lower from the window: slowly to the maker's Retract pose; the arm's controller keeps holding it there while it has
+# power.
+lower = "hold"
+capabilities = ["arm", "gripper"]
+preview = true
+tested_against = "a stand-in for the Kortex API 2.8.0 server, written from the maker's .proto files"
+
+[[robot]]
+slug = "kinova_gen3_7dof"
+name = "Gen3 7 DoF"
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7"]
+limits_source = "kortex_description/arms/gen3/7dof/ of https://github.com/Kinovarobotics/ros2_kortex at b2aa46b29ae8fadd5b293c57e3500925c61eb8e8 (BSD-3-Clause); joints that turn without end counted within one turn, our number, any angle taken and normalised; 0.02 rad inside each end of the others, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.kinova_gen3:KinovaGen3Adapter"
+hal_ports = [5790, 5791]
+
+[[robot]]
+slug = "kinova_gen3_6dof"
+name = "Gen3 6 DoF"
+joints = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+limits_source = "kortex_description/arms/gen3/6dof/ of https://github.com/Kinovarobotics/ros2_kortex at b2aa46b29ae8fadd5b293c57e3500925c61eb8e8 (BSD-3-Clause); joints that turn without end counted within one turn, our number, any angle taken and normalised; 0.02 rad inside each end of the others, our margin; read 2026-11-14"
+adapter = "monorobot.hal.adapters.kinova_gen3:KinovaGen3SixAdapter"
+hal_ports = [5792, 5793]
+
+[env]
+# What the env check imports after a build: protobuf, then the Base client of the engine's copy of the maker's API,
+# which imports the regenerated messages, protobuf and deprecated.
+driver_modules = { kinova_gen3 = ["google.protobuf", "monorobot.hal.adapters.kinova_sdk.kortex_api.autogen.client_stubs.BaseClientRpc"] }

@@ -1,0 +1,16 @@
+run:
+  isolate: true
+  robot_type: sim_so101_follower
+robots:
+  sim_so101_follower:
+    kwargs:
+      robot_id: sim-follower-1
+      connect_mode: attach
+      on_exit: rest
+      rest_pose_deg:
+        - 0.0
+        - -100.0
+        - 95.0
+        - 70.0
+        - 0.0
+devices: {}

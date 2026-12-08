@@ -1,0 +1,61 @@
+# Unitree humanoids that walk under the maker's own balance controller: the G1 EDU (29 or 23 joints) and the R1 EDU.
+# Apps walk them by velocity and play the maker's gestures; nothing moves a joint by angle. A Stop stops walking and
+# leaves the robot standing. Damping makes a standing humanoid fall, so it stays with the person holding the maker's
+# remote, during every run. Through the engine's copy of the maker's Python SDK on cyclonedds 11.0.1 (wheels for
+# macOS and Linux x86_64 on Python 3.12 and 3.13; none for Linux arm64 or Python 3.14). The window adds one by the
+# robot's address and runs apps on it; the driver takes the host alone and checks the robot as it connects.
+family = "unitree_humanoid"
+position = 160
+extra = "unitree_humanoid"
+extras = ["unitree_humanoid"]
+
+[shared]
+maker = "Unitree"
+kind = "humanoid"
+macos = "by_hand"
+linux = "by_hand"
+machines_by_os = { linux = ["x86_64"] }
+python_below = "3.14"
+connect = "network"
+add_by_hand = ["address"]
+address_kwargs = ["host"]
+address_clears = ["interface"]
+stop_effect = "stops"
+capabilities = ["humanoid"]
+preview = true
+tested_against = "a stand-in for the maker's walking, arm action and state services, through the maker's Python SDK at 814556d on cyclonedds 11.0.1"
+
+[[robot]]
+slug = "unitree_g1_29dof"
+name = "G1 EDU 29-DoF"
+model = "G1 29-DoF"
+joints = ["left_shoulder_pitch", "left_shoulder_roll", "left_shoulder_yaw", "left_elbow", "left_wrist_roll",
+          "left_wrist_pitch", "left_wrist_yaw", "right_shoulder_pitch", "right_shoulder_roll", "right_shoulder_yaw",
+          "right_elbow", "right_wrist_roll", "right_wrist_pitch", "right_wrist_yaw"]
+limits_source = "https://github.com/unitreerobotics/unitree_ros at 725b59b6de39a26c425632120c89f23c49a36f1e, robots/g1_description/g1_29dof_rev_1_0.urdf (BSD-3-Clause), the arm joints, read 2026-11-12"
+adapter = "monorobot.hal.adapters.unitree_humanoid:G1Adapter"
+hal_ports = [5700, 5701]
+
+[[robot]]
+slug = "unitree_g1_23dof"
+name = "G1 EDU 23-DoF"
+model = "G1 23-DoF"
+joints = ["left_shoulder_pitch", "left_shoulder_roll", "left_shoulder_yaw", "left_elbow", "left_wrist_roll",
+          "right_shoulder_pitch", "right_shoulder_roll", "right_shoulder_yaw", "right_elbow", "right_wrist_roll"]
+limits_source = "https://github.com/unitreerobotics/unitree_ros at 725b59b6de39a26c425632120c89f23c49a36f1e, robots/g1_description/g1_23dof_rev_1_0.urdf (BSD-3-Clause), the arm joints, read 2026-11-12"
+adapter = "monorobot.hal.adapters.unitree_humanoid:G1Adapter23"
+hal_ports = [5702, 5703]
+
+[[robot]]
+slug = "unitree_r1"
+name = "R1 EDU"
+model = "R1"
+joints = ["left_shoulder_pitch", "left_shoulder_roll", "left_shoulder_yaw", "left_elbow", "left_wrist_roll",
+          "right_shoulder_pitch", "right_shoulder_roll", "right_shoulder_yaw", "right_elbow", "right_wrist_roll"]
+limits_source = "https://github.com/unitreerobotics/unitree_ros at 725b59b6de39a26c425632120c89f23c49a36f1e, robots/r1_description/R1.urdf (BSD-3-Clause), the arm joints, read 2026-11-12"
+adapter = "monorobot.hal.adapters.unitree_humanoid:R1Adapter"
+hal_ports = [5704, 5705]
+
+[env]
+# What the env check imports after a build: cyclonedds, and the module of the engine's SDK copy that loads it.
+driver_modules = { unitree_humanoid = ["cyclonedds.domain", "monorobot.hal.adapters.unitree_sdk.unitree_sdk2py.core.channel"] }

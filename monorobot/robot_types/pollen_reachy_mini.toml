@@ -1,0 +1,28 @@
+# The Pollen Robotics Reachy Mini, Lite and Wireless: a head on a body that turns, with two antennas. The driver
+# speaks the maker's daemon's HTTP API on port 8000 with the standard library, so there is no extra: the daemon
+# runs on this computer for the Lite (host localhost) and on the robot for the Wireless (reachy-mini.local).
+family = "pollen_reachy_mini"
+position = 140
+extra = ""
+extras = []
+
+[[robot]]
+slug = "pollen_reachy_mini"
+name = "Reachy Mini"
+model = "Reachy Mini"
+maker = "Pollen Robotics"
+kind = "head"
+macos = "by_hand"
+linux = "by_hand"
+connect = "network"
+add_by_hand = ["address"]
+stop_effect = "stops"
+capabilities = ["head"]
+joints = ["roll", "pitch", "yaw", "body_yaw", "right_antenna", "left_antenna"]
+default_net_port = 8000   # the daemon's HTTP API
+address_kwargs = ["host", "net_port"]
+preview = true
+tested_against = "a stand-in for the Reachy Mini daemon"
+limits_source = "the robot URDF in reachy_mini 1.14.0 (Apache-2.0, wheel sha256 7fc5fb12d209d59ee053590ac43f13ee712c9906793b00f733bef67f554f77b9), read 2026-11-12: body yaw and antennas from its joints; the head's yaw at most 65 degrees from the body's, from the daemon's solver in the same package; roll and pitch -40..40 degrees from the maker's docs/source/SDK/core-concept.md, read 2026-11-12"
+adapter = "monorobot.hal.adapters.pollen_reachy_mini:ReachyMiniAdapter"
+hal_ports = [5650, 5651]

@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<robot name="reachy_mini">
+  <!-- Written by scripts/derive_reachy_mini_urdf.py from reachy_mini/descriptions/reachy_mini/urdf/robot.urdf in the reachy_mini 1.14.0 wheel (Pollen Robotics, Apache-2.0, see LICENSE). Do not edit: run the script. Only the nine joints a motor turns, with their limits as the maker wrote them; no meshes. See SOURCE.txt. -->
+  <link name="body_foot_3dprint" />
+  <link name="body_down_3dprint" />
+  <link name="dc15_a01_horn_dummy" />
+  <link name="dc15_a01_horn_dummy_2" />
+  <link name="dc15_a01_horn_dummy_3" />
+  <link name="dc15_a01_horn_dummy_4" />
+  <link name="dc15_a01_horn_dummy_5" />
+  <link name="dc15_a01_horn_dummy_6" />
+  <link name="xl_330" />
+  <link name="dc15_a01_horn_dummy_7" />
+  <link name="dc15_a01_horn_dummy_8" />
+  <joint name="yaw_body" type="revolute">
+    <parent link="body_foot_3dprint" />
+    <child link="body_down_3dprint" />
+    <limit lower="-2.79253" upper="2.79253" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_1" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy" />
+    <limit lower="-0.837758" upper="1.39626" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_2" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy_2" />
+    <limit lower="-1.39626" upper="1.22173" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_3" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy_3" />
+    <limit lower="-0.837758" upper="1.39626" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_4" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy_4" />
+    <limit lower="-1.39626" upper="0.837758" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_5" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy_5" />
+    <limit lower="-1.22173" upper="1.39626" effort="10" velocity="8" />
+  </joint>
+  <joint name="stewart_6" type="revolute">
+    <parent link="body_down_3dprint" />
+    <child link="dc15_a01_horn_dummy_6" />
+    <limit lower="-1.39626" upper="0.837758" effort="10" velocity="8" />
+  </joint>
+  <joint name="right_antenna" type="revolute">
+    <parent link="xl_330" />
+    <child link="dc15_a01_horn_dummy_7" />
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="10" velocity="8" />
+  </joint>
+  <joint name="left_antenna" type="revolute">
+    <parent link="xl_330" />
+    <child link="dc15_a01_horn_dummy_8" />
+    <limit lower="-3.141592653589793" upper="3.141592653589793" effort="10" velocity="8" />
+  </joint>
+</robot>

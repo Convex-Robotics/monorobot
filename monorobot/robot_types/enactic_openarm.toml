@@ -1,0 +1,106 @@
+# OpenArm 2.0 and 1.0 by Enactic: seven joints and a gripper on Damiao motors, over CAN-FD (1 Mbit/s arbitration,
+# 5 Mbit/s data) through the owner's USB-CAN adapter, one arm per bus. The engine speaks the motors' CAN messages
+# itself through python-can. A turned-off motor holds nothing, so a Stop holds the arm where it is, while the
+# computer and the driver keep running; if either stops, or the CAN adapter is unplugged, the arm falls after the
+# motors' timeout. Keep the arm over a clear area. At the end of an app with no Stop the arm moves by itself to
+# hang straight down, then turns off. Linux only for now, from a terminal
+# (`monorobot robot bind <slug> --kwarg channel=can0`).
+family = "enactic_openarm"
+position = 170
+extra = "enactic_openarm"
+extras = ["enactic_openarm"]
+
+[shared]
+maker = "Enactic"
+kind = "arm"
+macos = "no"
+linux = "by_hand"
+connect = "can"
+add_by_hand = []
+preview = true
+tested_against = "a stand-in for the Damiao motors' CAN messages, written from the maker's openarm_can library"
+
+[[robot]]
+slug = "enactic_openarm"
+name = "OpenArm"
+model = "OpenArm"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
+limits_source = "https://github.com/enactic/openarm_description at 8cc96e5f103463cb0142ff593e6d9cf08bafced8, assets/robot/openarm_v2.0/urdf/example/v2.urdf (Apache-2.0), tightened by src/openarm_driver/configs/openarm_pedestal.yaml of https://github.com/enactic/openarm_driver at 5c73d835b31875057695f1b8688e0bf9c0bf87b0 and the per-side defaults of LeRobot's openarm_follower at e6ffde60312365c5452c46189a26872483943154, read 2026-11-12"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmAdapter"
+hal_ports = [5720, 5721]
+
+[[robot]]
+slug = "enactic_openarm_bimanual"
+name = "OpenArm bimanual"
+model = "OpenArm bimanual"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["left_joint1", "left_joint2", "left_joint3", "left_joint4", "left_joint5", "left_joint6", "left_joint7",
+          "right_joint1", "right_joint2", "right_joint3", "right_joint4", "right_joint5", "right_joint6", "right_joint7"]
+limits_source = "https://github.com/enactic/openarm_description at 8cc96e5f103463cb0142ff593e6d9cf08bafced8, assets/robot/openarm_v2.0/urdf/example/v2.urdf (Apache-2.0), tightened by src/openarm_driver/configs/openarm_pedestal.yaml of https://github.com/enactic/openarm_driver at 5c73d835b31875057695f1b8688e0bf9c0bf87b0 and the per-side defaults of LeRobot's openarm_follower at e6ffde60312365c5452c46189a26872483943154, read 2026-11-12"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmBimanualAdapter"
+device_kwargs = ["right_channel", "left_channel"]
+hal_ports = [5722, 5723]
+
+[[robot]]
+slug = "enactic_openarm_leader"
+name = "OpenArm leader"
+model = "OpenArm"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
+limits_source = "https://github.com/enactic/openarm_description at 8cc96e5f103463cb0142ff593e6d9cf08bafced8, assets/robot/openarm_v2.0/urdf/example/v2.urdf (Apache-2.0), tightened by src/openarm_driver/configs/openarm_pedestal.yaml of https://github.com/enactic/openarm_driver at 5c73d835b31875057695f1b8688e0bf9c0bf87b0 and the per-side defaults of LeRobot's openarm_follower at e6ffde60312365c5452c46189a26872483943154, read 2026-11-12"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmLeaderAdapter"
+hal_ports = [5724, 5725]
+
+[[robot]]
+slug = "enactic_openarm_bimanual_leader"
+name = "OpenArm bimanual leader"
+model = "OpenArm bimanual"
+role = "leader"
+stop_effect = "released"
+capabilities = ["arm"]
+joints = ["left_joint1", "left_joint2", "left_joint3", "left_joint4", "left_joint5", "left_joint6", "left_joint7",
+          "right_joint1", "right_joint2", "right_joint3", "right_joint4", "right_joint5", "right_joint6", "right_joint7"]
+limits_source = "https://github.com/enactic/openarm_description at 8cc96e5f103463cb0142ff593e6d9cf08bafced8, assets/robot/openarm_v2.0/urdf/example/v2.urdf (Apache-2.0), tightened by src/openarm_driver/configs/openarm_pedestal.yaml of https://github.com/enactic/openarm_driver at 5c73d835b31875057695f1b8688e0bf9c0bf87b0 and the per-side defaults of LeRobot's openarm_follower at e6ffde60312365c5452c46189a26872483943154, read 2026-11-12"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmBimanualLeaderAdapter"
+device_kwargs = ["right_channel", "left_channel"]
+hal_ports = [5726, 5727]
+
+# OpenArm 1.0: the same motors, bus, gains and hold as 2.0 and the same joint limits per side, with the 1.0 frames
+# and its linkage gripper (each finger 0 to 0.044 m). The hold uses the 2.0 gains, not yet measured on a 1.0 arm.
+# A 1.0 leader is read by the leader rows above, and goes with a 1.0 follower.
+[[robot]]
+slug = "enactic_openarm_v1"
+name = "OpenArm 1.0"
+model = "OpenArm 1.0"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
+limits_source = "assets/robot/openarm_v1.0/urdf/example/v1.urdf of https://github.com/enactic/openarm_description at 38c64af1dd6f3bc246883754875cbb4259dce0fc (Apache-2.0), equal per side to v2.urdf's numbers, tightened as the 2.0 rows; gripper map from openarm_hardware/src/openarm_simple_hardware.cpp of https://github.com/enactic/openarm_ros2 at 8f23aeabb372c256f7807b9a74d48e035fc68386; read 2026-11-14"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmV1Adapter"
+hal_ports = [5728, 5729]
+
+[[robot]]
+slug = "enactic_openarm_v1_bimanual"
+name = "OpenArm 1.0 bimanual"
+model = "OpenArm 1.0 bimanual"
+role = "follower"
+stop_effect = "holds"
+capabilities = ["arm", "gripper"]
+joints = ["left_joint1", "left_joint2", "left_joint3", "left_joint4", "left_joint5", "left_joint6", "left_joint7",
+          "right_joint1", "right_joint2", "right_joint3", "right_joint4", "right_joint5", "right_joint6", "right_joint7"]
+limits_source = "assets/robot/openarm_v1.0/urdf/example/v1.urdf of https://github.com/enactic/openarm_description at 38c64af1dd6f3bc246883754875cbb4259dce0fc (Apache-2.0), equal per side to v2.urdf's numbers, tightened as the 2.0 rows; gripper map from openarm_hardware/src/openarm_simple_hardware.cpp of https://github.com/enactic/openarm_ros2 at 8f23aeabb372c256f7807b9a74d48e035fc68386; read 2026-11-14"
+adapter = "monorobot.hal.adapters.enactic_openarm:OpenArmV1BimanualAdapter"
+device_kwargs = ["right_channel", "left_channel"]
+hal_ports = [5730, 5731]
+
+[env]
+# What the env check imports after a build: the driver imports python-can only.
+driver_modules = { enactic_openarm = ["can"] }

@@ -1,0 +1,20 @@
+The Go2 and Go2-W joints, from the maker's robot descriptions.
+
+Source:   https://github.com/unitreerobotics/unitree_ros
+Commit:   725b59b6de39a26c425632120c89f23c49a36f1e
+Read:     2026-11-12
+Licence:  BSD-3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics");
+          the upstream LICENSE file, copied unchanged as LICENSE beside this file.
+
+go2_joints.urdf
+  From:   robots/go2_description/urdf/go2_description.urdf
+  sha256: 7d19fe48e2e689ee1a032ab99f2a4a8b671d87e73de48d3e65811682a5b48b9e (the upstream file)
+  Kept:   the twelve revolute leg joints, each with its parent and child link, origin, axis and limit, written
+          as the maker wrote them. Left out: meshes, inertia, collision shapes and every fixed joint.
+
+go2w_joints.urdf
+  From:   robots/go2w_description/urdf/go2w_description.urdf
+  sha256: f5940cbef9be28b76c075a94ed535c9c8c22c89a79b54ec8c854dc9f023c1ab8 (the upstream file)
+  Kept:   the twelve revolute leg joints and the four continuous wheel joints (no position limit), the same way.
+
+The drivers' joint limits equal these files' (tests/unit/test_go2_adapter.py checks it).

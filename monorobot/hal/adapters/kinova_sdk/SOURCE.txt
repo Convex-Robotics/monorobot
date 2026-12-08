@@ -1,0 +1,76 @@
+The maker's Python API for Kinova arms (Kortex API 2.8.0), copied into the engine.
+
+Wheel:    kortex_api-2.8.0.post5-py3-none-any.whl, from the maker's download server
+          (https://artifactory.kinovaapps.com/artifactory/generic-local-public/kortex/API/2.8.0/), 161,265 bytes,
+          sha256 5796425d48f0ab70c56ce9ecf06b8ab91f0b951319266e5d4c0b179cdb9e99cf (checked before copying)
+Protos:   protos.tar.gz from the same folder (API 2.8.0),
+          sha256 f99e50b3d1d1dd58ece71349e7782ff14ae3817b74cd1550263e1186e4371769
+Licence:  BSD-3-Clause, "Copyright (c) 2018, Kinova inc." (the wheel's METADATA says "License: BSD 3-Clause"); the
+          LICENSE beside this file is the LICENSE of https://github.com/Kinovarobotics/Kinova-kortex2_Gen3_G3L at
+          9782b6baca1a69a1a5204f9de8924d2dec7159aa (committed 2026-06-16), copied unchanged
+Read:     2026-11-14
+
+Why a copy: the API is not on the Python package index (only on the maker's own server), and its message modules
+were written by an old protobuf compiler (descriptors built from serialized_pb), which protobuf 4 and later refuse.
+This copy keeps the maker's transport, router, session and client code, and its message modules were generated
+again, once, from the maker's .proto files, so it runs on protobuf 6.33.5 (the kinova_gen3 extra).
+
+The compiler: protoc 33.5 (libprotoc 33.5), from grpcio-tools 1.81.0 on the Python package index, run once on
+2026-11-14 in a throwaway environment on the .proto text only:
+    python -m grpc_tools.protoc -I protos --python_out=out protos/*.proto
+The engine never runs a compiler; nothing is generated at install time.
+
+What is copied: the files the Kinova driver imports, found by tracing its imports from TCPTransport.py,
+RouterClient.py, SessionManager.py and autogen/client_stubs/BaseClientRpc.py, with the __init__.py of each folder
+on those paths. Left out: MQTTTransport.py (needs paho-mqtt), UnitTest.py (imports files the wheel does not have),
+autogen/common/Frame.py, every client stub but BaseClientRpc.py and SessionClientRpc.py (the cyclic ones among
+them: the driver never sends a cyclic command), and every message module but the six the copied files import.
+
+Changes, each with its reason:
+1. UDPTransport.py: "from kortex_api.ITransportClient import" becomes "from .ITransportClient import", so the copy
+   imports under its own package name. SessionManager.py imports this file; the driver never opens a UDP transport.
+2. Each generated message module: the compiler writes "import Common_pb2 as Common__pb2" and
+   "from Common_pb2 import *" for the .proto imports; each becomes "from . import Common_pb2 as Common__pb2" and
+   "from .Common_pb2 import *", as the maker's own modules did. Nothing else of the compiler's output changes.
+Nothing else changes. kortex_api/ruff.toml is ours: it keeps the engine's lint rules off the maker's code.
+
+The gate: tests/unit/test_kinova_gate.py imports the copy, round-trips a Base message and runs the maker's
+transport, router and session against a local stand-in of the Kortex framing. It passed on 2026-11-14 on
+CPython 3.12.12, 3.13.4 and 3.14.2 (macOS arm64) with protobuf 6.33.5 and deprecated 1.2.7.
+
+Files from the wheel: the sha256 of the file in the wheel, then its path under kortex_api/. "rewritten" marks
+change 1.
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  __init__.py
+2408763501ad2f57be1f37b4a0005ac0f1a05acbe1315e01f36e6aa25e0a6f38  BitMaskTools.py
+e48d7c153c88affa3739db062d68a2e6d8f985173c5cf9b2bf495b0c0d41fff3  FrameHandler.py
+98839ec0be70b13a6498e4bc2b5871150c6dec6ef7c6dc2c8c7b7b8785a12b9a  ITransportClient.py
+5281fc44f4a05afc50c0c83c7d95d7d222e4e67d7ee6e12189fa451fd17dd796  NotificationHandler.py
+fde41a6e93f67b438decbc26eed167dd1b382e207b2c6dfbac00cfb5f8362a09  RouterClient.py
+3f6a0374d1244b97a98198b89ab039b12e0dd77c9da41d79e9e8995316795c43  SessionManager.py
+3f143fa76fbacc8cc344c1e9d017bb6b390b1103ddb0cbf277681e12e0b0311c  TCPTransport.py
+ccadb9efa4f6beff92686aa7e72254267d0c2f707cb5977fc24e7bc1154fd22c  UDPTransport.py  rewritten
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  Exceptions/__init__.py
+1bce61e42182d7b3631daf7273a6080a5d960157b3593cbabec63ac6e7920f82  Exceptions/KException.py
+3939e00b720c97357f77deb8e5a9e4bebf75890c2962c79346c8ab2d25ad7ce5  Exceptions/KClientException.py
+71db064b2a5c5845f8185311f546fd655012f21d57fe4f0f42fa60d127f779a1  Exceptions/KServerException.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  autogen/__init__.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  autogen/client_stubs/__init__.py
+2bedcd5ec9f7f84a5ac5fb2ab0e301a3bbf02ec3087ac997e7ad1a36d9e28aef  autogen/client_stubs/BaseClientRpc.py
+b4506f050f7a2b7923e9e36b358a33e0b6e6bcc56307b88b911d41ffb1206f59  autogen/client_stubs/SessionClientRpc.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  autogen/messages/__init__.py
+
+Files the compiler wrote: the sha256 of the compiler's output before change 2, then its path under kortex_api/.
+9e437c7806a9a5d3e06de909da31db93763397a58c1488c5c84a859a25f95c38  autogen/messages/Base_pb2.py
+aa6dd88f6d8394ee0d1d0ea2306261d28215708e0e8df9d9dfaed7338a301a43  autogen/messages/Common_pb2.py
+3e75c01a25729bb04aff909027ab3c3b893eefc39f66afd0a14656dcda7d8964  autogen/messages/Errors_pb2.py
+fbf7710919b38513ce44e15f409fa644d380a4e7f64ee529af3e9d1f63abcfc1  autogen/messages/Frame_pb2.py
+84371289992e9076924b9900a76da247eb35c55d7e3e86b0dc8cedd406d8f307  autogen/messages/ProductConfiguration_pb2.py
+c1ea781a75ab7605d21937f92e0faac4d3284c6206a8e55b19568ba081d23edf  autogen/messages/Session_pb2.py
+
+The .proto files they were generated from (in protos/ of protos.tar.gz):
+3301c02de62e097b530b25668f6bf15535a98e400c030435a8881c8416ffe573  Base.proto
+7fc83f5331dd64c2059b4f82f3f2d91ab96255f8b24aa2787a8665021b41ccb1  Common.proto
+15333511521e79033e07cb321c019431332e56f84108402fdcaf924ed566365f  Errors.proto
+fdea0ecf03648a48c56d4335bc21ab258a734569ec5eb3aa9d522fe45a3f4ebe  Frame.proto
+7abdd0e87012dfa65b7f8fbf3249bddc2bb7ac826dd18b410db4bdc2832fcf53  ProductConfiguration.proto
+d6b4b5812e12980b46b599d33fe5f65085c3260b5fd703443f167625da71a0b9  Session.proto

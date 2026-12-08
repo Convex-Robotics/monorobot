@@ -1,0 +1,62 @@
+The OMX-F, OMX-L and OpenMANIPULATOR-X joint chains, copied from the maker's repository (Apache-2.0) with the links'
+shapes and masses taken out, and the register values and poses the driver uses, read from the maker's files.
+
+open_manipulator
+  Repository: https://github.com/ROBOTIS-GIT/open_manipulator
+  Commit:     cb946894a8b5d242d2d4e012f93f01eecac5a3ce
+  Files:      open_manipulator_description/urdf/omx_f/omx_f.urdf and omx_l/omx_l.urdf (the maker's xacro output,
+              saved here under the same names with every link's visual, collision and inertial removed and every
+              element that is not a link or a joint removed), LICENSE (saved here as LICENSE); and, read only,
+              open_manipulator_description/ros2_control/omx_f.ros2_control.xacro and omx_l.ros2_control.xacro (the
+              servo IDs, modes and Min/Max Position Limits), open_manipulator_moveit_config/config/omx_f/omx_f.srdf
+              (the "init" and "home" poses, the gripper's "open" 1.0 rad)
+              The OpenMANIPULATOR-X: open_manipulator_description/urdf/open_manipulator_x/open_manipulator_x.urdf
+              (the maker's xacro output, saved here as open_manipulator_x.urdf with every link's visual, collision
+              and inertial removed and every element that is not a link or a joint removed); and, read only,
+              open_manipulator_description/ros2_control/open_manipulator_x_position.ros2_control.xacro (the servo
+              IDs 11 to 15, the modes, Drive Mode 5 on the gripper, its Goal Current 200, no position limits, and the
+              gripper's unit line "Present Position,0.000017626621790,m,signed,-0.036099321") and
+              open_manipulator_moveit_config/config/open_manipulator_x/open_manipulator_x.srdf (the "init" pose and
+              the gripper's "close" -0.010 m and "open" 0.019 m)
+  Read:       2026-11-14
+
+The maker's hardware page, https://ai.robotis.com/omx/hardware_omx.html (read 2026-11-14 for the research this
+driver was planned from): joint 1 -270 to +360 degrees, joints 2 and 3 -120 to +90, joint 4 +-100, joint 5 +-270, the
+gripper 0 to 100; OMX-L joint 6 an XL330-M077.
+
+How ticks meet the URDF's zero (checked before these rows were built), in the maker's ROS 2 hardware interface,
+https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface, branch jazzy, read as text 2026-11-14:
+  param/dxl_model/xl430_w250.model and xl330_m288.model, [unit info]: "Present Position 0.0015339807878856412 rad
+  signed -3.14159265359" (and the same for Goal Position): a joint's radians are its signed ticks times 2 pi / 4096,
+  minus pi, so tick 2048 is the URDF's zero on every joint, and joint 1's ticks past one turn (extended position
+  mode) map by the same line. include/dynamixel_hardware_interface/dynamixel/dynamixel_info.hpp,
+  ConvertValueToUnit: value times the unit, plus the offset. src/dynamixel_hardware_interface.cpp: with no
+  transmission_to_joint_matrix parameter (omx_f.ros2_control.xacro gives none) the matrix is the identity.
+  The OpenMANIPULATOR-X's XM430-W350: param/dxl_model/xm430_w350.model at 561376033c018b4248917cb65aaacf511193980f
+  (2026-11-02), the same "Present Position 0.0015339807878856412 rad signed -3.14159265359" line, and
+  open_manipulator_x_position.ros2_control.xacro gives no transmission matrix either, so tick 2048 is each of its
+  joints' zero too.
+
+SHA-256 of each maker file read:
+  d06720f50c71b380daa91f6cf52ae089725bc588617e5f42ed2433b6e665b809  open_manipulator_description/urdf/omx_f/omx_f.urdf
+  cd2298d03adb3fd430cc9f15a08480281cb0a169c963c077c318568dadeeed43  open_manipulator_description/urdf/omx_l/omx_l.urdf
+  bc60d2749c8d87c3ffd44c91acb457074b83b115de368a18d59707bb386c40ae  open_manipulator_description/ros2_control/omx_f.ros2_control.xacro
+  e68fdf2e282eeb2d837b77f53ca606d7c161c168ce3f55faaea20069836c77a5  open_manipulator_description/ros2_control/omx_l.ros2_control.xacro
+  2437234652472cf8c0b682b354f01648ec0cd7fb20faf1cbabafc0a01070d082  open_manipulator_moveit_config/config/omx_f/omx_f.srdf
+  784078c2a5bb16accd2ca4cbcf0d340403d6d343f047b433b503aeae85ef17d3  open_manipulator_description/urdf/open_manipulator_x/open_manipulator_x.urdf
+  36ebffc325674d9e1dcf9696755d5ca2711e27c26d32e1bd2140f40826013a3a  open_manipulator_description/ros2_control/open_manipulator_x_position.ros2_control.xacro
+  3968d9c2edf97cdaa1716add827dadb5d54fcee24c9d9f941829071a43374b23  open_manipulator_moveit_config/config/open_manipulator_x/open_manipulator_x.srdf
+  c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
+  dynamixel_hardware_interface (jazzy):
+  e42f23eda4dc78afa8d02c3724e3ecedd966f4bb45b9960a65f363b89bc2a981  param/dxl_model/xm430_w350.model
+  b09e65756611a9c787bb708d7ed8d6332863f9ddcadc9c1e5520ce75aea5da6d  param/dxl_model/xl430_w250.model
+  6f27ba31ebfb71019b5e8254a345783b0ede54151a2890ca010f2bfe495187e9  param/dxl_model/xl330_m288.model
+  9cd45e099cb8dd7fd54dffb35893987b5e5f40860dc4c0facb86767bea34ea91  include/dynamixel_hardware_interface/dynamixel/dynamixel_info.hpp
+  25b4124e7897c6f2bee6587af431436e67960af5b60730037a9f4f48c0e75cf9  src/dynamixel_hardware_interface.cpp
+  5fdf042ae1220c60101a6da674de9b1288845f9c1916e5cadd36959246d12d3c  src/dynamixel/dynamixel_info.cpp
+
+SHA-256 of each file here:
+  c73dc47e637b54ab03e4f66c8a42944e7e2b6972d001b308fb29b94c7b5936bb  omx_f.urdf
+  a4edd6c6ea850e82a24be45f3d6679af1684312e1c86f1b2304cc0b557e021f4  omx_l.urdf
+  2283e16b5d8899abb5f83076c55f96e1c0d6546fd6b3c88a209caf86d9d6778a  open_manipulator_x.urdf
+  c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE

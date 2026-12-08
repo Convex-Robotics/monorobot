@@ -1,0 +1,70 @@
+# AgileX Piper, Piper H, Piper L, Piper X and NERO, over CAN at 1 Mbit/s through the arm's USB-CAN module. The
+# engine speaks the arm's CAN messages itself through python-can. Until the window can add a CAN robot, these run
+# from a terminal: `monorobot robot bind <slug> --kwarg channel=can0`.
+family = "agilex_piper"
+position = 100
+extra = "agilex_piper"
+extras = ["agilex_piper"]
+
+[shared]
+maker = "AgileX"
+kind = "arm"
+macos = "by_hand"
+linux = "by_hand"
+connect = "can"
+add_by_hand = []
+# The maker's electronic emergency stop lowers the arm slowly with damping, onto whatever is under it. An app that
+# finishes normally with every motor on first moves the arm slowly to its home pose, then sends that stop. A Stop, an
+# app that fails while run from the window, an arm with only some motors on, or a move home that fails sends the stop
+# where the arm is.
+stop_effect = "settles"
+capabilities = ["arm", "gripper"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
+preview = true
+tested_against = "a stand-in for the arm's CAN messages, written from the maker's protocol"
+
+[[robot]]
+slug = "agilex_piper"
+name = "Piper"
+model = "Piper"
+limits_source = "https://github.com/agilexrobotics/piper_ros/blob/017ffefa64511bc6325bd77ddc4e16065c152051/src/piper_description/urdf/piper_description.urdf (MIT), tightened by the presets of piper_sdk 0.6.2 piper_param/piper_param_manager.py:29-34 (MIT) and pyAgxArm 1.0.0 pyAgxArm/api/constants.py:43-50, 87-94 (https://github.com/agilexrobotics/pyAgxArm, commit d90e234ba8e408cfa964b38aa9120b3131fc9f85), read 2026-11-11; narrowed at connect to what the arm reports"
+adapter = "monorobot.hal.adapters.agilex_piper:PiperAdapter"
+hal_ports = [5600, 5601]
+
+[[robot]]
+slug = "agilex_piper_h"
+name = "Piper H"
+model = "Piper H"
+limits_source = "pyAgxArm 1.0.0 pyAgxArm/api/constants.py:51-58, 95-102 (https://github.com/agilexrobotics/pyAgxArm, commit d90e234ba8e408cfa964b38aa9120b3131fc9f85), read 2026-11-11; narrowed at connect to what the arm reports"
+adapter = "monorobot.hal.adapters.agilex_piper:PiperHAdapter"
+hal_ports = [5602, 5603]
+
+[[robot]]
+slug = "agilex_piper_l"
+name = "Piper L"
+model = "Piper L"
+limits_source = "pyAgxArm 1.0.0 pyAgxArm/api/constants.py:59-66, 103-110 (https://github.com/agilexrobotics/pyAgxArm, commit d90e234ba8e408cfa964b38aa9120b3131fc9f85), read 2026-11-11; narrowed at connect to what the arm reports"
+adapter = "monorobot.hal.adapters.agilex_piper:PiperLAdapter"
+hal_ports = [5604, 5605]
+
+[[robot]]
+slug = "agilex_piper_x"
+name = "Piper X"
+model = "Piper X"
+limits_source = "pyAgxArm 1.0.0 pyAgxArm/api/constants.py:67-74, 111-118 (https://github.com/agilexrobotics/pyAgxArm, commit d90e234ba8e408cfa964b38aa9120b3131fc9f85), read 2026-11-11; narrowed at connect to what the arm reports"
+adapter = "monorobot.hal.adapters.agilex_piper:PiperXAdapter"
+hal_ports = [5606, 5607]
+
+[[robot]]
+slug = "agilex_nero"
+name = "NERO"
+model = "NERO"
+capabilities = ["arm"]
+joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
+limits_source = "pyAgxArm 1.0.0 docs/nero/nero_api.md:196-202 and pyAgxArm/api/constants.py:34-42, 78-86 (https://github.com/agilexrobotics/pyAgxArm, commit d90e234ba8e408cfa964b38aa9120b3131fc9f85), the tighter of the two, read 2026-11-11; narrowed at connect to what the arm reports"
+adapter = "monorobot.hal.adapters.agilex_piper:NeroAdapter"
+hal_ports = [5608, 5609]
+
+[env]
+# What the env check imports after a build: the driver imports python-can only.
+driver_modules = { agilex_piper = ["can"] }

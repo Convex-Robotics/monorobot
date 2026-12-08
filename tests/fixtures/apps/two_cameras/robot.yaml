@@ -1,0 +1,8 @@
+rate_hz: 30
+robot:
+  type: sim_so101_follower
+  isolate: true
+  kwargs: {robot_id: sim-follower-1, on_exit: rest}
+devices:
+  - {name: wrist, type: camera, required: true, description: "on the gripper", kwargs: {device_index: 0}}
+  - {name: env, type: camera, required: false, description: "looks at the table", kwargs: {device_index: 1}}

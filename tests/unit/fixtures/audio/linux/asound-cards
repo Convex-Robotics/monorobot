@@ -1,0 +1,6 @@
+ 0 [sofhdadsp      ]: sof-hda-dsp - sof-hda-dsp
+                      HP-HPProBook45015.6inchG9NotebookPC-SBKPF-8978
+ 1 [Device         ]: USB-Audio - USB PnP Sound Device
+                      C-Media Electronics Inc. USB PnP Sound Device at usb-0000:00:14.0-1.3, full speed
+ 2 [UACDemoV10     ]: USB-Audio - UACDemoV1.0
+                      Jieli Technology UACDemoV1.0 at usb-0000:00:14.0-1.4, full speed

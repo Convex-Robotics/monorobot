@@ -1,0 +1,33 @@
+The Franka FR3's description files, copied unchanged from the maker's description package, and one URDF written
+from them.
+
+Repository: https://github.com/frankarobotics/franka_description
+Commit:     7aeeddc449edf8d62b594f9e36a81da53e7796f9 (the head of the main branch on 2026-11-11)
+Files:      robots/fr3/joint_limits.yaml, robots/fr3/kinematics.yaml, robots/fr3/fr3.urdf.xacro,
+            robots/common/franka_arm.xacro, end_effectors/common/franka_hand.xacro, LICENSE (Apache-2.0) and
+            NOTICE, each from
+            https://raw.githubusercontent.com/frankarobotics/franka_description/<commit>/<path>
+Read:       2026-11-11
+
+SHA-256 of each file as downloaded:
+  joint_limits.yaml   42e999184f37689568b58f320d062859053f03c62c8b49bf00a00d69f20d7a65
+  kinematics.yaml     44326830a6773dd6611cdf9947045eeb3276ea4e3ca47a05272816c862c8e386
+  fr3.urdf.xacro      8f068b2f9093e36fe7dfb7dbb811eb77b86c2aa4215bb2624217784458031a89
+  franka_arm.xacro    3c19225fa490120bb0276faa83b5d8dedab56d21fc0b64a677d5c61136fde81e
+  franka_hand.xacro   6edc70dc552caa2596f40695f17dec8afd4eb489d67e36e5d0327d3ee4705ed1
+  LICENSE             4b25434e6ec2012e28a484f1d7924a0fd1a8bf232c2be2d50d584d299d04d6d6
+  NOTICE              13991525876741e3dc94c46e0afce111dc0a5c6156c89bbbefd06547b84738fd
+
+fr3.urdf is written by scripts/derive_fr3_urdf.py from these files, as the maker's xacro files would expand it
+with their defaults (an FR3 with no prefix and the Franka Hand), but with no meshes, no collision shapes, no
+inertia and no dynamics: only the links, the joints, their origins, axes and limits, the hand's TCP frame and its
+two fingers. The maker's own URDF is made with xacro; this one is not, so the script says what each part comes
+from.
+
+Notes:
+- joint_limits.yaml holds the FR3 table of the maker's "Control Interface Specification and Robot Limits" page
+  (https://frankarobotics.github.io/docs/robot_specifications.html, read 2026-11-11). The same page suggests a
+  tighter rectangular set of positions and speeds, because the FR3's top speed near a joint's end depends on where
+  the joint is. The driver uses the tighter of the two, joint by joint, which is the rectangular set.
+- Each finger moves 0 to 0.04 m (franka_hand.xacro), so the hand opens 0 to 0.08 m.
+- tests/unit/test_franka_fr3_limits.py reads these files on its own and checks the driver's numbers.

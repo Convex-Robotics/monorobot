@@ -1,0 +1,6 @@
+rate_hz: 30
+robot:
+  type: sim_so101_follower
+  isolate: true
+  kwargs: {robot_id: sim-follower-1, on_exit: rest, ready_timeout_s: 30}
+devices: []

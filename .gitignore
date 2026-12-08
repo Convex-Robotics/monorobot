@@ -1,0 +1,48 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# uv / venv (uv.lock is tracked: the constraint files in monorobot/packaging/constraints/ come from it)
+.venv/
+
+# Test / lint / type-check artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Robot logs / recordings
+*.bag
+*.mcap
+logs/
+recordings/
+
+# Model weights (large, keep them on Hugging Face, not in git)
+weights/
+
+# Scratch
+scratch/
+
+# Secrets — never commit these
+.env
+*.pem
+*.key
+secrets/
+.claude/

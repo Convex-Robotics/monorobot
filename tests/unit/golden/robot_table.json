@@ -1,0 +1,5346 @@
+{
+ "rows": {
+  "hf_so101_follower": {
+   "fields": {
+    "slug": {
+     "value": "hf_so101_follower",
+     "type": "str"
+    },
+    "name": {
+     "value": "SO-101 follower",
+     "type": "str"
+    },
+    "model": {
+     "value": "SO-101",
+     "type": "str"
+    },
+    "maker": {
+     "value": "Hugging Face",
+     "type": "str"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "follower",
+     "type": "str"
+    },
+    "family": {
+     "value": "hf_so101",
+     "type": "str"
+    },
+    "extra": {
+     "value": "hf_so101",
+     "type": "str"
+    },
+    "macos": {
+     "value": "auto",
+     "type": "str"
+    },
+    "linux": {
+     "value": "auto",
+     "type": "str"
+    },
+    "connect": {
+     "value": "usb",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "usb"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "holds",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm",
+      "gripper"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [
+      "1a86:55d3"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "size_hints": {
+     "value": [
+      [
+       [
+        "Darwin",
+        "arm64"
+       ],
+       184541749
+      ],
+      [
+       [
+        "Linux",
+        "x86_64"
+       ],
+       337748937
+      ]
+     ],
+     "type": [
+      "tuple",
+      [
+       [
+        "tuple",
+        [
+         [
+          "tuple",
+          [
+           "str",
+           "str"
+          ]
+         ],
+         "int"
+        ]
+       ],
+       [
+        "tuple",
+        [
+         [
+          "tuple",
+          [
+           "str",
+           "str"
+          ]
+         ],
+         "int"
+        ]
+       ]
+      ]
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "hf_so101_leader": {
+   "fields": {
+    "slug": {
+     "value": "hf_so101_leader",
+     "type": "str"
+    },
+    "name": {
+     "value": "SO-101 leader",
+     "type": "str"
+    },
+    "model": {
+     "value": "SO-101",
+     "type": "str"
+    },
+    "maker": {
+     "value": "Hugging Face",
+     "type": "str"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "leader",
+     "type": "str"
+    },
+    "family": {
+     "value": "hf_so101",
+     "type": "str"
+    },
+    "extra": {
+     "value": "hf_so101",
+     "type": "str"
+    },
+    "macos": {
+     "value": "auto",
+     "type": "str"
+    },
+    "linux": {
+     "value": "auto",
+     "type": "str"
+    },
+    "connect": {
+     "value": "usb",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "usb"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "released",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [
+      "1a86:55d3"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "size_hints": {
+     "value": [
+      [
+       [
+        "Darwin",
+        "arm64"
+       ],
+       184541749
+      ],
+      [
+       [
+        "Linux",
+        "x86_64"
+       ],
+       337748937
+      ]
+     ],
+     "type": [
+      "tuple",
+      [
+       [
+        "tuple",
+        [
+         [
+          "tuple",
+          [
+           "str",
+           "str"
+          ]
+         ],
+         "int"
+        ]
+       ],
+       [
+        "tuple",
+        [
+         [
+          "tuple",
+          [
+           "str",
+           "str"
+          ]
+         ],
+         "int"
+        ]
+       ]
+      ]
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "sim_so101_follower": {
+   "fields": {
+    "slug": {
+     "value": "sim_so101_follower",
+     "type": "str"
+    },
+    "name": {
+     "value": "Simulated SO-101 follower",
+     "type": "str"
+    },
+    "model": {
+     "value": "SO-101",
+     "type": "str"
+    },
+    "maker": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "follower",
+     "type": "str"
+    },
+    "family": {
+     "value": "sim_so101",
+     "type": "str"
+    },
+    "extra": {
+     "value": "",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "sim",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "sim"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": true,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": "hf_so101_follower",
+     "type": "str"
+    },
+    "stop_effect": {
+     "value": "holds",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm",
+      "gripper"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "sim_so101_leader": {
+   "fields": {
+    "slug": {
+     "value": "sim_so101_leader",
+     "type": "str"
+    },
+    "name": {
+     "value": "Simulated SO-101 leader",
+     "type": "str"
+    },
+    "model": {
+     "value": "SO-101",
+     "type": "str"
+    },
+    "maker": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "leader",
+     "type": "str"
+    },
+    "family": {
+     "value": "sim_so101",
+     "type": "str"
+    },
+    "extra": {
+     "value": "",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "sim",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "sim"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": true,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": "hf_so101_leader",
+     "type": "str"
+    },
+    "stop_effect": {
+     "value": "released",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "lynxmotion_al5d": {
+   "fields": {
+    "slug": {
+     "value": "lynxmotion_al5d",
+     "type": "str"
+    },
+    "name": {
+     "value": "AL5D arm",
+     "type": "str"
+    },
+    "model": {
+     "value": "AL5D",
+     "type": "str"
+    },
+    "maker": {
+     "value": "Lynxmotion",
+     "type": "str"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "family": {
+     "value": "lynxmotion_al5d",
+     "type": "str"
+    },
+    "extra": {
+     "value": "",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "usb",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "usb"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "stops",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm",
+      "gripper"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [
+      "0403:6015"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "irobot_create2": {
+   "fields": {
+    "slug": {
+     "value": "irobot_create2",
+     "type": "str"
+    },
+    "name": {
+     "value": "Create 2",
+     "type": "str"
+    },
+    "model": {
+     "value": "Create 2",
+     "type": "str"
+    },
+    "maker": {
+     "value": "iRobot",
+     "type": "str"
+    },
+    "kind": {
+     "value": "base",
+     "type": "str"
+    },
+    "role": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "family": {
+     "value": "irobot_create2",
+     "type": "str"
+    },
+    "extra": {
+     "value": "",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "usb",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "usb"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "stops",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "base"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "usb_ids": {
+     "value": [
+      "0403:6001"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "i2rt_yam_pro_follower": {
+   "fields": {
+    "slug": {
+     "value": "i2rt_yam_pro_follower",
+     "type": "str"
+    },
+    "name": {
+     "value": "YAM Pro",
+     "type": "str"
+    },
+    "model": {
+     "value": "YAM Pro",
+     "type": "str"
+    },
+    "maker": {
+     "value": "I2RT",
+     "type": "str"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "follower",
+     "type": "str"
+    },
+    "family": {
+     "value": "i2rt_yam_pro",
+     "type": "str"
+    },
+    "extra": {
+     "value": "i2rt_yam_pro",
+     "type": "str"
+    },
+    "macos": {
+     "value": "no",
+     "type": "str"
+    },
+    "linux": {
+     "value": "no",
+     "type": "str"
+    },
+    "connect": {
+     "value": "can",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "holds",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm",
+      "gripper"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "i2rt_yam_pro_leader": {
+   "fields": {
+    "slug": {
+     "value": "i2rt_yam_pro_leader",
+     "type": "str"
+    },
+    "name": {
+     "value": "YAM Pro leader",
+     "type": "str"
+    },
+    "model": {
+     "value": "YAM Pro",
+     "type": "str"
+    },
+    "maker": {
+     "value": "I2RT",
+     "type": "str"
+    },
+    "kind": {
+     "value": "arm",
+     "type": "str"
+    },
+    "role": {
+     "value": "leader",
+     "type": "str"
+    },
+    "family": {
+     "value": "i2rt_yam_pro",
+     "type": "str"
+    },
+    "extra": {
+     "value": "i2rt_yam_pro",
+     "type": "str"
+    },
+    "macos": {
+     "value": "no",
+     "type": "str"
+    },
+    "linux": {
+     "value": "no",
+     "type": "str"
+    },
+    "connect": {
+     "value": "can",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "released",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "arm"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": null,
+     "type": "NoneType"
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "unitree_go2": {
+   "fields": {
+    "slug": {
+     "value": "unitree_go2",
+     "type": "str"
+    },
+    "name": {
+     "value": "Go2 EDU",
+     "type": "str"
+    },
+    "model": {
+     "value": "Go2",
+     "type": "str"
+    },
+    "maker": {
+     "value": "Unitree",
+     "type": "str"
+    },
+    "kind": {
+     "value": "dog",
+     "type": "str"
+    },
+    "role": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "family": {
+     "value": "unitree_go2",
+     "type": "str"
+    },
+    "extra": {
+     "value": "unitree_go2",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "network",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "address"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "stops",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "dog"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "fr_hip",
+      "fr_thigh",
+      "fr_calf",
+      "fl_hip",
+      "fl_thigh",
+      "fl_calf",
+      "rr_hip",
+      "rr_thigh",
+      "rr_calf",
+      "rl_hip",
+      "rl_thigh",
+      "rl_calf"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": [
+      "host"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  },
+  "softbank_pepper": {
+   "fields": {
+    "slug": {
+     "value": "softbank_pepper",
+     "type": "str"
+    },
+    "name": {
+     "value": "Pepper",
+     "type": "str"
+    },
+    "model": {
+     "value": "Pepper",
+     "type": "str"
+    },
+    "maker": {
+     "value": "SoftBank Robotics",
+     "type": "str"
+    },
+    "kind": {
+     "value": "humanoid",
+     "type": "str"
+    },
+    "role": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "family": {
+     "value": "softbank_pepper",
+     "type": "str"
+    },
+    "extra": {
+     "value": "softbank_pepper",
+     "type": "str"
+    },
+    "macos": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "linux": {
+     "value": "by_hand",
+     "type": "str"
+    },
+    "connect": {
+     "value": "network",
+     "type": "str"
+    },
+    "add_by_hand": {
+     "value": [
+      "address"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str"
+      ]
+     ]
+    },
+    "simulated": {
+     "value": false,
+     "type": "bool"
+    },
+    "stands_in_for": {
+     "value": null,
+     "type": "NoneType"
+    },
+    "stop_effect": {
+     "value": "stops",
+     "type": "str"
+    },
+    "capabilities": {
+     "value": [
+      "humanoid",
+      "gripper"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "joints": {
+     "value": [
+      "LShoulderPitch",
+      "LShoulderRoll",
+      "LElbowYaw",
+      "LElbowRoll",
+      "LWristYaw",
+      "RShoulderPitch",
+      "RShoulderRoll",
+      "RElbowYaw",
+      "RElbowRoll",
+      "RWristYaw"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ]
+    },
+    "usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "default_net_port": {
+     "value": 9559,
+     "type": "int"
+    },
+    "auto_usb_ids": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "size_hints": {
+     "value": [],
+     "type": [
+      "tuple",
+      []
+     ]
+    },
+    "address_kwargs": {
+     "value": [
+      "ip",
+      "port"
+     ],
+     "type": [
+      "tuple",
+      [
+       "str",
+       "str"
+      ]
+     ]
+    }
+   },
+   "field_order": [
+    "slug",
+    "name",
+    "model",
+    "maker",
+    "kind",
+    "role",
+    "family",
+    "extra",
+    "macos",
+    "linux",
+    "connect",
+    "add_by_hand",
+    "simulated",
+    "stands_in_for",
+    "stop_effect",
+    "capabilities",
+    "joints",
+    "usb_ids",
+    "default_net_port",
+    "auto_usb_ids",
+    "size_hints",
+    "address_kwargs"
+   ],
+   "hashable": true
+  }
+ },
+ "row_order": [
+  "hf_so101_follower",
+  "hf_so101_leader",
+  "sim_so101_follower",
+  "sim_so101_leader",
+  "lynxmotion_al5d",
+  "irobot_create2",
+  "i2rt_yam_pro_follower",
+  "i2rt_yam_pro_leader",
+  "unitree_go2",
+  "softbank_pepper"
+ ],
+ "wire": {
+  "hf_so101_follower": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_follower",
+     "name": "SO-101 follower",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "follower",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_follower",
+     "name": "SO-101 follower",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "follower",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_follower",
+     "name": "SO-101 follower",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "follower",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": false,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "hf_so101_leader": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_leader",
+     "name": "SO-101 leader",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "leader",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_leader",
+     "name": "SO-101 leader",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "leader",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "hf_so101_leader",
+     "name": "SO-101 leader",
+     "model": "SO-101",
+     "maker": "Hugging Face",
+     "kind": "arm",
+     "role": "leader",
+     "family": "hf_so101",
+     "extra": "hf_so101",
+     "macos": "auto",
+     "linux": "auto",
+     "works_on_this_os": false,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [
+      "1a86:55d3",
+      "1a86:7523"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "sim_so101_follower": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_follower",
+     "name": "Simulated SO-101 follower",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "follower",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_follower",
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_follower",
+     "name": "Simulated SO-101 follower",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "follower",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_follower",
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_follower",
+     "name": "Simulated SO-101 follower",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "follower",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_follower",
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "sim_so101_leader": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_leader",
+     "name": "Simulated SO-101 leader",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "leader",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_leader",
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_leader",
+     "name": "Simulated SO-101 leader",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "leader",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_leader",
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "sim_so101_leader",
+     "name": "Simulated SO-101 leader",
+     "model": "SO-101",
+     "maker": null,
+     "kind": "arm",
+     "role": "leader",
+     "family": "sim_so101",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "sim",
+     "add_by_hand": [
+      "sim"
+     ],
+     "simulated": true,
+     "stands_in_for": "hf_so101_leader",
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "NoneType",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "str",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "lynxmotion_al5d": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "lynxmotion_al5d",
+     "name": "AL5D arm",
+     "model": "AL5D",
+     "maker": "Lynxmotion",
+     "kind": "arm",
+     "role": null,
+     "family": "lynxmotion_al5d",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist"
+     ],
+     "usb_ids": [
+      "0403:6015"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "lynxmotion_al5d",
+     "name": "AL5D arm",
+     "model": "AL5D",
+     "maker": "Lynxmotion",
+     "kind": "arm",
+     "role": null,
+     "family": "lynxmotion_al5d",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist"
+     ],
+     "usb_ids": [
+      "0403:6015"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "lynxmotion_al5d",
+     "name": "AL5D arm",
+     "model": "AL5D",
+     "maker": "Lynxmotion",
+     "kind": "arm",
+     "role": null,
+     "family": "lynxmotion_al5d",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "base",
+      "shoulder",
+      "elbow",
+      "wrist"
+     ],
+     "usb_ids": [
+      "0403:6015"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "irobot_create2": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "irobot_create2",
+     "name": "Create 2",
+     "model": "Create 2",
+     "maker": "iRobot",
+     "kind": "base",
+     "role": null,
+     "family": "irobot_create2",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "base"
+     ],
+     "joints": [],
+     "usb_ids": [
+      "0403:6001"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      []
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "irobot_create2",
+     "name": "Create 2",
+     "model": "Create 2",
+     "maker": "iRobot",
+     "kind": "base",
+     "role": null,
+     "family": "irobot_create2",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "base"
+     ],
+     "joints": [],
+     "usb_ids": [
+      "0403:6001"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      []
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "irobot_create2",
+     "name": "Create 2",
+     "model": "Create 2",
+     "maker": "iRobot",
+     "kind": "base",
+     "role": null,
+     "family": "irobot_create2",
+     "extra": "",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "usb",
+     "add_by_hand": [
+      "usb"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "base"
+     ],
+     "joints": [],
+     "usb_ids": [
+      "0403:6001"
+     ],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      []
+     ],
+     "usb_ids": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "i2rt_yam_pro_follower": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_follower",
+     "name": "YAM Pro",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "follower",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_follower",
+     "name": "YAM Pro",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "follower",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_follower",
+     "name": "YAM Pro",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "follower",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "holds",
+     "capabilities": [
+      "arm",
+      "gripper"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "i2rt_yam_pro_leader": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_leader",
+     "name": "YAM Pro leader",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "leader",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_leader",
+     "name": "YAM Pro leader",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "leader",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "i2rt_yam_pro_leader",
+     "name": "YAM Pro leader",
+     "model": "YAM Pro",
+     "maker": "I2RT",
+     "kind": "arm",
+     "role": "leader",
+     "family": "i2rt_yam_pro",
+     "extra": "i2rt_yam_pro",
+     "macos": "no",
+     "linux": "no",
+     "works_on_this_os": false,
+     "connect": "can",
+     "add_by_hand": [],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "released",
+     "capabilities": [
+      "arm"
+     ],
+     "joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "str",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      []
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "unitree_go2": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "unitree_go2",
+     "name": "Go2 EDU",
+     "model": "Go2",
+     "maker": "Unitree",
+     "kind": "dog",
+     "role": null,
+     "family": "unitree_go2",
+     "extra": "unitree_go2",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "dog"
+     ],
+     "joints": [
+      "fr_hip",
+      "fr_thigh",
+      "fr_calf",
+      "fl_hip",
+      "fl_thigh",
+      "fl_calf",
+      "rr_hip",
+      "rr_thigh",
+      "rr_calf",
+      "rl_hip",
+      "rl_thigh",
+      "rl_calf"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "unitree_go2",
+     "name": "Go2 EDU",
+     "model": "Go2",
+     "maker": "Unitree",
+     "kind": "dog",
+     "role": null,
+     "family": "unitree_go2",
+     "extra": "unitree_go2",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "dog"
+     ],
+     "joints": [
+      "fr_hip",
+      "fr_thigh",
+      "fr_calf",
+      "fl_hip",
+      "fl_thigh",
+      "fl_calf",
+      "rr_hip",
+      "rr_thigh",
+      "rr_calf",
+      "rl_hip",
+      "rl_thigh",
+      "rl_calf"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "unitree_go2",
+     "name": "Go2 EDU",
+     "model": "Go2",
+     "maker": "Unitree",
+     "kind": "dog",
+     "role": null,
+     "family": "unitree_go2",
+     "extra": "unitree_go2",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "dog"
+     ],
+     "joints": [
+      "fr_hip",
+      "fr_thigh",
+      "fr_calf",
+      "fl_hip",
+      "fl_thigh",
+      "fl_calf",
+      "rr_hip",
+      "rr_thigh",
+      "rr_calf",
+      "rl_hip",
+      "rl_thigh",
+      "rl_calf"
+     ],
+     "usb_ids": [],
+     "default_net_port": null
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "NoneType"
+    }
+   }
+  },
+  "softbank_pepper": {
+   "Darwin": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "softbank_pepper",
+     "name": "Pepper",
+     "model": "Pepper",
+     "maker": "SoftBank Robotics",
+     "kind": "humanoid",
+     "role": null,
+     "family": "softbank_pepper",
+     "extra": "softbank_pepper",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "humanoid",
+      "gripper"
+     ],
+     "joints": [
+      "LShoulderPitch",
+      "LShoulderRoll",
+      "LElbowYaw",
+      "LElbowRoll",
+      "LWristYaw",
+      "RShoulderPitch",
+      "RShoulderRoll",
+      "RElbowYaw",
+      "RElbowRoll",
+      "RWristYaw"
+     ],
+     "usb_ids": [],
+     "default_net_port": 9559
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "int"
+    }
+   },
+   "Linux": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "softbank_pepper",
+     "name": "Pepper",
+     "model": "Pepper",
+     "maker": "SoftBank Robotics",
+     "kind": "humanoid",
+     "role": null,
+     "family": "softbank_pepper",
+     "extra": "softbank_pepper",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": true,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "humanoid",
+      "gripper"
+     ],
+     "joints": [
+      "LShoulderPitch",
+      "LShoulderRoll",
+      "LElbowYaw",
+      "LElbowRoll",
+      "LWristYaw",
+      "RShoulderPitch",
+      "RShoulderRoll",
+      "RElbowYaw",
+      "RElbowRoll",
+      "RWristYaw"
+     ],
+     "usb_ids": [],
+     "default_net_port": 9559
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "int"
+    }
+   },
+   "Windows": {
+    "keys": [
+     "slug",
+     "name",
+     "model",
+     "maker",
+     "kind",
+     "role",
+     "family",
+     "extra",
+     "macos",
+     "linux",
+     "works_on_this_os",
+     "connect",
+     "add_by_hand",
+     "simulated",
+     "stands_in_for",
+     "stop_effect",
+     "capabilities",
+     "joints",
+     "usb_ids",
+     "default_net_port"
+    ],
+    "value": {
+     "slug": "softbank_pepper",
+     "name": "Pepper",
+     "model": "Pepper",
+     "maker": "SoftBank Robotics",
+     "kind": "humanoid",
+     "role": null,
+     "family": "softbank_pepper",
+     "extra": "softbank_pepper",
+     "macos": "by_hand",
+     "linux": "by_hand",
+     "works_on_this_os": false,
+     "connect": "network",
+     "add_by_hand": [
+      "address"
+     ],
+     "simulated": false,
+     "stands_in_for": null,
+     "stop_effect": "stops",
+     "capabilities": [
+      "humanoid",
+      "gripper"
+     ],
+     "joints": [
+      "LShoulderPitch",
+      "LShoulderRoll",
+      "LElbowYaw",
+      "LElbowRoll",
+      "LWristYaw",
+      "RShoulderPitch",
+      "RShoulderRoll",
+      "RElbowYaw",
+      "RElbowRoll",
+      "RWristYaw"
+     ],
+     "usb_ids": [],
+     "default_net_port": 9559
+    },
+    "type": {
+     "slug": "str",
+     "name": "str",
+     "model": "str",
+     "maker": "str",
+     "kind": "str",
+     "role": "NoneType",
+     "family": "str",
+     "extra": "str",
+     "macos": "str",
+     "linux": "str",
+     "works_on_this_os": "bool",
+     "connect": "str",
+     "add_by_hand": [
+      "list",
+      [
+       "str"
+      ]
+     ],
+     "simulated": "bool",
+     "stands_in_for": "NoneType",
+     "stop_effect": "str",
+     "capabilities": [
+      "list",
+      [
+       "str",
+       "str"
+      ]
+     ],
+     "joints": [
+      "list",
+      [
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str",
+       "str"
+      ]
+     ],
+     "usb_ids": [
+      "list",
+      []
+     ],
+     "default_net_port": "int"
+    }
+   }
+  }
+ },
+ "adapter_map_order": [
+  "i2rt_yam_pro_follower",
+  "i2rt_yam_pro_leader",
+  "lynxmotion_al5d",
+  "softbank_pepper",
+  "unitree_go2",
+  "irobot_create2",
+  "hf_so101_follower",
+  "hf_so101_leader",
+  "sim_so101_follower",
+  "sim_so101_leader"
+ ],
+ "adapter_map": {
+  "i2rt_yam_pro_follower": {
+   "value": [
+    "monorobot.hal.adapters.i2rt_yam_pro",
+    "YAMProFollowerAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "i2rt_yam_pro_leader": {
+   "value": [
+    "monorobot.hal.adapters.i2rt_yam_pro",
+    "YAMProLeaderAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "lynxmotion_al5d": {
+   "value": [
+    "monorobot.hal.adapters.lynxmotion_al5d",
+    "AL5DAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "softbank_pepper": {
+   "value": [
+    "monorobot.hal.adapters.softbank_pepper",
+    "PepperAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "unitree_go2": {
+   "value": [
+    "monorobot.hal.adapters.unitree_go2",
+    "Go2Adapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "irobot_create2": {
+   "value": [
+    "monorobot.hal.adapters.irobot_create2",
+    "Create2Adapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "hf_so101_follower": {
+   "value": [
+    "monorobot.hal.adapters.hf_so101",
+    "SO101FollowerAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "hf_so101_leader": {
+   "value": [
+    "monorobot.hal.adapters.hf_so101",
+    "SO101LeaderAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "sim_so101_follower": {
+   "value": [
+    "monorobot.hal.adapters.sim_so101",
+    "SimSO101FollowerAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "sim_so101_leader": {
+   "value": [
+    "monorobot.hal.adapters.sim_so101",
+    "SimSO101LeaderAdapter"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  }
+ },
+ "port_registry_order": [
+  "i2rt_yam_pro_follower",
+  "i2rt_yam_pro_leader",
+  "lynxmotion_al5d",
+  "softbank_pepper",
+  "unitree_go2",
+  "irobot_create2",
+  "hf_so101_follower",
+  "hf_so101_leader",
+  "sim_so101_follower",
+  "sim_so101_leader"
+ ],
+ "port_registry": {
+  "i2rt_yam_pro_follower": {
+   "value": [
+    5557,
+    5558
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "i2rt_yam_pro_leader": {
+   "value": [
+    5577,
+    5578
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "lynxmotion_al5d": {
+   "value": [
+    5561,
+    5562
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "softbank_pepper": {
+   "value": [
+    5563,
+    5564
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "unitree_go2": {
+   "value": [
+    5565,
+    5566
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "irobot_create2": {
+   "value": [
+    5569,
+    5570
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "hf_so101_follower": {
+   "value": [
+    5571,
+    5572
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "hf_so101_leader": {
+   "value": [
+    5573,
+    5574
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "sim_so101_follower": {
+   "value": [
+    5575,
+    5576
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  },
+  "sim_so101_leader": {
+   "value": [
+    5579,
+    5580
+   ],
+   "type": [
+    "tuple",
+    [
+     "int",
+     "int"
+    ]
+   ]
+  }
+ },
+ "driver_families": [
+  "hf_so101",
+  "i2rt_yam_pro",
+  "unitree_go2",
+  "softbank_pepper"
+ ],
+ "families": {
+  "hf_so101": {
+   "family_extra": "hf_so101",
+   "family_model": "SO-101",
+   "driver_size_hint": {
+    "Darwin arm64": 184541749,
+    "Linux x86_64": 337748937,
+    "Linux aarch64": null
+   }
+  },
+  "sim_so101": {
+   "family_extra": "",
+   "family_model": "SO-101",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  },
+  "lynxmotion_al5d": {
+   "family_extra": "",
+   "family_model": "AL5D",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  },
+  "irobot_create2": {
+   "family_extra": "",
+   "family_model": "Create 2",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  },
+  "i2rt_yam_pro": {
+   "family_extra": "i2rt_yam_pro",
+   "family_model": "YAM Pro",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  },
+  "unitree_go2": {
+   "family_extra": "unitree_go2",
+   "family_model": "Go2",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  },
+  "softbank_pepper": {
+   "family_extra": "softbank_pepper",
+   "family_model": "Pepper",
+   "driver_size_hint": {
+    "Darwin arm64": null,
+    "Linux x86_64": null,
+    "Linux aarch64": null
+   }
+  }
+ },
+ "match_usb": {
+  "0403:6001": [
+   "irobot_create2",
+   false
+  ],
+  "0403:6015": [
+   "lynxmotion_al5d",
+   false
+  ],
+  "1a86:55d3": [
+   "hf_so101",
+   true
+  ],
+  "1a86:7523": [
+   "hf_so101",
+   false
+  ],
+  "0403:6014": null
+ },
+ "lookups": {
+  "hf_so101_follower": {
+   "needs_port": true,
+   "default_name": "SO-101 follower",
+   "stands_in_for": null,
+   "effective_type": "hf_so101_follower"
+  },
+  "hf_so101_leader": {
+   "needs_port": true,
+   "default_name": "SO-101 leader",
+   "stands_in_for": null,
+   "effective_type": "hf_so101_leader"
+  },
+  "sim_so101_follower": {
+   "needs_port": false,
+   "default_name": "Simulated SO-101 follower",
+   "stands_in_for": "hf_so101_follower",
+   "effective_type": "hf_so101_follower"
+  },
+  "sim_so101_leader": {
+   "needs_port": false,
+   "default_name": "Simulated SO-101 leader",
+   "stands_in_for": "hf_so101_leader",
+   "effective_type": "hf_so101_leader"
+  },
+  "lynxmotion_al5d": {
+   "needs_port": true,
+   "default_name": "AL5D arm",
+   "stands_in_for": null,
+   "effective_type": "lynxmotion_al5d"
+  },
+  "irobot_create2": {
+   "needs_port": true,
+   "default_name": "Create 2",
+   "stands_in_for": null,
+   "effective_type": "irobot_create2"
+  },
+  "i2rt_yam_pro_follower": {
+   "needs_port": false,
+   "default_name": "YAM Pro",
+   "stands_in_for": null,
+   "effective_type": "i2rt_yam_pro_follower"
+  },
+  "i2rt_yam_pro_leader": {
+   "needs_port": false,
+   "default_name": "YAM Pro leader",
+   "stands_in_for": null,
+   "effective_type": "i2rt_yam_pro_leader"
+  },
+  "unitree_go2": {
+   "needs_port": false,
+   "default_name": "Go2 EDU",
+   "stands_in_for": null,
+   "effective_type": "unitree_go2"
+  },
+  "softbank_pepper": {
+   "needs_port": false,
+   "default_name": "Pepper",
+   "stands_in_for": null,
+   "effective_type": "softbank_pepper"
+  },
+  "my_custom_arm": {
+   "needs_port": false,
+   "default_name": "Robot",
+   "stands_in_for": null,
+   "effective_type": "my_custom_arm"
+  }
+ },
+ "driver_modules_order": [
+  "hf_so101",
+  "hf_so101_ik"
+ ],
+ "driver_modules": {
+  "hf_so101": {
+   "value": [
+    "lerobot.robots.so_follower",
+    "lerobot.teleoperators.so_leader"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  },
+  "hf_so101_ik": {
+   "value": [
+    "lerobot.robots.so_follower",
+    "lerobot.teleoperators.so_leader"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str",
+     "str"
+    ]
+   ]
+  }
+ },
+ "build_exceptions_order": [
+  "hf_so101",
+  "hf_so101_ik"
+ ],
+ "build_exceptions": {
+  "hf_so101": {
+   "value": [
+    "feetech-servo-sdk"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str"
+    ]
+   ]
+  },
+  "hf_so101_ik": {
+   "value": [
+    "feetech-servo-sdk"
+   ],
+   "type": [
+    "tuple",
+    [
+     "str"
+    ]
+   ]
+  }
+ }
+}

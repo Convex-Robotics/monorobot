@@ -1,0 +1,22 @@
+# The robot and devices this app uses.
+# `monorobot robot set` and `monorobot device add` edit this file for you.
+
+rate_hz: 30                        # how many times per second loop() runs
+
+robot:
+  type: hf_so101_follower          # see `monorobot robot list`
+  isolate: true                    # run the robot driver in its own process
+  kwargs:                          # settings for the robot driver (`monorobot robot info <type>`)
+    port: {{SERIAL_PORT}}    # your robot's USB port
+    use_default_calibration: true
+# A second robot this app drives too, such as the leader arm for teleop (one at most):
+# also_uses:
+#   - name: leader                 # the app reads it as self.peers["leader"]
+#     type: hf_so101_leader
+#     required: true               # false: the app still runs without it
+#     isolate: true
+#     kwargs: {use_default_calibration: true}
+# Cameras, microphones and speakers. A camera the app can also run without is written:
+# devices:
+#   - {name: camera, type: camera, required: false}
+devices: []                        # add one with `monorobot device add camera <name>`

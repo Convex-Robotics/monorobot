@@ -1,0 +1,84 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  # staging too, so Dependabot's and contributors' pull requests get the tests.
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (${{ matrix.python-version }} on ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # The suite takes about 14 to 15 minutes (5,148 tests in October 2026, on ubuntu-latest).
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-22.04, never ubuntu-latest: the Linux app's floor (glibc 2.35), which 24.04 would raise. One leg.
+        os: [ubuntu-22.04]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # opencv-python and sounddevice dlopen these at import time; without
+      # them, `pytest tests/integration` fails at collection on a fresh
+      # ubuntu runner.
+      - name: Install system libs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libportaudio2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: ${{ matrix.python-version }}
+
+      # `camera` and `audio` pull OpenCV + sounddevice, which several
+      # of our tests import at collection time. `dev` gives us pytest + ruff.
+      # --locked: uv.lock must match pyproject.toml (the constraint files come from it).
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev --extra camera --extra audio
+
+      # The real-encoder tests: this is the one step that downloads the OpenH264 library. It
+      # takes the runner's pinned 2.7.0 .bz2 from the codec's host and checks it and the library against the
+      # engine's own pins (scripts/fetch_openh264.py, with monorobot/video/codec.py's download and verify), then
+      # names the library for the test step. The tests never download: with RAS_REQUIRE_OPENH264=1 a real-encoder
+      # test fails instead of skipping when it has no library.
+      - name: Fetch the pinned OpenH264 library
+        run: |
+          library=$(uv run python -I scripts/fetch_openh264.py --home "$RUNNER_TEMP/openh264")
+          echo "MONOROBOT_OPENH264=$library" >> "$GITHUB_ENV"
+          echo "RAS_REQUIRE_OPENH264=1" >> "$GITHUB_ENV"
+
+      # GitHub's runners can make pseudo-terminals: the port lock's EBUSY proof on a real tty must
+      # run here, so a pseudo-terminal test that would skip fails instead.
+      - name: Run unit + integration tests
+        env:
+          RAS_REQUIRE_PTY: "1"
+        run: uv run pytest tests/unit tests/integration -q -rs
+
+  lint:
+    name: ruff
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "3.12"
+      - run: uv sync --locked --extra dev
+      - run: uv run ruff check monorobot tests examples scripts
