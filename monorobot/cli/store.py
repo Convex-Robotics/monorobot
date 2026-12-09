@@ -162,7 +162,8 @@ _ENV_PARTS = {
 
 ROBOT_HELP = (
     "With --env, the robot type it will run on, as in robot.yaml. An app whose robots need different drivers "
-    "gets that robot's driver only (default: its main robot's); another robot's is added the first time it starts there"
+    "gets that robot's driver only (default: the first of its robots whose driver works on this OS, main robot "
+    "first); another robot's is added the first time it starts there"
 )
 
 

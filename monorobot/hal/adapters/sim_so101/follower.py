@@ -118,7 +118,8 @@ class SimSO101FollowerAdapter(ArmRobot, HoldsAtStop):
     """Simulated SO-ARM101 follower arm, taking the real follower's settings.
 
     ``port`` and the calibration settings are accepted and ignored. ``robot_id`` names the state file
-    ``<state_dir>/<robot_id>.json`` (``state_dir`` defaults to ``~/.monorobot/sim``). ``time_scale`` is for tests:
+    ``<state_dir>/<robot_id>.json`` (``robot_id`` defaults to ``sim_so101_follower``, as a real arm's id defaults to
+    its type; ``state_dir`` to ``~/.monorobot/sim``). ``time_scale`` is for tests:
     how much faster than real time the arm moves.
     """
 
@@ -135,7 +136,7 @@ class SimSO101FollowerAdapter(ArmRobot, HoldsAtStop):
 
     def __init__(
         self,
-        robot_id: str,
+        robot_id: str | None = None,
         *,
         state_dir: str | Path | None = None,
         on_exit: OnExit = "rest",
@@ -153,6 +154,8 @@ class SimSO101FollowerAdapter(ArmRobot, HoldsAtStop):
         self._on_exit = _on_exit(on_exit)
         self._connect_mode = connect_mode_value(connect_mode)
         self._rest_pose_deg = rest_pose_value(rest_pose_deg)
+        if robot_id is None:  # As a real arm's id defaults to its type.
+            robot_id = "sim_so101_follower"
         self._arm = SimArm(
             slug="sim_so101_follower", label="Simulated SO-101 follower", robot_id=robot_id,
             state_dir=state_dir, time_scale=time_scale, start_pose_deg=default_pose(self._rest_pose_deg),

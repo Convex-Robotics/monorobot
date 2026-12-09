@@ -54,7 +54,7 @@ a source checkout of monorobot: `uv sync --extra i2rt_yam_pro --group i2rt_yam_p
 
 ```bash
 monorobot init my_app && cd my_app
-monorobot robot set sim_so101_follower --kwarg robot_id=sim-follower-1   # a simulated arm; robot_id is any name
+monorobot robot set sim_so101_follower --kwarg robot_id=sim-follower-1   # a simulated arm; robot_id is optional, any name
 monorobot start .        # logs one line a second; Ctrl+C stops it
 ```
 

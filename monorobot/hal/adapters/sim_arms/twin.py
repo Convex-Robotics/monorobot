@@ -181,12 +181,12 @@ def _turn(a: np.ndarray, b: np.ndarray) -> float:
 class SimArmAdapter(ArmRobot):
     """A kinematic twin. Use the subclass of the arm (``SimXArm6Adapter``, ...): each carries its description.
 
-    ``robot_id`` names the state file ``<state_dir>/<robot_id>.json`` (``state_dir`` defaults to
-    ``~/.monorobot/sim``). ``max_speed``: the top ``speed`` fraction any joint move runs at (0..1).
-    ``max_tool_speed_m_s``: the top tip speed of ``move_to_pose``. ``home_joints``: the pose of ``move_to_home()``,
-    in radians. Each defaults to the real driver's default, and a twin takes only the ones its real driver takes
-    (the FR3's takes none of them): another is refused with ``ValueError``. ``time_scale`` is for tests: how much
-    faster than real time the arm moves.
+    ``robot_id`` names the state file ``<state_dir>/<robot_id>.json`` (``robot_id`` defaults to the twin's robot
+    type, as a real arm's id does; ``state_dir`` to ``~/.monorobot/sim``). ``max_speed``: the top ``speed``
+    fraction any joint move runs at (0..1). ``max_tool_speed_m_s``: the top tip speed of ``move_to_pose``.
+    ``home_joints``: the pose of ``move_to_home()``, in radians. Each defaults to the real driver's default, and a
+    twin takes only the ones its real driver takes (the FR3's takes none of them): another is refused with
+    ``ValueError``. ``time_scale`` is for tests: how much faster than real time the arm moves.
     """
 
     SIMULATED = True
@@ -214,7 +214,7 @@ class SimArmAdapter(ArmRobot):
 
     def __init__(
         self,
-        robot_id: str,
+        robot_id: str | None = None,
         *,
         state_dir: str | Path | None = None,
         max_speed: float | None = None,
@@ -235,6 +235,8 @@ class SimArmAdapter(ArmRobot):
         self._limits = description.limits_rad
         home = description.home_rad if home_joints is None else home_joints
         self._home = self._joint_target(home, "home_joints")
+        if robot_id is None:  # As a real arm's id defaults to its type.
+            robot_id = description.slug
         self._arm = SimArm(
             slug=description.slug, label=description.name, robot_id=robot_id, state_dir=state_dir,
             time_scale=positive_scale(time_scale), start_pose_deg=np.degrees(np.asarray(description.home_rad)),

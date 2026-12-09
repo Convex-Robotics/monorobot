@@ -232,8 +232,8 @@ ROBOTS_FILE = "robots.json"
 
 def picks_robots(manifest: Manifest) -> bool:
     """True when the app's robot types need more than one robot driver. Its environment then holds only the
-    drivers of the robots it was installed or run on, at first its main robot's; another robot's driver is added
-    the first time the app runs on it."""
+    drivers of the robots it was installed or run on, at first the driver of the first of its robots whose driver
+    works on this OS (main robot first); another robot's driver is added the first time the app runs on it."""
     from monorobot.detect.types import ROBOT_TYPES
 
     extras = {rt.extra for slug in manifest.compat.robots if (rt := ROBOT_TYPES.get(slug)) is not None and rt.extra}
@@ -250,9 +250,9 @@ def _read_robots(name: str, *, envs_root: Path | None) -> list[str] | None:
     return [s for s in listed if isinstance(s, str)] if isinstance(listed, list) else None
 
 
-def _robots_held(name: str, manifest: Manifest, *, envs_root: Path | None) -> list[str]:
-    """The app's robot types whose drivers its active environment holds, by its stamp: ``[]`` when it has none.
-    An environment set up by an engine from before ``robots.json`` holds every robot's driver."""
+def _robots_held(name: str, robots: Sequence[str], *, envs_root: Path | None) -> list[str]:
+    """The types among ``robots`` (the app's) whose drivers its active environment holds, by its stamp: ``[]``
+    when it has none. An environment set up by an engine from before ``robots.json`` holds every robot's driver."""
     from monorobot.detect.types import ROBOT_TYPES
 
     active = read_pointer(name, envs_root=envs_root).active
@@ -261,7 +261,7 @@ def _robots_held(name: str, manifest: Manifest, *, envs_root: Path | None) -> li
     if not isinstance(extras, list):
         return []
     held: dict[str, str] = {}  # One robot per driver, the first the app lists.
-    for slug in manifest.compat.robots:
+    for slug in robots:
         rt = ROBOT_TYPES.get(slug)
         if rt is not None and rt.extra and rt.extra in extras:
             held.setdefault(rt.extra, slug)
@@ -271,8 +271,20 @@ def _robots_held(name: str, manifest: Manifest, *, envs_root: Path | None) -> li
 def _chosen_robots(name: str, manifest: Manifest, *, envs_root: Path | None) -> list[str]:
     """The robot types the app's environment was set up for: its ``robots.json``, else (an environment set up
     before that file) the robots whose drivers its active environment holds, so it isn't rebuilt needlessly."""
+    return _chosen_of(name, manifest.compat.robots, envs_root=envs_root)
+
+
+def _chosen_of(name: str, robots: Sequence[str], *, envs_root: Path | None) -> list[str]:
     listed = _read_robots(name, envs_root=envs_root)
-    return listed if listed is not None else _robots_held(name, manifest, envs_root=envs_root)
+    return listed if listed is not None else _robots_held(name, robots, envs_root=envs_root)
+
+
+def kept_robots(name: str, robots: Sequence[str], *, envs_root: Path | None = None) -> tuple[str, ...]:
+    """For the app ``name`` whose robots (``robots``, the app's own) need more than one driver: the types among
+    ``robots``, in that order, whose drivers its environment holds and keeps across an update (its
+    ``robots.json``, else what an older environment's stamp holds). ``()`` when it has none: a new install."""
+    chosen = set(_chosen_of(name, robots, envs_root=envs_root))
+    return tuple(slug for slug in robots if slug in chosen)
 
 
 def _write_robots(name: str, slugs: Iterable[str], *, envs_root: Path | None) -> None:
@@ -295,11 +307,11 @@ def default_robot(robots: Sequence[str]) -> str | None:
 
 def env_robots(name: str, manifest: Manifest, *, envs_root: Path | None = None) -> tuple[str, ...] | None:
     """The app's robot types whose drivers its environment holds: None for all of them, for an app whose robots
-    need one driver at most; else the types it was set up for, or its default robot (``default_robot``)."""
+    need one driver at most; else the types it was set up for (``kept_robots``), or for a new one its default
+    robot (``default_robot``): the first of its robots whose driver works on this OS (main robot first)."""
     if not picks_robots(manifest):
         return None
-    chosen = set(_chosen_robots(name, manifest, envs_root=envs_root))
-    kept = tuple(slug for slug in manifest.compat.robots if slug in chosen)
+    kept = kept_robots(name, manifest.compat.robots, envs_root=envs_root)
     if kept:
         return kept
     first = default_robot(manifest.compat.robots)
@@ -1625,7 +1637,8 @@ def build_env(
         _write_robots(name, chosen, envs_root=envs_root)
     if adding:
         if not chosen and read_pointer(name, envs_root=envs_root).active is not None:
-            # The robot its env was set up for until now: its main robot.
+            # The robot its env was set up for until now: the first of its robots whose driver works on this OS
+            # (main robot first).
             chosen = list(env_robots(name, manifest, envs_root=envs_root) or ())
         _write_robots(name, [*chosen, *adding], envs_root=envs_root)
     try:
@@ -2177,6 +2190,7 @@ __all__ = [
     "excluded_opencv",
     "forget_other_engines",
     "refused_opencv",
+    "kept_robots",
     "picks_robots",
     "prune",
     "read_driver_pointer",

@@ -609,7 +609,7 @@ def test_bad_settings_are_refused(tmp_path, kwargs) -> None:
         SimSO101FollowerAdapter("sim-follower-1", state_dir=tmp_path, **kwargs)
 
 
-@pytest.mark.parametrize("robot_id", ["", "../escape", "a/b", "x" * 65, None])
+@pytest.mark.parametrize("robot_id", ["", "../escape", "a/b", "x" * 65, 7])
 def test_a_robot_id_that_is_not_an_id_is_refused(tmp_path, robot_id) -> None:
     with pytest.raises(ValueError, match="robot_id"):
         SimSO101FollowerAdapter(robot_id, state_dir=tmp_path)
