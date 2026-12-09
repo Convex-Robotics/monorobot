@@ -10,16 +10,19 @@ on:
 permissions:
   contents: read
 
+# One run per ref: a new push to a pull request cancels that pull request's older run, never another
+# pull request's or a push's. Pushes to main are never cancelled, so every commit on main keeps its result.
 concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
     name: pytest (${{ matrix.python-version }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The suite takes about 14 to 15 minutes (5,148 tests in October 2026, on ubuntu-latest).
-    timeout-minutes: 25
+    # 12,817 tests in December 2026; 5,148 took about 15 minutes in October, so the suite now needs about 35 to 40.
+    # At 25 minutes every run was stopped by the timeout, which GitHub reports as "cancelled".
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +30,7 @@ jobs:
         os: [ubuntu-22.04]
         python-version: ["3.12"]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # opencv-python and sounddevice dlopen these at import time; without
       # them, `pytest tests/integration` fails at collection on a fresh
@@ -39,8 +42,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgl1 libportaudio2
 
       - name: Install uv
-        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.9.18"  # the uv that writes uv.lock and the constraint files; bump together
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           python-version: ${{ matrix.python-version }}
@@ -74,9 +78,10 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.9.18"  # the uv that writes uv.lock and the constraint files; bump together
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           python-version: "3.12"

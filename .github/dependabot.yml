@@ -1,15 +1,29 @@
 version: 2
+# One entry per ecosystem, every version update to staging. Minor and patch updates come as one pull request per
+# ecosystem; a major update comes on its own, to be read before it lands.
+#
+# GitHub's security updates (Settings, Code security) ignore target-branch: they always open against the
+# default branch, main. Bring such a pull request's change to staging by hand and close it there.
 updates:
   # uv.lock. A lock change also needs the constraint files written again
-  # (uv run python scripts/export_constraints.py) before its pull request can pass.
+  # (uv run python scripts/export_constraints.py) before its pull request can pass: Dependabot can't run it, so
+  # each uv pull request is taken by hand on a staging branch (uv lock --upgrade-package, then the script).
   - package-ecosystem: "uv"
     directory: "/"
     target-branch: "staging"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # Keep pyproject.toml's lower bounds (what a PyPI install accepts) unless the new version needs a change.
+    versioning-strategy: "increase-if-necessary"
+    groups:
+      python-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "staging"
     schedule:
       interval: "weekly"
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
