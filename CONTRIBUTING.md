@@ -49,7 +49,7 @@ uv run python scripts/e2e_sim.py --full --apps tests/e2e/apps
 ```
 
 It prints one `PASS` or `FAIL` line per check, with no hardware and nothing leaving this computer. What this
-version changed is in [docs/release-notes-0.5.1.md](docs/release-notes-0.5.1.md).
+version changed is in [docs/release-notes-0.5.2.md](docs/release-notes-0.5.2.md).
 
 ## Project layout
 
