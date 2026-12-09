@@ -18,7 +18,7 @@ from monorobot.hal.hold import RELEASE_TIMEOUT_S, HeldDriver, read_hold_records
 from monorobot.hal.registry import load_adapter
 from monorobot.hal.safety import SafetyViolation
 from tests.integration.stop_helpers import wait_gone
-from tests.integration.test_openarm_isolated import DISABLE, STAND_IN, _disables, _frames, _wait_record
+from tests.integration.test_openarm_isolated import DISABLE, STAND_IN, _disables, _frames, _until, _wait_record
 from tests.robots.fake_damiao import decode_posforce
 from tests.robots.fake_sdk import fake_package_dir, put_on_child_path
 
@@ -59,7 +59,7 @@ def test_a_1_0_app_that_ends_with_no_stop_leaves_the_arm_at_rest(sent: Path) -> 
             proxy.move_joints(LEFT_TARGET, 1.0)                # joint 2 at -0.3 rad is a left arm's
         assert proxy.move_joints(TARGET, 1.0) is True
         assert proxy.gripper_open() is True
-        assert proxy.gripper_get_width() == pytest.approx(1.0, abs=0.01)
+        _until(proxy.gripper_get_width, lambda width: width == pytest.approx(1.0, abs=0.01), "the gripper reads open")
     finally:
         proxy.close()
     assert proxy.exit_effect == "rest"

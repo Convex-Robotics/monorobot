@@ -296,8 +296,7 @@ def test_a_motor_fault_during_a_run_latches_and_the_hold_goes_on(bench: Bench,
         arm.fault(4, 0xB)
         assert _wait(lambda: "joint5 reports transistor hot" in caplog.text)
     count = len(arm.seen("mit"))
-    time.sleep(0.2)
-    assert len(arm.seen("mit")) > count
+    assert _wait(lambda: len(arm.seen("mit")) > count, 10.0), "the hold goes on after the fault"
     assert limp_since(bench.recorder, 0) == []
     assert adapter.move_joints([0.0] * 7, 1.0) is False
 

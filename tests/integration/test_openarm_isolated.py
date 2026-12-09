@@ -8,8 +8,9 @@ import os
 import signal
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TypeVar
 
 import pytest
 
@@ -64,6 +65,7 @@ interface = types.SimpleNamespace(Bus=Bus)
 '''
 
 DISABLE = "fffffffffffffffd"
+T = TypeVar("T")
 
 
 @pytest.fixture
@@ -92,6 +94,20 @@ def _disables(path: Path) -> list[tuple[str, str]]:
     return [(channel, what) for channel, what, data, _ in _frames(path) if data.hex() == DISABLE]
 
 
+def _until(read: Callable[[], T], ok: Callable[[T], bool], what: str, timeout: float = 10.0,
+           interval: float = 0.02) -> T:
+    """Reads until ``ok`` holds for the value read, and returns it: a driver in its own process answers on its own
+    time, and slower under load. Fails with the last value read once ``timeout`` has passed."""
+    deadline = time.monotonic() + timeout
+    while True:
+        value = read()
+        if ok(value):
+            return value
+        if time.monotonic() >= deadline:
+            pytest.fail(f"{what}: not within {timeout:.0f} s; last read {value!r}")
+        time.sleep(interval)
+
+
 def _wait_record(pid: int, timeout: float = 10.0):
     deadline = time.monotonic() + timeout
     while True:
@@ -108,7 +124,9 @@ def test_an_app_that_ends_with_no_stop_leaves_the_arm_at_rest(sent: Path) -> Non
         assert proxy.is_connected() is True
         assert len(proxy.get_motor_registers()) == 8
         assert proxy.move_joints(TARGET, 1.0) is True
-        assert proxy.get_joint_positions() == pytest.approx(TARGET, abs=1e-3)
+        # move_joints returns within REACHED_RAD of the target; the last replies settle the rest.
+        _until(proxy.get_joint_positions, lambda joints: joints == pytest.approx(TARGET, abs=1e-3),
+               "the joints settle on the target")
     finally:
         proxy.close()
     assert proxy.exit_effect == "rest"
@@ -132,8 +150,7 @@ def test_after_a_stop_the_driver_holds_until_it_is_lowered(sent: Path) -> None:
     assert alive(pid)
     assert _disables(sent) == []
     count = len(_frames(sent))
-    time.sleep(0.3)
-    assert len(_frames(sent)) > count, "the keep-alive goes on"
+    _until(lambda: len(_frames(sent)), lambda now: now > count, "the keep-alive goes on (frames sent)")
     held = HeldDriver(record)
     try:
         assert held.lower(60.0) is True
