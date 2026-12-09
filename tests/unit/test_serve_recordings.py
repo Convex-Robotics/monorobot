@@ -28,6 +28,7 @@ from monorobot.serve.events import EventBus
 from monorobot.serve.frames import Frame, NoCamera
 from monorobot.serve.jobs import JobManager
 from monorobot.serve.recordings import (
+    QUEUE_PICTURES,
     RECORDING_FIELDS,
     START_FREE,
     STOP_FREE,
@@ -90,12 +91,20 @@ class Sub:
         self.calls: list[float] = []
         self.gate = threading.Event()
         self.gate.set()
+        # When set, a picture is handed out only once ``room()`` says the recorder can queue it, as a camera that
+        # never outruns the child: on a loaded runner the child falls behind and drops pictures otherwise, which
+        # moves the keyframes and so every span a test checks. The tests of dropping leave it None.
+        self.room: Callable[[], bool] | None = None
 
     def next(self, timeout: float) -> Frame | None:
         self.calls.append(time.monotonic())
         if self.ended:
             return None
         self.gate.wait(timeout)
+        if self.room is not None:
+            deadline = time.monotonic() + 60
+            while not self.ended and not self.room() and time.monotonic() < deadline:
+                time.sleep(0.002)
         time.sleep(0.01 if self.given < self.slow else self.pace)
         frame = next(self._frames, None)
         if frame is None:
@@ -244,6 +253,7 @@ class Setup:
         """A run recorded for ``seconds`` of recording time: every picture handed out before its end, when ``wait``."""
         run = self.runs.make(run_id, robot_id)
         sub = Sub(pictures(seconds, start_ms=start_ms), pace)
+        sub.room = lambda: (recorder := self.recorder(run_id)) is None or recorder.queue.qsize() < QUEUE_PICTURES
         self.hubs.subs.append(sub)
         self.runs.spawn(run)
         self.runs.report(run)
