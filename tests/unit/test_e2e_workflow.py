@@ -37,7 +37,7 @@ def test_it_runs_on_pull_requests_and_pushes_to_main_and_by_hand(workflow: dict[
         assert on[event]["branches"] == ["main"]
         assert on[event]["paths-ignore"] == ["**.md", "docs/**"]
     assert workflow["permissions"] == {"contents": "read"}
-    assert workflow["concurrency"]["cancel-in-progress"] is True
+    assert workflow["concurrency"]["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
     assert "github.ref" in workflow["concurrency"]["group"]
 
 

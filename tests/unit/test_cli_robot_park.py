@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -280,7 +281,8 @@ def test_park_help_says_how_a_two_arm_set_is_lowered() -> None:
 
     result = CliRunner().invoke(cli_app, ["robot", "park", "--help"], env={"COLUMNS": "200"})
     assert result.exit_code == 0
-    text = " ".join(result.output.split())
+    # Typer 0.29 may wrap a help line at a hyphen ("two-" then "arm"): join such a break back.
+    text = re.sub(r"(\w)- (\w)", r"\1-\2", " ".join(result.output.split()))
     assert ("A two-arm set (hf_so101_bimanual) is lowered one arm at a time: park each arm as hf_so101_follower "
             "with its own --port and its own calibration id as --robot-id, or lower the set from the app.") in text
     assert "for a two-arm set, each arm's own type" in text
