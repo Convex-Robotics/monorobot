@@ -104,7 +104,7 @@ devices = ["opencv-python-headless>=4.9,<4.14", "sounddevice>=0.4"]  # all first
 dev = [
     "pytest>=8.0",
     "pytest-timeout>=2.3",
-    "ruff>=0.4",
+    "ruff>=0.17.6",
     "mypy>=1.10",
     "types-PyYAML",
 ]
