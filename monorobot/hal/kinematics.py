@@ -235,11 +235,16 @@ def _urdf_chain(urdf_path: Path, target_frame: str) -> tuple[list[str], list[str
     return elements[::-1], kinds[::-1]
 
 
+_XACRO = "{http://www.ros.org/wiki/xacro}"
+
+
 def _chain_only(urdf_path: Path, elements: Sequence[str]) -> io.BytesIO:
     root = ET.parse(urdf_path).getroot()
     keep = set(elements)
     for child in list(root):
-        if child.tag in ("link", "joint") and child.get("name") not in keep:
+        # A leftover top-level xacro element (the myCobot descriptions keep an unused <xacro:property>): ikpy 4.5 and
+        # later refuse any xacro element. An expression left to expand (${...}) is still refused by ikpy.
+        if child.tag.startswith(_XACRO) or (child.tag in ("link", "joint") and child.get("name") not in keep):
             root.remove(child)
     return io.BytesIO(ET.tostring(root))
 
