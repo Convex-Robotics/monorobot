@@ -87,7 +87,7 @@ aldebaran_nao   = ["qi==3.1.5; python_version < '3.13' and ((sys_platform == 'da
 # The Kinova Gen3 (7 and 6 joints): the engine keeps its own copy of the maker's BSD-3 Python API, with its message
 # modules generated again from the maker's .proto files for protobuf 6.33. protobuf is pinned, so an app whose own
 # packages need another protobuf may not install with a Kinova arm. Both have wheels for every machine.
-kinova_gen3     = ["protobuf==6.33.5", "deprecated==1.2.7"]
+kinova_gen3     = ["protobuf==7.36.2", "deprecated==1.2.7"]
 # The Rainbow Robotics RB-Y1 A and M: the maker's SDK (Apache-2.0), compiled wheels for macOS 14 or later on arm64
 # and Linux x86_64 and aarch64 (glibc 2.35 or later), up to Python 3.13 (so 3.12 or 3.13 here); elsewhere the extra
 # installs nothing.
