@@ -19,6 +19,22 @@ updates:
     groups:
       python-minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # The Kinova Gen3's copy of the Kortex API has message modules generated for protobuf 6.33 (protoc 33.5), and
+      # the kinova_gen3 extra pins protobuf 6.33.5. Protobuf 7 means generating them again with a matching protoc and
+      # running the gate again (monorobot/hal/adapters/kinova_sdk/SOURCE.txt), and a protobuf 6 pin also keeps apps
+      # whose own packages still need protobuf below 7 installable beside a Kinova arm. Taken by hand.
+      - dependency-name: "protobuf"
+        update-types: ["version-update:semver-major"]
+      # I2RT's ruckig 0.15.3 (the YAM build) uses cmake.targets, which scikit-build-core 0.10 removed: the <0.10
+      # bound in pyproject.toml and scripts/yam-build-constraints.txt is the fix, not a stale pin.
+      - dependency-name: "scikit-build-core"
+      # The FR3 driver and its stand-in (tests/robots/fake_franky.py) are written from franky-control 2.0.0, and the
+      # pin is that version. Each franky wheel bundles its own build of libfranka (2.1.0: 0.21.3), and franky and
+      # panda-python (its own libfranka 0.9.2) were checked importing together in one process on Linux x86_64 with
+      # 2.0.0's build only. A new franky is read against the driver and the stand-in and that check is run again
+      # on a Linux x86_64 machine, by hand.
+      - dependency-name: "franky-control"
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "staging"
