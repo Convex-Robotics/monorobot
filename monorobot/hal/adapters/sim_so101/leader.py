@@ -84,7 +84,8 @@ class SimSO101LeaderAdapter(LeaderArm):
     It takes the real leader's settings: ``on_exit``, ``connect_mode`` and ``rest_pose_deg`` mean the same, and
     ``port``, the calibration settings and ``initial_torque_mode`` are accepted and ignored (torque is off after
     every connect). ``motion`` is ``"script"`` (a hand moves the arm along a slow path) or ``"still"``.
-    ``robot_id``, ``state_dir`` and ``time_scale`` are as on the simulated follower.
+    ``robot_id``, ``state_dir`` and ``time_scale`` are as on the simulated follower (``robot_id`` defaults to
+    ``sim_so101_leader``).
     """
 
     SIMULATED = True
@@ -103,7 +104,7 @@ class SimSO101LeaderAdapter(LeaderArm):
 
     def __init__(
         self,
-        robot_id: str,
+        robot_id: str | None = None,
         *,
         state_dir: str | Path | None = None,
         motion: Motion = "script",
@@ -126,6 +127,8 @@ class SimSO101LeaderAdapter(LeaderArm):
         self._on_exit = _on_exit(on_exit)
         self._connect_mode = connect_mode_value(connect_mode)
         self._rest_pose_deg = rest_pose_value(rest_pose_deg)
+        if robot_id is None:  # As a real arm's id defaults to its type.
+            robot_id = "sim_so101_leader"
         self._arm = SimArm(
             slug="sim_so101_leader", label="Simulated SO-101 leader", robot_id=robot_id,
             state_dir=state_dir, time_scale=time_scale, start_pose_deg=default_pose(self._rest_pose_deg),

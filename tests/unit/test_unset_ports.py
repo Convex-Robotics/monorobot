@@ -320,7 +320,6 @@ def test_start_leaves_robots_with_no_serial_port_alone(
 @pytest.mark.parametrize(("slug", "needed"), [
     ("hf_so101_follower", "`port`"), ("lynxmotion_al5d", "`port`"), ("irobot_create2", "`port`"),
     ("i2rt_yam_pro_follower", "`channel`"), ("i2rt_yam_pro_leader", "`channel`"), ("softbank_pepper", "`ip`"),
-    ("sim_so101_follower", "`robot_id`"),
 ])
 def test_the_legacy_run_refuses_a_robot_whose_driver_needs_a_setting(
     slug: str, needed: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, switch_env: Any,
