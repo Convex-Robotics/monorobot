@@ -66,12 +66,12 @@ agilex_piper    = ["python-can==4.5.0"]
 enactic_openarm = ["python-can==4.5.0"]
 # UFACTORY xArm 5, 6, 7, Lite 6 and 850: the maker's SDK (BSD-3, pure Python, no dependencies). The pin is the
 # version the driver's stand-in was written from.
-ufactory_xarm   = ["xarm-python-sdk==1.18.4"]
+ufactory_xarm   = ["xarm-python-sdk==1.18.12"]
 # The Franka FR3 and Panda drivers. franky-control (the FR3) and panda-python (the Panda, with its own libfranka
 # 0.9.2) ship wheels for Linux x86_64 only (no source), so the markers keep the lock solvable on every other
 # platform, where the extra installs nothing and neither type works. The two imported together in one process on
 # Linux x86_64.
-franka          = ["franky-control==2.0.0; sys_platform == 'linux' and platform_machine == 'x86_64'", "panda-python==1.1.1; sys_platform == 'linux' and platform_machine == 'x86_64'"]
+franka          = ["franky-control==2.1.0; sys_platform == 'linux' and platform_machine == 'x86_64'", "panda-python==1.1.1; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 # Interbotix X-series arms and the ROBOTIS OMX: the engine speaks the Dynamixel servos' protocol 2.0 itself through
 # the maker's SDK (Apache-2.0, pure Python, needs only pyserial, a core dependency).
 interbotix_xsarm = ["dynamixel-sdk==4.1.0"]
@@ -120,7 +120,7 @@ i2rt_yam_pro_ik = [{ include-group = "i2rt_yam_pro" }]
 # module to a native extension for Robot App Store's bundled engine, in an environment of its own made from
 # these exact pins (and their hashes in uv.lock). No default group: `uv sync` leaves them out.
 compile = [
-    "cython==3.2.9",
+    "cython==3.3.2",
     "setuptools==81.0.0",
 ]
 
