@@ -7,6 +7,7 @@ The sim-only interlock is off for these tests alone: the only port opened is tha
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -43,6 +44,12 @@ def test_a_move_then_a_stop_then_the_close(arm: tuple[str, FakeMyCobot]) -> None
         assert proxy.move_joints(target, 1.0) is True
         assert proxy.get_joint_positions() == pytest.approx(target, abs=math.radians(1.0))
         proxy.emergency_stop()
+        # The stand-in reads the pseudo-terminal on its own thread: the driver's last stop can still be on its way
+        # when the call returns, and would then count as sent by the close.
+        deadline = time.monotonic() + 5.0
+        while STOP not in fake.codes() or _after_first_stop(fake).count(STOP) < 3:
+            assert time.monotonic() < deadline, "the stand-in never saw the driver's three stops"
+            time.sleep(0.01)
         sent_before_close = len(fake.received)
     finally:
         proxy.close()

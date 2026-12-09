@@ -5,7 +5,6 @@ reaches a real controller."""
 from __future__ import annotations
 
 import math
-import os
 import socket
 import struct
 import threading
@@ -49,10 +48,6 @@ def _commands(fake: FakeUrController, channel: str) -> list[str]:
 def _wait_for_stop(fake: FakeUrController) -> None:
     """The fake reads on its own threads: wait until a stop program has reached it."""
     fake.recorder.wait_for(lambda sent: sent.channel == SECONDARY and sent.what.startswith("def monorobot_stop():"))
-
-
-def _open_fds() -> int:
-    return len(os.listdir("/dev/fd"))
 
 
 def _run(call, *args):
@@ -524,12 +519,22 @@ def test_the_gripper_calls_say_there_is_none(fake: FakeUrController, arm) -> Non
     assert fake.recorder.since(mark) == []
 
 
-def test_building_checks_the_settings_and_opens_nothing() -> None:
-    before = _open_fds()
+def test_building_checks_the_settings_and_opens_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Count the driver's own connections, not the process's files: other tests' threads open and close files
+    # meanwhile, so a count of /dev/fd moved under this test on a busy machine.
+    tried: list[tuple] = []
+    real = socket.create_connection
+
+    def recorded(address, *args, **kwargs):
+        if address[0].strip() == "192.0.2.1":
+            tried.append(address)
+        return real(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", recorded)
     arm = UR5eAdapter(host=" 192.0.2.1 ")
     assert arm.host == "192.0.2.1" and arm.net_port == 29999
     assert (arm.secondary_port, arm.rtde_port, arm.watchdog_register) == (30002, 30004, 24)
-    assert _open_fds() == before
+    assert tried == []
     with pytest.raises(ValueError, match="host"):
         UR5eAdapter(host="")
     assert arm.is_connected() is False
