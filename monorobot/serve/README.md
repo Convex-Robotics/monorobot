@@ -63,7 +63,7 @@ While it runs, serve writes `~/.monorobot/serve.json`, readable by you only (060
 
 ```json
 {"url": "http://127.0.0.1:52011", "port": 52011, "token": "...", "pid": 4242,
- "api": "v0", "version": "0.5.1", "started_at": 1791800000}
+ "api": "v0", "version": "0.5.2", "started_at": 1791800000}
 ```
 
 It is removed on exit, unless a newer serve has replaced it. A file left by a serve that was killed is simply
@@ -423,9 +423,9 @@ Every endpoint, in the order of the sections below. A `202` starts a job (see "J
 ### `GET /v0/health`
 
 ```json
-{"engine": "monorobot", "version": "0.5.1", "api": "v0", "home": "/Users/you/.monorobot",
+{"engine": "monorobot", "version": "0.5.2", "api": "v0", "home": "/Users/you/.monorobot",
  "pid": 4242, "boot": "9f1c2a7be03d4410", "python": "3.12.12",
- "engine_id": "0.5.1-3f2a9c1b7e44",
+ "engine_id": "0.5.2-3f2a9c1b7e44",
  "os": {"system": "Darwin", "machine": "arm64", "release": "25.6.0"},
  "uv": {"path": "/Users/you/.local/bin/uv", "version": "0.13.0"},
  "sim_only": false, "shell_key": true,
@@ -438,7 +438,7 @@ Every endpoint, in the order of the sections below. A `202` starts a job (see "J
 - `boot` is random per launch. It matches the `boot` in the events stream.
 - `engine_id` names the engine the desktop app bundles, from `MONOROBOT_ENGINE_ID` (printable, at most 64
   characters), or `null`. `monorobot --version` prints the same `version` and id on one line:
-  `monorobot 0.5.1 (engine 0.5.1-3f2a9c1b7e44)`, or `monorobot 0.5.1` without an id.
+  `monorobot 0.5.2 (engine 0.5.2-3f2a9c1b7e44)`, or `monorobot 0.5.2` without an id.
 - `os` is the system, the processor and the system release, as Python's `platform` reports them.
 - `uv` is the tool app environments are built with: `MONOROBOT_UV`, else the `uv` on the `PATH`, or `null` when
   there is none (a front end greys out installs then). `version` comes from `uv --version`, asked once per file

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "monorobot"
-version = "0.5.1"
+version = "0.5.2"
 description = "Write a robot app once, run it on any robot, and share it through Robot App Store."
 readme = "README.md"
 license = "Apache-2.0"
