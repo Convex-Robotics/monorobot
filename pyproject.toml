@@ -32,7 +32,7 @@ dependencies = [
     "ruamel.yaml>=0.18",       # comment-preserving yaml edits for CLI commands
     "typer>=0.12",
     "numpy>=1.26",
-    "ikpy>=3.3",
+    "ikpy>=4.6.0",
     "pyserial>=3.5",
     "packaging>=24",           # requirement lines of app environments (packaging/envs.py)
 ]
