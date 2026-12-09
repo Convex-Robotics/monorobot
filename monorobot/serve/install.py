@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -28,6 +28,7 @@ from monorobot.packaging.envs import (
     check_python,
     default_robot,
     env_python,
+    kept_robots,
     left_out,
     picks_robots,
     remove_envs,
@@ -216,17 +217,26 @@ def default_robot_for(declared: Declared) -> str | None:
 
 def driver_for(
     declared: Declared, drivers: DriversService | None = None, *, target_type: str | None = None,
+    held: Sequence[str] = (),
 ) -> dict[str, Any] | None:
     """The robot driver the app's environment downloads, or None. It follows the app's robots, and skips a robot
     type that doesn't work on this OS, as the environment does. For an app whose robots need more than one driver,
-    it follows the install target (``target_type``), else the app's main robot, whose driver alone the environment
-    gets (``default_robot_for``)."""
+    it follows the install target (``target_type``); else, on an update, the robots whose drivers the installed
+    app's environment holds and keeps (``held``, ``kept_robots``); else, on a new install, the first of its robots
+    whose driver works on this OS (main robot first), whose driver alone the environment gets
+    (``default_robot_for``)."""
     peers = [str(peer.get("type", "")) for peer in declared.also_uses or []]
     extras = {rt.extra for slug in declared.robots if (rt := robot_type(slug)) is not None and rt.extra}
     if len(extras) > 1:
         played = app_type_of(target_type, declared.robots) if target_type else None
+        kept = [slug for slug in held if slug in declared.robots]
         main = default_robot_for(declared)
-        slugs = [played or main, *peers] if (played or main) else peers
+        if played:
+            slugs = [played, *peers]
+        elif kept:
+            slugs = [*kept, *peers]
+        else:
+            slugs = [main, *peers] if main else peers
     else:
         slugs = [*declared.robots, *peers]
     for slug in slugs:
@@ -308,10 +318,26 @@ class Offer:
         return Offer(entry, version, self.release)
 
 
+def held_for(name: str, declared: Declared) -> tuple[str, ...]:
+    """For an update of an installed app whose robots need more than one driver: the robots whose drivers its
+    environment holds and keeps (``kept_robots``), in the app's order as far as known. ``()`` for a new install."""
+    if installed_app(name) is None:
+        return ()
+    extras = {rt.extra for slug in declared.robots if (rt := robot_type(slug)) is not None and rt.extra}
+    if len(extras) < 2:
+        return ()
+    order = [slug for slug in declared.order or [] if slug in declared.robots]
+    return kept_robots(name, order or declared.robots)
+
+
 def build_sheet(server: EngineServer, offer: Offer, declared: Declared, *, robot_id: str | None) -> dict[str, Any]:
     reasons = confirm_reasons(declared, first=first_install())
     entry, version = offer.entry, offer.version
     target = target_for(server, robot_id)
+    driver = driver_for(
+        declared, getattr(server, "drivers", None), target_type=(target or {}).get("type"),
+        held=held_for(entry.name, declared),
+    )
     return {
         "app": entry.key,
         "version": version.version,
@@ -328,7 +354,7 @@ def build_sheet(server: EngineServer, offer: Offer, declared: Declared, *, robot
         "api_keys": declared.api_keys,
         "weights_download": declared.weights_download,
         "target": target,
-        "driver": driver_for(declared, getattr(server, "drivers", None), target_type=(target or {}).get("type")),
+        "driver": driver,
         "left_out": left_out_for(declared),
         "needs_engine": needs_engine(version.monorobot),
         "installed": installed_info(entry),

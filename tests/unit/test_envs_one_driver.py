@@ -354,3 +354,69 @@ def robot_family(slug: str) -> str:
     from monorobot.detect.types import ROBOT_TYPES
 
     return ROBOT_TYPES[slug].family
+
+
+def _sheet_driver(name: str, version: str, manifest: Manifest, *, robot_id: str | None = None) -> str | None:
+    """The family of the driver the install sheet names for ``name`` at ``version``, as listed."""
+    from types import SimpleNamespace
+
+    from monorobot.serve.install import Offer, build_sheet, declared_from_listing
+    from monorobot.store.catalog import AppEntry, VersionEntry
+
+    listed = VersionEntry.from_dict(version, {
+        "mrbot_url": f"https://example.invalid/{name}-{version}.mrbot", "sha256": "0" * 64, "size": 1,
+        "published_at": "2026-10-01T00:00:00+00:00", "permissions": {"network": False, "gpu": "no"},
+    }, "test")
+    entry = AppEntry(handle="acme", name=name, repo="", latest=version, versions={version: listed},
+                     robots=sorted(manifest.compat.robots))
+    declared = declared_from_listing(entry, listed)
+    assert declared is not None
+    server = SimpleNamespace(drivers=None, robots=None)
+    return (build_sheet(server, Offer(entry, listed), declared, robot_id=robot_id)["driver"] or {}).get("family")
+
+
+def test_an_update_s_sheet_names_the_driver_the_env_keeps(fake_uv: FakeUv, tmp_path: Path) -> None:
+    """An installed app set up on a Go2, updated with no target: its env keeps the Go2's driver, so the sheet names
+    it, not the main robot's."""
+    from monorobot.serve.install import declared_from_manifest, driver_for, held_for
+
+    path = _install(tmp_path, "wave", MAIN, OTHERS)
+    manifest = Manifest.load(path / "manifest.json")
+    # Not set up yet: the sheet names the main robot's, as a new install's.
+    assert _sheet_driver("wave", "0.2.0", manifest) == "hf_so101"
+    build_env("wave", path, robots=["unitree_go2"])
+    assert _extras("wave") == [_extra("unitree_go2")]
+
+    assert held_for("wave", declared_from_manifest(manifest)) == ("unitree_go2",)
+    assert _sheet_driver("wave", "0.2.0", manifest) == "unitree_go2"
+    # The env the update sets up holds the same driver.
+    assert envs.env_robots("wave", manifest) == ("unitree_go2",)
+    # A new install names the main robot's; a target still names its own.
+    assert (driver_for(declared_from_manifest(manifest)) or {}).get("family") == "hf_so101"
+    assert (driver_for(declared_from_manifest(manifest), held=("unitree_go2",), target_type=MAIN) or {}).get(
+        "family") == "hf_so101"
+
+
+def test_an_update_s_sheet_reads_an_older_env_s_drivers(fake_uv: FakeUv, tmp_path: Path) -> None:
+    """An env set up before robots.json: the sheet names a driver its stamp holds."""
+    from monorobot.serve.install import declared_from_manifest, held_for
+
+    path = _install(tmp_path, "wave", MAIN, OTHERS)
+    manifest = Manifest.load(path / "manifest.json")
+    build_env("wave", path, robots=["unitree_go2"])
+    (envs_root() / "wave" / envs.ROBOTS_FILE).unlink()
+    assert held_for("wave", declared_from_manifest(manifest)) == ("unitree_go2",)
+    assert _sheet_driver("wave", "0.2.0", manifest) == "unitree_go2"
+
+
+def test_an_update_s_sheet_follows_every_driver_the_env_keeps(fake_uv: FakeUv, tmp_path: Path) -> None:
+    from monorobot.serve.install import declared_from_manifest, held_for
+
+    path = _install(tmp_path, "wave", "unitree_go2", [MAIN, "kinova_gen3_7dof"])
+    manifest = Manifest.load(path / "manifest.json")
+    build_env("wave", path, robots=["kinova_gen3_7dof"])
+    build_env("wave", path, robots=[MAIN])
+    # The app's order, its main robot first; the Go2's driver isn't held.
+    assert held_for("wave", declared_from_manifest(manifest)) == (MAIN, "kinova_gen3_7dof")
+    assert _sheet_driver("wave", "0.2.0", manifest) in {"hf_so101", robot_family("kinova_gen3_7dof")}
+    assert _sheet_driver("wave", "0.2.0", manifest) != "unitree_go2"
