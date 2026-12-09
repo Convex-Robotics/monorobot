@@ -20,6 +20,7 @@ from monorobot.hal.registry import RegistrationError, get_ports, list_robots, lo
 from monorobot.hal.rpc_protocol import LATCHED_ERROR
 from tests.robots.fake_nao import FakeNao, moves
 from tests.robots.record import Recorder, Sent
+from tests.waiting import until
 
 pytestmark = [pytest.mark.integration, pytest.mark.timeout(60)]
 
@@ -154,7 +155,7 @@ def test_a_driver_killed_mid_walk_left_at_most_one_tick_sent(nao) -> None:
     walker = threading.Thread(target=lambda: _quietly(proxy.navigate_to, 1.0, 0.0), daemon=True)
     walker.start()
     _wait_for(path, "moveTo")
-    time.sleep(1.2)                                  # a second goal is sent after one tick
+    until(lambda: _names(path).count("moveTo") >= 2, "a second goal, sent after one tick")   # about 1 s
     pid = proxy._supervisor.proc.pid
     os.kill(pid, signal.SIGKILL)
     proxy._supervisor.proc.wait(5.0)

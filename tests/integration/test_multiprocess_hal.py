@@ -14,6 +14,7 @@ import pytest
 from examples.custom_robot.fake_arm import FakeArm  # noqa: F401
 from monorobot.hal.registry import load_adapter
 from monorobot.hal.supervisor import AdapterProcessDied
+from tests.waiting import until
 
 logger = logging.getLogger(__name__)
 
@@ -117,15 +118,13 @@ def test_telemetry_stream_populates_latest_telemetry(isolated_fake_arm):
 def test_telemetry_callback_fires_on_each_frame(isolated_fake_arm):
     received = []
     isolated_fake_arm.subscribe_telemetry(lambda frame: received.append(frame))
-    time.sleep(0.5)  # ~30 frames at the default 60 Hz
-    assert len(received) >= 3, f"expected >=3 frames, got {len(received)}"
+    until(lambda: len(received) >= 3, "3 telemetry frames")   # ~30 in 0.5 s at the default 60 Hz
 
 def test_telemetry_reflects_joint_updates(isolated_fake_arm):
     isolated_fake_arm.move_joints([0.7, 0.6, 0.5, 0.4, 0.3], speed=1.0)
-    time.sleep(0.15)  # at least one fresh frame
-    tel = isolated_fake_arm.get_latest_telemetry()
-    assert tel is not None
-    assert tel["joints"] == [0.7, 0.6, 0.5, 0.4, 0.3]
+    # A fresh frame shows the new joints; one from before the move may still be the latest for a moment.
+    until(lambda: (tel := isolated_fake_arm.get_latest_telemetry()) is not None
+          and tel["joints"] == [0.7, 0.6, 0.5, 0.4, 0.3], "a telemetry frame with the new joints")
 
 def test_error_from_adapter_method_propagates_with_type(isolated_fake_arm):
     with pytest.raises(ValueError):

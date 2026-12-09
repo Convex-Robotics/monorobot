@@ -18,6 +18,7 @@ from monorobot.hal.adapters.pollen_reachy_mini.adapter import call_budget_s, par
 from monorobot.hal.base import HEAD_POSE_KEYS
 from monorobot.hal.safety import SafetyViolation
 from tests.robots.fake_reachy import AWAKE_ANTENNAS, FakeReachyDaemon
+from tests.waiting import until
 
 pytestmark = [pytest.mark.unit, pytest.mark.timeout(60)]
 
@@ -441,8 +442,7 @@ def test_no_move_makes_more_requests_than_its_budget_counts(fake: FakeReachyDaem
 def test_a_stop_during_a_move_cancels_it_and_leaves_the_motors_on(head: ReachyMiniAdapter,
                                                                   fake: FakeReachyDaemon) -> None:
     thread, out = _slow(head, lambda: head.move_head(0.0, 0.5, 0.0, duration=5.0))
-    time.sleep(0.4)
-    assert fake.moving
+    until(lambda: fake.moving, "the head to move")
     move = _sent(fake, GOTO)[-1]
     began = time.monotonic()
     head.emergency_stop()

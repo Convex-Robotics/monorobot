@@ -33,6 +33,7 @@ from monorobot.hal.rpc_protocol import (
     encode_request,
 )
 from tests.robots.fake_process_hold import ProcessHoldArm
+from tests.waiting import until
 
 pytestmark = pytest.mark.timeout(30)
 
@@ -193,8 +194,7 @@ def test_once_holding_the_app_going_away_changes_nothing(make) -> None:
     ping = driver.call("_ping").result
     assert ping["holding"] is True and ping["pid"] == os.getpid() and ping["robot"] == "fake_process_hold"
     keepalives = driver.call("get_keepalives").result
-    time.sleep(0.2)
-    assert driver.call("get_keepalives").result > keepalives
+    until(lambda: driver.call("get_keepalives").result > keepalives, "the keep-alive to go on")
 
 
 def test_a_killed_app_leaves_the_driver_holding_and_its_exit_timer_cancelled(make, timers) -> None:

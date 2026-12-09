@@ -21,6 +21,7 @@ from tests.robots import fake_franky
 from tests.robots.fake_franky import FakeFranka
 from tests.robots.fake_sdk import install_modules
 from tests.robots.record import Recorder
+from tests.waiting import until
 
 pytestmark = [pytest.mark.unit, pytest.mark.timeout(60)]
 
@@ -440,8 +441,8 @@ def test_a_link_lost_during_a_move_ends_it_and_the_connection(
     bench.arm.speedup = 1.0
     adapter = bench.connected()
     thread, out = _in_thread(lambda: adapter.move_joints(FAR, 0.05))
-    time.sleep(0.3)
-    assert thread.is_alive() and bench.arm.moving
+    until(lambda: bench.arm.moving, "the arm to move")
+    assert thread.is_alive()
     with caplog.at_level(logging.ERROR):
         bench.arm.lost = True
         thread.join(2.0)

@@ -20,6 +20,7 @@ from monorobot.hal.limits import LimitsError
 from monorobot.hal.safety import SafetyViolation
 from tests.robots.fake_mobile_arm import TINY_SPEED_M_S, TinyMobileArm, turns_off
 from tests.robots.record import Recorder
+from tests.waiting import until
 
 pytestmark = pytest.mark.unit
 
@@ -84,8 +85,7 @@ def test_each_call_renews_the_tick() -> None:
         robot.move_base(0.1, 0.0, 0.2)
         time.sleep(0.2)
     assert _base(robot) == [(0.1, 0.0, 0.2)] * 5
-    time.sleep(0.6)
-    assert _base(robot)[-1] == (0.0, 0.0, 0.0)
+    until(lambda: _base(robot)[-1] == (0.0, 0.0, 0.0), "the base to stop once the tick runs out")
     robot.disconnect()
 
 
@@ -299,7 +299,7 @@ def test_a_wheel_stop_that_failed_is_tried_again_by_the_tick() -> None:
 
     robot = _connected(LostStop)
     robot.move_base(0.1, 0.0, 0.0)
-    time.sleep(robot.BASE_TICK_S + 0.5)
+    until(lambda: robot.speed == (0.0, 0.0, 0.0), "the tick's retried stop to go through")
     assert robot.failed == 1
     assert robot.speed == (0.0, 0.0, 0.0)
     assert robot._base_deadline is None
