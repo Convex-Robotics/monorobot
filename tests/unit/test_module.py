@@ -151,7 +151,7 @@ def test_streaming_module_skips_when_source_seq_unchanged():
     m._framework_setup()
     try:
         src.push("a")
-        time.sleep(0.1)
+        until(lambda: m.process_calls >= 1, "the first process call")
         first_calls = m.process_calls
         time.sleep(0.2)
         assert m.process_calls == first_calls
