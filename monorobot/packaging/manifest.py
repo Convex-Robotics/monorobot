@@ -539,7 +539,7 @@ class Manifest:
     weights: list[WeightEntry] = field(default_factory=list)
     description: str = ""
     license: str = ""
-    created: str = ""           # ISO-8601 UTC when the package was built
+    created: str = ""           # ISO-8601 UTC: SOURCE_DATE_EPOCH, else when its newest file changed
     schema: str = SCHEMA_VERSION
     also_uses: list[AlsoUses] = field(default_factory=list)
     remix_of: str = ""          # "<handle>/<app>@<version>" the app was copied from
