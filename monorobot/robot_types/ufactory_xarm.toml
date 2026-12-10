@@ -18,14 +18,14 @@ capabilities = ["arm"]
 default_net_port = 502   # the control port; the SDK also reads the arm's reports on 30000-30003
 address_kwargs = ["host", "net_port"]
 preview = true
-tested_against = "a stand-in for xarm-python-sdk 1.18.4"
+tested_against = "a stand-in for xarm-python-sdk 1.18.12"
 
 [[robot]]
 slug = "ufactory_xarm5"
 name = "xArm 5"
 model = "xArm 5"
 joints = ["joint1", "joint2", "joint3", "joint4", "joint5"]
-limits_source = "xarm-python-sdk 1.18.4 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 5 and 51305 (serial numbers from 1305 on); read 2026-11-11"
+limits_source = "xarm-python-sdk 1.18.12 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 5 and 51305 (serial numbers from 1305 on); read 2026-12-10"
 adapter = "monorobot.hal.adapters.ufactory_xarm:XArm5Adapter"
 hal_ports = [5610, 5611]
 
@@ -34,7 +34,7 @@ slug = "ufactory_xarm6"
 name = "xArm 6"
 model = "xArm 6"
 joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
-limits_source = "xarm-python-sdk 1.18.4 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 6 and 61305 (serial numbers from 1305 on); read 2026-11-11"
+limits_source = "xarm-python-sdk 1.18.12 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 6 and 61305 (serial numbers from 1305 on); read 2026-12-10"
 adapter = "monorobot.hal.adapters.ufactory_xarm:XArm6Adapter"
 hal_ports = [5612, 5613]
 
@@ -43,7 +43,7 @@ slug = "ufactory_xarm7"
 name = "xArm 7"
 model = "xArm 7"
 joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7"]
-limits_source = "xarm-python-sdk 1.18.4 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 7 and 71305 (serial numbers from 1305 on), cross-checked with MuJoCo Menagerie ufactory_xarm7 at 370c43965323c0944b433b202aac5058b5f907a9; read 2026-11-11"
+limits_source = "xarm-python-sdk 1.18.12 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), the tighter of types 7 and 71305 (serial numbers from 1305 on), cross-checked with MuJoCo Menagerie ufactory_xarm7 at 370c43965323c0944b433b202aac5058b5f907a9; read 2026-12-10"
 adapter = "monorobot.hal.adapters.ufactory_xarm:XArm7Adapter"
 hal_ports = [5614, 5615]
 
@@ -52,7 +52,7 @@ slug = "ufactory_lite6"
 name = "Lite 6"
 model = "Lite 6"
 joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
-limits_source = "xarm-python-sdk 1.18.4 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), type 9, cross-checked with MuJoCo Menagerie ufactory_lite6 at 370c43965323c0944b433b202aac5058b5f907a9; read 2026-11-11"
+limits_source = "xarm-python-sdk 1.18.12 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), type 9, cross-checked with MuJoCo Menagerie ufactory_lite6 at 370c43965323c0944b433b202aac5058b5f907a9; read 2026-12-10"
 adapter = "monorobot.hal.adapters.ufactory_xarm:Lite6Adapter"
 hal_ports = [5616, 5617]
 
@@ -61,7 +61,7 @@ slug = "ufactory_850"
 name = "UFACTORY 850"
 model = "850"
 joints = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
-limits_source = "xarm-python-sdk 1.18.4 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), type 12; read 2026-11-11"
+limits_source = "xarm-python-sdk 1.18.12 xarm/core/config/x_config.py XCONF.Robot.JOINT_LIMITS (BSD 3-Clause), type 12; read 2026-12-10"
 adapter = "monorobot.hal.adapters.ufactory_xarm:UFactory850Adapter"
 hal_ports = [5618, 5619]
 

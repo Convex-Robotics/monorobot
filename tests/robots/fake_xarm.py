@@ -1,4 +1,4 @@
-"""A stand-in for xarm-python-sdk 1.18.4's ``xarm.wrapper.XArmAPI``, written from the SDK's source.
+"""A stand-in for xarm-python-sdk 1.18.12's ``xarm.wrapper.XArmAPI``, written from the SDK's source.
 
 ``FakeXArm`` is the arm behind it: joints and a tool pose that move in time toward the last target at the speed
 asked, the state (1 moving, 2 still, 3 paused, 4 stopped), the mode, the motors, the error and warning codes, and
@@ -8,7 +8,7 @@ on ``set_state(0)``, a move taken but not started (``ignore_moves``) waits in th
 is not known, so the stand-in takes the worse case.
 
 The SDK's ``axis`` and ``device_type`` are what it read from the arm's version reply at connect; when that reply does
-not parse (``version_reply``), they stay the SDK's built-in defaults, 7 and 7, as in 1.18.4.
+not parse (``version_reply``), they stay the SDK's built-in defaults, 7 and 7, as in 1.18.12.
 ``XArmStandIn`` is the API object: a ``Recorded`` from the fake kit, so every call is recorded on ``CHANNEL`` before
 it is answered, and ``MOTION`` says which calls move the arm (or let it move: ``motion_enable``). The SDK's
 properties (``connected``, ``axis``, ``device_type``, ``sn``, ``state``, ``error_code``, ...) are read from the arm.
@@ -382,6 +382,7 @@ class FakeXArm:
 
     def _set_gripper_g2_position(self, pos: float, speed: float = 100, force: float = 50, wait: bool = False,
                                  timeout: float | None = None, **kwargs: Any) -> int:
+        # As 1.18.12: the G2 goal goes at once (wait_motion is False by default; 1.18.4 first waited for the arm).
         self._settle()
         goal = min(max(0.0, float(pos)), 84.0)
         self._g2_motion = _Motion([self.g2_pos], [goal], abs(goal - self.g2_pos) / float(speed), 0.0)
@@ -491,7 +492,7 @@ def modules(arm: FakeXArm) -> dict[str, Any]:
         return XArmStandIn(arm, *args, **kwargs)
 
     wrapper = fake_module("xarm.wrapper", XArmAPI=api)
-    package = fake_module("xarm", wrapper=wrapper, __version__="1.18.4")
+    package = fake_module("xarm", wrapper=wrapper, __version__="1.18.12")
     package.__path__ = []  # type: ignore[attr-defined]
     return {"xarm": package, "xarm.wrapper": wrapper}
 
@@ -536,7 +537,7 @@ def package_files(repo: Path) -> dict[str, str]:
         "from tests.robots.fake_xarm import child_api\n"
         "XArmAPI = child_api()\n"
     )
-    return {"xarm/__init__.py": '__version__ = "1.18.4"\n', "xarm/wrapper/__init__.py": wrapper}
+    return {"xarm/__init__.py": '__version__ = "1.18.12"\n', "xarm/wrapper/__init__.py": wrapper}
 
 
 def read_log(path: Path) -> list[tuple[str, list, dict, bool]]:

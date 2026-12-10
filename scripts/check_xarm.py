@@ -1,7 +1,7 @@
 """The UFACTORY first owner's checklist (xArm 5, 6, 7, Lite 6, 850): what the arm says about itself, then small
 checked moves, each one asked first.
 
-Preview: not yet run on a real robot. The driver has only been run against a stand-in for xarm-python-sdk 1.18.4.
+Preview: not yet run on a real robot. The driver has only been run against a stand-in for xarm-python-sdk 1.18.12.
 This script is for the first person who runs it on a real arm: it checks what the stand-in could not (the arm's own
 answers, which way each joint turns, how a stop ends a move and where the arm stays after it, the gripper) and
 writes a small JSON report.
