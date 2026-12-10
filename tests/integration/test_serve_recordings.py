@@ -159,7 +159,10 @@ def test_a_run_is_recorded_and_a_part_is_saved_from_it(tmp_path: Path, home: Pat
         clip = done["result"]["clip"]
         assert list(clip) == list(CLIP_FIELDS)
         assert (clip["kind"], clip["speed"], clip["run_id"]) == ("part", 1, run["id"])
-        assert 2900 <= clip["duration_ms"] <= 3100              # each picture lasts until the next one
+        # mp4.pick: the part starts at the second's keyframe, up to 200 ms late when that second's first picture
+        # was dropped, and ends with the last picture that starts before 4000 ms, which lasts until the next one:
+        # 100 ms after it at the camera's 10 a second, more when a real camera's picture comes late (3104 seen).
+        assert 2800 <= clip["duration_ms"] <= 3200, clip
         entry = json.loads(index_path().read_text())["clips"][-1]
         assert Path(entry["path"]).parent == server.clips.clips_dir
         assert least <= len(_video_frames(Path(entry["path"]))) <= 31
