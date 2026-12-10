@@ -279,25 +279,40 @@ def _unlisted_signed(release: dict[str, Any], asset: dict[str, Any], *, handle: 
 
 
 def _sha_rebuilt_as_released(source: Path, asset: dict[str, Any], *, publisher: str, log: Log) -> str | None:
-    """sha256 of the project built again with the released package's build time, or None if that can't be read.
+    """sha256 of the project built again with the released package's build time, or None if that can't be done.
 
     The build time comes from the files' times, so touching a file (a save, a checkout) changes the bytes
     though nothing else did: built at the released time, the same sources give the released bytes again.
+    Each failure logs its reason: the refusal that follows says to raise the version, and a retry may be enough.
     """
     try:
         released = manifest_from_prefix(str(asset.get("browser_download_url") or ""))
         stamp = int(datetime.fromisoformat(released.created).timestamp())
-    except (PeekError, ValueError, OverflowError):
+    except (PeekError, ValueError, OverflowError) as exc:
+        log(f"Couldn't read the released package's build time, so it can't be compared: {exc}")
         return None
     if not 0 <= stamp < 1 << 32:
+        log(f"The released package's build time is out of range ({stamp}), so it can't be compared")
         return None
     log("Building it again with the released package's build time, to compare")
     with tempfile.TemporaryDirectory(prefix="monorobot-relist-") as out:
         try:
             tarball = build_mrbot(source, out_dir=Path(out), author_handle=publisher, build_time=stamp)
-        except BuildError:
+            return sha256_file(tarball)[0]
+        except (BuildError, OSError) as exc:
+            log(f"Couldn't build it again to compare with the released package: {exc}")
             return None
-        return sha256_file(tarball)[0]
+
+
+def _rebuilt_matches(asset: dict[str, Any], folder: Path | None, *, publisher: str, log: Log) -> bool:
+    """Whether ``folder`` built at the released time gives the released asset's bytes.
+
+    Not tried without a folder, or when GitHub gives no sha256 digest to compare with.
+    """
+    if folder is None or not str(asset.get("digest") or "").startswith("sha256:"):
+        return False
+    rebuilt = _sha_rebuilt_as_released(folder, asset, publisher=publisher, log=log)
+    return rebuilt is not None and _same_bytes(asset, rebuilt)
 
 
 def _previously_signed(handle: str, name: str) -> bool | None:
@@ -829,12 +844,12 @@ def push(
         and _unlisted_signed(release, existing_asset, handle=handle, name=name, version=manifest.version)
     )
     if relist and existing_asset is not None and not _same_bytes(existing_asset, sha256):
-        # Only a refusal or a check needs to know: a plain rerun refreshes the listing anyway.
+        # Only a refusal or the desktop check (it passes ``project``) needs to know: a plain rerun, or its
+        # dry run, refreshes the listing anyway.
         folder = project or (source if source.is_dir() else None)
-        rebuilt = None
-        if folder is not None and (new_version_only or dry_run):
-            rebuilt = _sha_rebuilt_as_released(folder, existing_asset, publisher=handle, log=log)
-        relist = rebuilt is not None and _same_bytes(existing_asset, rebuilt)
+        relist = (new_version_only or (dry_run and project is not None)) and _rebuilt_matches(
+            existing_asset, folder, publisher=handle, log=log,
+        )
     if existing_asset is not None and new_version_only and not relist:
         raise PushError(
             f"{handle}/{name} {tag} is already released: raise the version in pyproject.toml to publish your changes",

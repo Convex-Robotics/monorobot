@@ -1020,3 +1020,33 @@ def test_a_changed_file_is_still_refused_when_publishing_again(
     error = _failed(_publish(world, folder, visibility="public")[0])
     assert error["code"] == "already_published"
     assert "wizard/desk-lamp" not in _apps(world)
+
+
+def test_a_cli_dry_run_doesnt_build_again_to_compare(
+    world: World, store, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only the desktop check (it passes ``project``) and a refusal need the comparison: a CLI dry run skips it."""
+    from monorobot.store import push as push_mod
+
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    _sign_in(world)
+    folder = _app(world)
+    store.listing = "post_503"
+    _done(_publish(world, folder, visibility="public")[0])
+    _later(folder, "main.py")
+    store.listing = "live"
+
+    compared: list[Path | None] = []
+    real = push_mod._rebuilt_matches
+
+    def spy(asset: dict, where: Path | None, **kwargs: Any) -> bool:
+        compared.append(where)
+        return real(asset, where, **kwargs)
+
+    monkeypatch.setattr(push_mod, "_rebuilt_matches", spy)
+    common: dict[str, Any] = dict(gh=world.github, owner="wizard", sign=None, key_path=world.key, dry_run=True,
+                                  visibility="public", sleep=lambda _s: None, check_org=False)
+    plain = push_mod.push(folder, **common)
+    assert compared == [] and plain.relist is False
+    checked = push_mod.push(folder, project=folder, **common)
+    assert compared == [folder] and checked.relist is True
