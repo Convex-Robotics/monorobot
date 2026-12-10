@@ -1,10 +1,14 @@
 """Build a ``.mrbot`` package from an app project.
 
 A package may be published, so build never packs a file that looks like a secret and refuses symlinks.
+
+Builds are repeatable: the same sources give the same bytes, so publishing again can tell the release on GitHub is
+this very package. The build time comes from the sources, not the clock.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -133,6 +137,9 @@ _SCAN_KEEP = 4096
 _SCAN_CONTEXT = 64
 
 _PYTHON_FLOOR = ">=3.12"
+
+# Fixed so the bytes don't depend on a default that could change.
+_GZIP_LEVEL = 9
 
 
 def _hf_download_debris(rel: Path) -> bool:
@@ -769,10 +776,12 @@ def build_mrbot(
     out_dir: Path | None = None,
     author_handle: str = "",
     log: Log | None = None,
+    build_time: int | None = None,
 ) -> Path:
     """Build ``<out_dir>/<name>-<version>.mrbot`` for the app rooted at ``project`` and return its path.
 
-    ``out_dir`` defaults to ``<project>/dist/``. ``log`` receives progress lines and warnings.
+    ``out_dir`` defaults to ``<project>/dist/``. ``log`` receives progress lines and warnings. ``build_time``
+    (Unix seconds) replaces the time taken from ``SOURCE_DATE_EPOCH`` or the files, e.g. an earlier build's.
     """
     say: Log = log or (lambda _msg: None)
     project = project.resolve()
@@ -804,6 +813,9 @@ def build_mrbot(
         if entry.size >= LARGE_BUNDLED_WEIGHT_BYTES:
             say("warning: " + large_weight_advice(entry, name))
 
+    members = list(_iter_project_members(project, left_out))
+    stamp = _build_time(members, say) if build_time is None else build_time
+
     python_spec = str(
         tool_meta.get("python")
         or project_meta.get("requires-python")
@@ -830,7 +842,7 @@ def build_mrbot(
         weights=sorted(bundled + remote, key=lambda w: PurePosixPath(w.path)),
         description=str(tool_meta.get("description") or project_meta.get("description", "")),
         license=str(tool_meta.get("license") or _extract_license(project_meta.get("license"))),
-        created=datetime.now(UTC).isoformat(timespec="seconds"),
+        created=datetime.fromtimestamp(stamp, UTC).isoformat(timespec="seconds"),
         # The oldest format that holds the package, so older clients refuse only what they can't run.
         schema=(
             SCHEMA_ALSO_USES if robot_yaml.also_uses
@@ -861,20 +873,22 @@ def build_mrbot(
     # Per-pid tmp so two concurrent builds of the same project don't race.
     tmp = out_dir / f".{name}-{version}.{os.getpid()}.mrbot.tmp"
     try:
+        # The gzip header gets the build time and no file name: tarfile would write the clock and the tmp name.
         # dereference=True stores files that share an inode as regular files. Without it tarfile writes hardlink
         # members, which install refuses.
-        with tarfile.open(tmp, "w:gz", dereference=True) as tar:
+        with (
+            open(tmp, "wb") as raw,
+            gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=_GZIP_LEVEL, mtime=stamp) as gz,
+            tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT, dereference=True) as tar,
+        ):
             manifest_bytes = (manifest.to_json() + "\n").encode("utf-8")
             info = tarfile.TarInfo(name=MANIFEST_FILENAME)
             info.size = len(manifest_bytes)
-            info.mtime = 0
             info.mode = 0o644
-            info.uid = info.gid = 0
-            info.uname = info.gname = ""
-            tar.addfile(info, BytesIO(manifest_bytes))
+            tar.addfile(_normalised(info, stamp), BytesIO(manifest_bytes))
 
-            for src, arc in _iter_project_members(project, left_out):
-                tar.add(src, arcname=arc, filter=_no_owner)
+            for src, arc in members:
+                tar.add(src, arcname=arc, filter=lambda info: _normalised(info, stamp))
         tmp.replace(out_path)
     except PermissionError as exc:
         tmp.unlink(missing_ok=True)
@@ -886,10 +900,34 @@ def build_mrbot(
     return out_path
 
 
-def _no_owner(info: tarfile.TarInfo) -> tarfile.TarInfo:
-    """``tar.add`` records the builder's user and group, which a published package would show."""
+def _build_time(members: list[tuple[Path, str]], say: Log) -> int:
+    """When the package was built, in Unix seconds: ``SOURCE_DATE_EPOCH`` when set (the reproducible-builds.org
+    convention), else when its newest file last changed. Never the clock, so building again gives the same bytes."""
+    env = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    if env:
+        # The gzip header holds 32 bits: 10 digits at most.
+        if not env.isascii() or not env.isdigit() or len(env) > 10 or int(env) >= 1 << 32:
+            raise BuildError(f"SOURCE_DATE_EPOCH must be a whole number of seconds since 1970, not {env[:40]!r}")
+        stamp = int(env)
+        # Nix shells set it to 1980 for everything: say so, it would go unnoticed.
+        say(f"build time from SOURCE_DATE_EPOCH ({datetime.fromtimestamp(stamp, UTC).isoformat(timespec='seconds')})")
+        return stamp
+    newest = 0
+    for src, _arc in members:
+        try:
+            newest = max(newest, int(src.stat().st_mtime))
+        except OSError as exc:
+            raise BuildError(f"cannot read {src}: {exc}") from exc
+    return min(newest, (1 << 32) - 1)
+
+
+def _normalised(info: tarfile.TarInfo, stamp: int) -> tarfile.TarInfo:
+    """What ``tar.add`` records beyond the bytes, made the same on every machine: no owner (a published package
+    would show the builder's user), the build time, and 0o755 or 0o644 whatever the umask or checkout gave."""
     info.uid = info.gid = 0
     info.uname = info.gname = ""
+    info.mtime = stamp
+    info.mode = 0o755 if info.mode & 0o100 else 0o644
     return info
 
 

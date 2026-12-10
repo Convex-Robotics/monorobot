@@ -549,7 +549,7 @@ class PublishService:
             result = push(
                 tarball, gh=gh, owner=owner, sign=None if key_path is not None else False, key_path=key_path,
                 dry_run=True, visibility=visibility, log=ctx.log,
-                sleep=lambda seconds: self._sleep(ctx, seconds), check_org=False,
+                sleep=lambda seconds: self._sleep(ctx, seconds), check_org=False, project=project.folder,
             )
         except (StoreError, BuildError, OSError) as exc:
             run.add(self._online_failure(exc))

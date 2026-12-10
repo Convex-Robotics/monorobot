@@ -3,20 +3,32 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import shutil
 import tarfile
+import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from monorobot.cli.init import init_project
+from monorobot.packaging import build as build_module
 from monorobot.packaging.build import BuildError, _secret_in_parts, _secret_inside, build_mrbot
+from monorobot.packaging.install import install_mrbot
 from monorobot.packaging.manifest import MANIFEST_FILENAME, Manifest
 from monorobot.redact import GOOGLE_PATTERNS, MASK, PATTERNS, redact
 
 from .hub_helpers import fake_hub  # noqa: F401 — fixture
 
 BIG = bytes(range(256)) * 1024
+
+
+@pytest.fixture(autouse=True)
+def _no_source_date_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A shell that sets it (Nix does) would change every build time here."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
 
 
 def _prepare_project(tmp_path: Path, *, name: str = "smoke_app") -> Path:
@@ -82,18 +94,126 @@ def test_manifest_records_weight_sha256(tmp_path: Path) -> None:
     assert entry.sha256 == expected
 
 
-def test_builds_are_reproducible_when_source_unchanged(tmp_path: Path) -> None:
-    project = _prepare_project(tmp_path)
-    out1 = build_mrbot(project)
-    manifest1 = _extract_manifest(out1)
-    out2 = build_mrbot(project)
-    manifest2 = _extract_manifest(out2)
+def _all_files(project: Path) -> list[Path]:
+    return [p for p in project.rglob("*") if p.is_file()]
 
-    d1 = manifest1.to_dict()
-    d2 = manifest2.to_dict()
-    d1.pop("created", None)
-    d2.pop("created", None)
-    assert d1 == d2
+
+def _later_clock(monkeypatch: pytest.MonkeyPatch, *, seconds: int, pid: int) -> None:
+    """The clock a day or so on, and another process id, for everything a build might read them from."""
+    real_time = time.time
+    monkeypatch.setattr(time, "time", lambda: real_time() + seconds)
+
+    class _Later(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return datetime.fromtimestamp(time.time(), tz)
+
+    monkeypatch.setattr(build_module, "datetime", _Later)
+    monkeypatch.setattr(os, "getpid", lambda: pid)
+
+
+def test_the_same_sources_give_the_same_bytes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = _prepare_project(tmp_path)
+    (project / "modules").mkdir(exist_ok=True)
+    (project / "modules" / "helper.py").write_text("X = 1\n")
+    first = build_mrbot(project).read_bytes()
+
+    # Later, in another process, with another umask's group bits, in another folder.
+    _later_clock(monkeypatch, seconds=86_400 + 1, pid=os.getpid() + 12345)
+    for path in _all_files(project):
+        path.chmod(path.stat().st_mode | 0o020)
+    copy = tmp_path / "elsewhere" / project.name
+    shutil.copytree(project, copy, ignore=shutil.ignore_patterns("dist"))
+    assert build_mrbot(project).read_bytes() == first
+    assert build_mrbot(copy).read_bytes() == first
+
+
+def test_changed_content_gives_other_bytes_even_at_the_same_time(tmp_path: Path) -> None:
+    project = _prepare_project(tmp_path)
+    policy = project / "weights" / "policy.pt"
+    first = build_mrbot(project).read_bytes()
+    st = policy.stat()
+    policy.write_bytes(b"\x09" * st.st_size)
+    os.utime(policy, ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert build_mrbot(project).read_bytes() != first
+
+
+def test_an_executable_stays_executable_and_nothing_else_is(tmp_path: Path) -> None:
+    project = _prepare_project(tmp_path)
+    tool = project / "modules" / "tool.sh"
+    tool.parent.mkdir(exist_ok=True)
+    tool.write_text("#!/bin/sh\n")
+    tool.chmod(0o775)
+    (project / "main.py").chmod(0o664)
+    with tarfile.open(build_mrbot(project), "r:gz") as tar:
+        modes = {m.name: m.mode for m in tar.getmembers()}
+    assert modes["modules/tool.sh"] == 0o755
+    assert set(modes.values()) == {0o644, 0o755}
+    assert modes["main.py"] == 0o644
+
+
+def test_created_is_when_the_newest_file_changed(tmp_path: Path) -> None:
+    project = _prepare_project(tmp_path)
+    for path in _all_files(project):
+        os.utime(path, (1_700_000_000, 1_700_000_000))
+    os.utime(project / "weights" / "policy.pt", (1_790_000_000.75, 1_790_000_000.75))
+    out = build_mrbot(project)
+    assert _extract_manifest(out).created == "2026-09-21T14:13:20+00:00"
+    with tarfile.open(out, "r:gz") as tar:
+        assert {m.mtime for m in tar.getmembers()} == {1_790_000_000}
+        # Whole seconds only, so tarfile writes no pax header for the time.
+        assert all(not m.pax_headers for m in tar.getmembers())
+
+
+def test_source_date_epoch_sets_the_build_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = _prepare_project(tmp_path)
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1767225600")
+    lines: list[str] = []
+    out = build_mrbot(project, log=lines.append)
+    assert "build time from SOURCE_DATE_EPOCH (2026-01-01T00:00:00+00:00)" in lines
+    assert _extract_manifest(out).created == "2026-01-01T00:00:00+00:00"
+    with tarfile.open(out, "r:gz") as tar:
+        assert {m.mtime for m in tar.getmembers()} == {1_767_225_600}
+    header = out.read_bytes()[:10]
+    assert header[3] & 0x08 == 0  # no file name in the gzip header
+    assert int.from_bytes(header[4:8], "little") == 1_767_225_600
+
+
+@pytest.mark.parametrize("value", ["soon", "-5", "1.5", str(1 << 32), "9" * 5000])
+def test_a_bad_source_date_epoch_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str,
+) -> None:
+    project = _prepare_project(tmp_path)
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", value)
+    with pytest.raises(BuildError, match="SOURCE_DATE_EPOCH"):
+        build_mrbot(project)
+    assert not list((project / "dist").glob("*.mrbot*"))
+
+
+def test_a_given_build_time_wins_over_the_files_and_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = _prepare_project(tmp_path)
+    first = build_mrbot(project, out_dir=tmp_path / "a", build_time=1_767_225_600).read_bytes()
+    for path in _all_files(project):
+        os.utime(path, (1_800_000_000, 1_800_000_000))
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    again = build_mrbot(project, out_dir=tmp_path / "b", build_time=1_767_225_600)
+    assert again.read_bytes() == first
+    assert _extract_manifest(again).created == "2026-01-01T00:00:00+00:00"
+
+
+def test_a_repeatable_build_installs(tmp_path: Path) -> None:
+    project = _prepare_project(tmp_path)
+    tool = project / "modules" / "tool.sh"
+    tool.parent.mkdir(exist_ok=True)
+    tool.write_text("#!/bin/sh\n")
+    tool.chmod(0o755)
+    dest, manifest = install_mrbot(build_mrbot(project), apps_root=tmp_path / ".monorobot" / "apps")
+    assert manifest.name == "smoke_app"
+    assert (dest / "weights" / "policy.pt").read_bytes() == (project / "weights" / "policy.pt").read_bytes()
+    assert os.access(dest / "modules" / "tool.sh", os.X_OK)
+    assert not os.access(dest / "main.py", os.X_OK)
 
 
 def test_author_flag_populates_manifest(tmp_path: Path) -> None:
