@@ -22,12 +22,13 @@ from monorobot.detect.watcher import BUSY_INTERVAL_S
 from monorobot.hal.adapters.sim_so101 import _state
 from monorobot.hal.adapters.sim_so101.follower import default_pose
 from monorobot.packaging.envs import AppEnv
-from monorobot.serve.calibrate import STEPS
+from monorobot.serve.calibrate import LIVE_INTERVAL_S, STEPS
 from monorobot.serve.deps import ServeDeps
 from monorobot.serve.robots import RobotActivity
 from monorobot.serve.server import EngineServer
 from tests.unit.feetech_fakes import leader
 from tests.unit.usb_fakes import FakeComports, FakeProber, hold, past_the_interlock
+from tests.waiting import until
 
 pytestmark = pytest.mark.integration
 
@@ -244,9 +245,18 @@ def test_live_ranges_go_out_at_most_five_times_a_second(world: World) -> None:
         _confirm(server, _waiting(server, job["id"], "middle"))
         _waiting(server, job["id"], "range")
         jobs = Events(server, "jobs")
-        time.sleep(1.2)
-        updates = [e for e in jobs.take() if e["id"] == job["id"]]
-        assert 2 <= len(updates) <= 8, len(updates)          # one each 0.2 s
+        began = time.monotonic()
+        updates: list[dict[str, Any]] = []
+
+        def heard() -> bool:
+            updates.extend(e for e in jobs.take() if e["id"] == job["id"])
+            return len(updates) >= 2 and time.monotonic() - began >= 1.2
+
+        until(heard, "2 live updates over 1.2 s")
+        took = time.monotonic() - began
+        # calibrate.confirm_live waits LIVE_INTERVAL_S (0.2 s) before each one: at most one each 0.2 s, however
+        # long a loaded runner took.
+        assert len(updates) <= took / LIVE_INTERVAL_S + 1, (len(updates), took)
         assert {e["confirmation"]["id"] for e in updates} == {"2"}
         _ok(server, "POST", f"/v0/jobs/{job['id']}/cancel", {})
 
