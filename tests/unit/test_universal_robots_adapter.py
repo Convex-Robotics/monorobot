@@ -19,7 +19,6 @@ from monorobot.hal.adapters.universal_robots import client
 from monorobot.hal.adapters.universal_robots.adapter import UR5Adapter, UR5eAdapter, UR10eAdapter
 from monorobot.hal.safety import SafetyMonitor, SafetyViolation
 from tests.robots.fake_ur import DASHBOARD, SECONDARY, FakeUrController
-from tests.waiting import until
 
 pytestmark = [pytest.mark.unit, pytest.mark.timeout(60)]
 
@@ -273,7 +272,8 @@ def test_one_move_at_a_time(fake: FakeUrController, arm) -> None:
 
 def test_a_stop_is_stopj_on_the_secondary_and_ends_the_move(fake: FakeUrController, arm) -> None:
     thread, out = _run(arm.move_joints, [2.0, -1.5708, 0.0, -1.5708, 0.0, 0.0], 0.05)
-    until(lambda: fake.moving, "the arm to move")
+    time.sleep(0.3)
+    assert fake.moving
     arm.emergency_stop()
     thread.join(2.0)
     assert out["result"] is False
@@ -343,7 +343,8 @@ def test_every_move_starts_with_the_makers_watchdog_and_marks_itself(fake: FakeU
 
 def test_the_heartbeat_keeps_changing_the_register(fake: FakeUrController, arm) -> None:
     first = fake.heartbeats
-    until(lambda: fake.heartbeats >= first + 3, "3 more heartbeats")      # about 0.3 s
+    time.sleep(0.3)
+    assert fake.heartbeats >= first + 3
     assert fake.last_heartbeat is not None and fake.last_heartbeat > 0
 
 
@@ -491,7 +492,8 @@ def test_a_slowed_speed_slider_still_ends_true(fake: FakeUrController, arm) -> N
 
 def test_connect_after_a_lost_link_starts_again(fake: FakeUrController, arm) -> None:
     fake.silent = True
-    until(lambda: arm.is_connected() is False, "the lost link to be seen")
+    time.sleep(0.8)
+    assert arm.is_connected() is False
     fake.silent = False
     assert arm.connect() is True
     assert arm.move_joints(TARGET, 1.0) is True
