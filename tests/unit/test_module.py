@@ -228,7 +228,8 @@ def test_streaming_module_survives_process_exception():
         src.push("a")
         until(lambda: m.calls >= 1, "the first, raising, call")
         src.push("b")
-        latest, seq = until(lambda: (got := m.latest_output())[0] is not None and got, "an output after the raise")
+        # An input whose process() raised is read again on the next tick ("ok:a" may come first): wait for b's.
+        latest, seq = until(lambda: (got := m.latest_output())[1] >= 2 and got, "the output of the second input")
         assert latest == "ok:b"
         assert seq == 2
     finally:
