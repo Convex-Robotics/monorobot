@@ -53,8 +53,8 @@ python-can 4.5.0 (GNU Lesser General Public License v3)
   Used at runtime via the `agilex_piper` extra; installed as its own package, never bundled.
 
 UFACTORY xarm-python-sdk joint limits table, xarm/core/config/x_config.py (BSD 3-Clause License)
-  Upstream: https://pypi.org/project/xarm-python-sdk/1.18.4/
-  Pinned:   1.18.4 (wheel sha256 943ce66308bc49619386d6eaf428a2783bcd202c1fbe3fe79de87d5f89647989)
+  Upstream: https://pypi.org/project/xarm-python-sdk/1.18.12/
+  Pinned:   1.18.12 (wheel sha256 ac656adba70bbb6bf1c28099003197a04c3ddb30fd5999721d1390a4fda5f51c)
   Vendored: monorobot/hal/adapters/ufactory_xarm/sdk_limits/ (licence text in its LICENSE)
   Used at runtime via the `ufactory_xarm` extra.
 

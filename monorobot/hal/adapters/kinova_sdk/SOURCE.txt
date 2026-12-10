@@ -37,6 +37,7 @@ Nothing else changes. kortex_api/ruff.toml is ours: it keeps the engine's lint r
 The gate: tests/unit/test_kinova_gate.py imports the copy, round-trips a Base message and runs the maker's
 transport, router and session against a local stand-in of the Kortex framing. It passed on 2026-11-14 on
 CPython 3.12.12, 3.13.4 and 3.14.2 (macOS arm64) with protobuf 6.33.5 and deprecated 1.2.7.
+It passed again on 2026-12-10 on CPython 3.12.12 (macOS arm64) with protobuf 6.33.5 and deprecated 3.0.1.
 
 Files from the wheel: the sha256 of the file in the wheel, then its path under kortex_api/. "rewritten" marks
 change 1.

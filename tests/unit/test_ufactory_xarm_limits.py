@@ -137,7 +137,7 @@ def test_the_driver_refuses_one_degree_past_each_limit_itself(slug: str) -> None
 
 def test_the_files_are_the_downloaded_ones() -> None:
     lines = (FOLDER / "SOURCE.txt").read_text(encoding="utf-8").splitlines()
-    assert any("xarm-python-sdk 1.18.4" in line for line in lines)
+    assert any("xarm-python-sdk 1.18.12" in line for line in lines)
     sums = {}
     for line in lines:
         parts = line.split()
@@ -150,8 +150,8 @@ def test_the_files_are_the_downloaded_ones() -> None:
 
 def test_the_wheel_the_file_came_from_is_the_locked_one() -> None:
     lock = (Path(xa.__file__).parents[4] / "uv.lock").read_text(encoding="utf-8")
-    wheel = "943ce66308bc49619386d6eaf428a2783bcd202c1fbe3fe79de87d5f89647989"
-    assert f"xarm_python_sdk-1.18.4-py3-none-any.whl\", hash = \"sha256:{wheel}\"" in lock
+    wheel = "ac656adba70bbb6bf1c28099003197a04c3ddb30fd5999721d1390a4fda5f51c"
+    assert f"xarm_python_sdk-1.18.12-py3-none-any.whl\", hash = \"sha256:{wheel}\"" in lock
     assert wheel in (FOLDER / "SOURCE.txt").read_text(encoding="utf-8")
 
 
@@ -172,8 +172,8 @@ def test_the_row_names_its_source(slug: str) -> None:
     row = ROBOT_TYPES[slug]
     model = xa.MODELS[slug]
     assert row.preview is True
-    assert row.tested_against == "a stand-in for xarm-python-sdk 1.18.4"
-    assert row.limits_source is not None and "xarm-python-sdk 1.18.4" in row.limits_source
+    assert row.tested_against == "a stand-in for xarm-python-sdk 1.18.12"
+    assert row.limits_source is not None and "xarm-python-sdk 1.18.12" in row.limits_source
     assert "x_config.py" in row.limits_source and "JOINT_LIMITS" in row.limits_source
     if slug in MENAGERIE_RANGES:
         assert MENAGERIE in row.limits_source

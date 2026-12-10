@@ -1,4 +1,4 @@
-"""UFACTORY xArm 5, xArm 6, xArm 7, Lite 6 and 850 arms over Ethernet, through xarm-python-sdk 1.18.4.
+"""UFACTORY xArm 5, xArm 6, xArm 7, Lite 6 and 850 arms over Ethernet, through xarm-python-sdk 1.18.12.
 
 Preview: not yet run on a real robot; tested against a stand-in written from the SDK's source.
 """
