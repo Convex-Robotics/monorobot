@@ -21,6 +21,7 @@ from tests.robots import fake_franky
 from tests.robots.fake_franky import FakeFranka
 from tests.robots.fake_sdk import install_modules
 from tests.robots.record import Recorder
+from tests.waiting import until
 
 pytestmark = [pytest.mark.unit, pytest.mark.timeout(60)]
 
@@ -336,8 +337,9 @@ def test_a_width_outside_the_hand_is_refused(bench: Bench, width: float) -> None
 def test_a_stop_ends_a_hand_move(bench: Bench) -> None:
     bench.arm.speedup = 0.02                     # the hand takes about a minute
     adapter = bench.connected()
+    start = bench.arm.width
     thread, out = _in_thread(lambda: adapter.gripper_close())
-    time.sleep(0.3)
+    until(lambda: bench.arm.width < start, "the hand to move")
     adapter.emergency_stop()
     thread.join(2.0)
     assert not thread.is_alive() and out["result"] is False
@@ -348,7 +350,7 @@ def test_a_stop_ends_a_move_and_nothing_moves_after_it(bench: Bench) -> None:
     bench.arm.speedup = 1.0
     adapter = bench.connected()
     thread, out = _in_thread(lambda: adapter.move_joints(FAR, 0.05))
-    time.sleep(0.3)
+    until(lambda: bench.arm.moving, "the arm to move")
     assert thread.is_alive()
     adapter.emergency_stop()
     mark = bench.recorder.mark()
@@ -413,7 +415,7 @@ def test_one_move_at_a_time(bench: Bench) -> None:
     bench.arm.speedup = 1.0
     adapter = bench.connected()
     thread, _ = _in_thread(lambda: adapter.move_joints(FAR, 0.05))
-    time.sleep(0.2)
+    until(lambda: bench.arm.moving, "the arm to move")
     with pytest.raises(RuntimeError, match="one move at a time"):
         adapter.move_joints(NEAR)
     adapter.emergency_stop()
@@ -440,8 +442,8 @@ def test_a_link_lost_during_a_move_ends_it_and_the_connection(
     bench.arm.speedup = 1.0
     adapter = bench.connected()
     thread, out = _in_thread(lambda: adapter.move_joints(FAR, 0.05))
-    time.sleep(0.3)
-    assert thread.is_alive() and bench.arm.moving
+    until(lambda: bench.arm.moving, "the arm to move")
+    assert thread.is_alive()
     with caplog.at_level(logging.ERROR):
         bench.arm.lost = True
         thread.join(2.0)

@@ -24,6 +24,7 @@ from monorobot.hal.supervisor import (
     deserialize_adapter_kwargs,
     serialize_adapter_kwargs,
 )
+from tests.waiting import until
 
 
 def test_kwargs_roundtrip_primitives():
@@ -155,8 +156,7 @@ def test_start_raises_on_ready_timeout():
     )
     with pytest.raises(SubprocessReadyTimeout, match="did not signal ready"):
         sup.start()
-    time.sleep(0.2)
-    assert not sup.is_alive()
+    until(lambda: not sup.is_alive(), "the never-ready child to be gone")
 
 class _ClockAfter:
     """The supervisor's ``time`` module, with ``monotonic()`` ``seconds`` ahead from its second call on.
@@ -260,9 +260,8 @@ def test_stderr_tail_captures_last_lines():
     sup = _InlineSupervisor(script)
     sup.start()
     try:
-        time.sleep(0.2)  # let the reader thread catch up
-        tail = sup.stderr_tail(10)
-        assert any("setup line" in line for line in tail)
+        # The reader thread catches up when it can.
+        until(lambda: any("setup line" in line for line in sup.stderr_tail(10)), "the child's stderr lines")
     finally:
         sup.stop()
 

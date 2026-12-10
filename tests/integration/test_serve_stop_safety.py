@@ -47,6 +47,7 @@ from tests.integration.stop_helpers import (
     wait_pose,
 )
 from tests.unit.fake_uv import FakeUv
+from tests.waiting import until as poll_until
 
 pytestmark = [
     pytest.mark.integration,
@@ -290,9 +291,10 @@ def test_a_stop_freezes_the_arm_at_once_even_when_the_app_is_frozen(tmp_path: Pa
             os.kill(live["pid"], signal.SIGSTOP)
             try:
                 frozen_at = time.monotonic()
-                time.sleep(0.25)
-                moving = telemetry.since(frozen_at + 0.05)
-                assert gap_deg(moving[0], moving[-1]) > 2.0             # the driver goes on with the move alone
+                # The driver goes on with the move alone: 2 degrees of it seen soon after the freeze (about 0.2 s
+                # on a quiet computer), and in time for the Stop to come long before the watchdog's 1 s.
+                poll_until(lambda: len(moving := telemetry.since(frozen_at + 0.05)) >= 2
+                           and gap_deg(moving[0], moving[-1]) > 2.0, "the driver to go on with the move", timeout=0.6)
                 began = time.monotonic()
                 took, answer = timed(server, "POST", "/v0/stop", {"robot_id": follower, "source": "esc"})
                 time.sleep(0.4)

@@ -16,6 +16,7 @@ from monorobot.hal.adapters.ufactory_xarm import adapter as xa
 from monorobot.hal.adapters.ufactory_xarm.adapter import ADAPTERS, XArm5Adapter, XArm6Adapter
 from tests.robots import fake_xarm
 from tests.robots.fake_xarm import FakeXArm
+from tests.waiting import until
 
 pytestmark = pytest.mark.unit
 
@@ -408,8 +409,7 @@ def _in_thread(call) -> tuple[threading.Thread, dict[str, Any]]:
 def test_a_stop_is_set_state_4_and_ends_a_move_with_false(world) -> None:
     adapter, arm = _connected(world)
     thread, out = _in_thread(lambda: adapter.move_joints([2.0, 0, 0, 0, 0, 0], 0.25))
-    time.sleep(0.3)
-    assert arm.moving
+    until(lambda: arm.moving, "the arm to move")
     mark = arm.recorder.mark()
     adapter.emergency_stop()
     thread.join(2.0)
@@ -779,8 +779,7 @@ def test_a_stop_during_a_gripper_move_holds_the_gripper_where_it_is(world, slug:
 def test_a_stop_during_a_lite6_gripper_move_stops_the_gripper(world) -> None:
     adapter, arm = _connected(world, "ufactory_lite6", gripper="lite6")
     thread, out = _in_thread(adapter.gripper_close)
-    time.sleep(0.2)
-    assert arm.lite6_driven == "close"
+    until(lambda: arm.lite6_driven == "close", "the gripper to close")
     mark = arm.recorder.mark()
     adapter.emergency_stop()
     thread.join(2.0)

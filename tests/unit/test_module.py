@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from monorobot.sdk.module import Module, StreamingModule
+from tests.waiting import until
 
 
 class _CountingModule(Module):
@@ -150,7 +151,7 @@ def test_streaming_module_skips_when_source_seq_unchanged():
     m._framework_setup()
     try:
         src.push("a")
-        time.sleep(0.1)
+        until(lambda: m.process_calls >= 1, "the first process call")
         first_calls = m.process_calls
         time.sleep(0.2)
         assert m.process_calls == first_calls
@@ -164,8 +165,7 @@ def test_streaming_module_latest_wins_semantics():
     try:
         for i in range(20):
             src.push(f"v{i}")
-        time.sleep(0.15)
-        latest, seq = m.latest_output()
+        latest, seq = until(lambda: (got := m.latest_output())[0] == "processed_v19" and got, "the last value out")
         assert seq == 20
         assert latest == "processed_v19"
     finally:
@@ -188,8 +188,7 @@ def test_streaming_module_subscribe_fires_callbacks():
     m.subscribe(lambda out, seq: received.append((out, seq)))
     try:
         src.push("boop")
-        time.sleep(0.1)
-        assert len(received) >= 1
+        until(lambda: len(received) >= 1, "a subscriber call")
         assert received[0][0] == "processed_boop"
     finally:
         m._framework_teardown()
@@ -227,10 +226,10 @@ def test_streaming_module_survives_process_exception():
     m._framework_setup()
     try:
         src.push("a")
-        time.sleep(0.05)
+        until(lambda: m.calls >= 1, "the first, raising, call")
         src.push("b")
-        time.sleep(0.05)
-        latest, seq = m.latest_output()
+        # An input whose process() raised is read again on the next tick ("ok:a" may come first): wait for b's.
+        latest, seq = until(lambda: (got := m.latest_output())[1] >= 2 and got, "the output of the second input")
         assert latest == "ok:b"
         assert seq == 2
     finally:
@@ -248,9 +247,7 @@ def test_streaming_module_uses_custom_read_fn():
     m.setup_calls = m.teardown_calls = m.process_calls = 0
     m._framework_setup()
     try:
-        time.sleep(0.1)
-        latest, seq = m.latest_output()
+        latest, seq = until(lambda: (got := m.latest_output())[1] > 0 and got, "a first output")
         assert latest is not None
-        assert seq > 0
     finally:
         m._framework_teardown()

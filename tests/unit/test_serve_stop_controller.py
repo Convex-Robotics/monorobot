@@ -17,6 +17,7 @@ import zmq
 
 from monorobot.hal.rpc_protocol import STOP_AND_LATCH_METHOD, Response, decode_request, encode_response
 from monorobot.serve.stop import StopController, Stopped, driver_links, is_driver_endpoint
+from tests.waiting import until
 
 pytestmark = pytest.mark.unit
 
@@ -200,7 +201,8 @@ def test_a_driver_that_does_not_confirm_is_a_warning_in_the_runs_log(
     with caplog.at_level(logging.WARNING, logger="monorobot.serve"):
         assert runs.latch([run]) == ["sim-follower-1"]
         assert driver.recv(1.0) is not None              # read, never answered
-        time.sleep(0.5)
+        until(lambda: runs.notes, "the run's log note")
+        time.sleep(0.2)                                  # and nothing more after it
     assert runs.notes == [(RUN_ID, "WARNING", "SO-101 follower did not confirm the stop within 150 ms")]
     assert "did not confirm the stop within 150 ms" in caplog.text
     assert controller.confirmations(RUN_ID) == {}
@@ -217,9 +219,9 @@ def test_an_error_reply_is_logged(ctx: Any, runs: FakeRuns, controller: StopCont
         assert got is not None
         driver.answer(got[0], got[1].id, ok=False)
         driver.socket.send_multipart([got[0], msgspec.msgpack.encode("not a reply")])
-        time.sleep(0.4)
-    assert "answered the stop with an error: boom" in caplog.text
-    assert "unreadable reply" in caplog.text
+        time.sleep(0.4)                                  # past the 150 ms a missing reply is noted after
+        until(lambda: "answered the stop with an error: boom" in caplog.text and "unreadable reply" in caplog.text,
+              "both warnings")
     assert runs.notes == []                              # it answered, so it is no missing reply
 
 

@@ -11,6 +11,7 @@ from examples.custom_robot.fake_arm import FakeArm, MockCamera  # noqa: F401 —
 from monorobot.hal.health import SystemHealth
 from monorobot.hal.registry import load_adapter
 from monorobot.hal.supervisor import AdapterProcessDied
+from tests.waiting import until
 
 pytestmark = pytest.mark.timeout(30)
 
@@ -55,8 +56,7 @@ def test_get_health_dict_serialization_works():
 def test_get_health_reports_dead_robot_after_close():
     arm = load_adapter("fake_arm", isolate=True)
     arm.close()
-    time.sleep(0.2)  # let the SIGTERM land
-    h = arm.get_health()
+    h = until(lambda: (got := arm.get_health()).robot.alive is False and got, "the robot process to be gone")
     assert h.robot.alive is False
     assert h.overall_healthy is False
     assert h.robot.death_reason in ("clean_exit", "killed_by_signal", "crashed_nonzero")
@@ -68,9 +68,7 @@ def test_device_get_health_after_detach():
         time.sleep(0.1)
         dev = arm.devices["cam"]
         arm.detach_device("cam")
-        time.sleep(0.15)
-        h = dev.get_health()
-        assert h.alive is False
+        until(lambda: dev.get_health().alive is False, "the detached device's process to be gone")
     finally:
         arm.close()
 
@@ -184,10 +182,9 @@ def test_crash_after_a_long_call_reaches_on_component_died():
 def test_on_died_registered_after_death_fires_immediately():
     arm = load_adapter("fake_arm", isolate=True)
     arm.close()
-    time.sleep(0.2)
+    until(lambda: not arm._supervisor.is_alive(), "the robot process to be gone")
 
-    # The process is dead, so a newly registered callback fires right away.
+    # The process is dead, so a newly registered callback fires right away, within on_died itself.
     called: list[AdapterProcessDied] = []
     arm.on_died(lambda exc: called.append(exc))
-    time.sleep(0.1)
     assert len(called) == 1

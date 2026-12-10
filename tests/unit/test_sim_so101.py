@@ -19,6 +19,7 @@ from monorobot.hal.adapters.sim_so101 import SimSO101FollowerAdapter, SimSO101Le
 from monorobot.hal.adapters.sim_so101._arm import MAX_SPEED_DEG_S, SimArm
 from monorobot.hal.base import TorqueMode, UnsupportedTorqueModeError
 from monorobot.hal.registry import get_adapter_class, get_ports, list_robots, load_adapter
+from tests.waiting import until
 
 pytestmark = pytest.mark.timeout(60)
 
@@ -628,8 +629,7 @@ def test_the_leader_has_torque_off_and_a_hand_moves_it(make, tmp_path) -> None:
     assert leader.connect()
     assert leader.torque_mode == TorqueMode.OFF
     first = _deg(leader)
-    time.sleep(0.2)                       # 4 simulated seconds
-    assert not np.allclose(_deg(leader), first, atol=1.0)
+    until(lambda: not np.allclose(_deg(leader), first, atol=1.0), "the hand to move the leader")   # 0.2 s: 4 sim s
     state = _file(tmp_path, "sim-leader-1")
     assert (state["type"], state["torque"], state["held"]) == ("sim_so101_leader", "off", False)
     with pytest.raises(UnsupportedTorqueModeError):

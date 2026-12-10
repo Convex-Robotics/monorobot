@@ -5,13 +5,12 @@ Real subprocesses on both sides, using ``FakeArm`` and ``MockCamera`` so no SDKs
 
 from __future__ import annotations
 
-import time
-
 import pytest
 
 # Registers the "fake_arm" adapter slug.
 from examples.custom_robot.fake_arm import FakeArm, MockCamera  # noqa: F401
 from monorobot.hal.registry import load_adapter
+from tests.waiting import until
 
 pytestmark = pytest.mark.timeout(30)
 
@@ -19,8 +18,8 @@ pytestmark = pytest.mark.timeout(30)
 def isolated_arm_with_camera():
     arm = load_adapter("fake_arm", isolate=True)
     arm.attach_device("wrist_cam", MockCamera(name="wrist_cam"))
-    # Give the camera stream loop a beat to publish its first frame.
-    time.sleep(0.15)
+    # The camera stream loop publishes its first frame when it can.
+    until(lambda: arm.devices["wrist_cam"].latest_frame()[1] > 0, "the camera's first frame")
     try:
         yield arm
     finally:
@@ -100,18 +99,14 @@ def test_latest_frame_seq_monotonically_increases(isolated_arm_with_camera):
     arm = isolated_arm_with_camera
     cam = arm.devices["wrist_cam"]
     _, seq1 = cam.latest_frame()
-    time.sleep(0.1)  # ~6 frames at 60Hz
-    _, seq2 = cam.latest_frame()
-    assert seq2 > seq1
+    until(lambda: cam.latest_frame()[1] > seq1, "a later frame")   # ~6 frames in 100 ms at 60 Hz
 
 def test_latest_frame_content_updates_over_time(isolated_arm_with_camera):
     """MockCamera's frames are indexed by a counter, so two frames 100 ms apart differ."""
     arm = isolated_arm_with_camera
     cam = arm.devices["wrist_cam"]
     f1, _ = cam.latest_frame()
-    time.sleep(0.1)
-    f2, _ = cam.latest_frame()
-    assert not (f1 == f2).all(), "camera frames didn't change over 100ms"
+    until(lambda: not (f1 == cam.latest_frame()[0]).all(), "a camera frame that differs from the first")
 
 def test_manifest_includes_attached_device(isolated_arm_with_camera):
     arm = isolated_arm_with_camera

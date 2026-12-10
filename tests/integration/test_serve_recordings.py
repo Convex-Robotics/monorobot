@@ -159,7 +159,10 @@ def test_a_run_is_recorded_and_a_part_is_saved_from_it(tmp_path: Path, home: Pat
         clip = done["result"]["clip"]
         assert list(clip) == list(CLIP_FIELDS)
         assert (clip["kind"], clip["speed"], clip["run_id"]) == ("part", 1, run["id"])
-        assert 2900 <= clip["duration_ms"] <= 3100              # each picture lasts until the next one
+        # mp4.pick: the part starts at the second's keyframe, up to 200 ms late when that second's first picture
+        # was dropped, and ends with the last picture that starts before 4000 ms, which lasts until the next one:
+        # 100 ms after it at the camera's 10 a second, more when a real camera's picture comes late (3104 seen).
+        assert 2800 <= clip["duration_ms"] <= 3200, clip
         entry = json.loads(index_path().read_text())["clips"][-1]
         assert Path(entry["path"]).parent == server.clips.clips_dir
         assert least <= len(_video_frames(Path(entry["path"]))) <= 31
@@ -174,8 +177,9 @@ def test_a_run_is_recorded_and_a_part_is_saved_from_it(tmp_path: Path, home: Pat
         ended = _recording(server, run["id"])
         assert ended["expires_at"] == ended["ended_at"] + 86_400_000 and ended["problem"] is None
         assert ended["to_ms"] >= 6000 and ended["dropped_ms"] == 0
-        assert not list(folder.glob("chunk-*")) or json.loads((folder / "recording.json").read_text())["state"] == \
-            "ended"
+        # The API says ended a moment before recording.json does: the file is written after, off the lock.
+        _wait(lambda: not list(folder.glob("chunk-*"))
+              or json.loads((folder / "recording.json").read_text())["state"] == "ended", timeout=10)
 
         # The next run removes the last unsaved recording and keeps a saved-from one.
         second = _start(server, follower)
@@ -240,8 +244,9 @@ def test_a_hung_recorder_never_slows_the_run_its_stop_or_the_next_run(
         child = server.recordings._live[run["id"]].child
         assert child is not None and child.poll() is None
         frames_before = server.frames.hub(0).pictures
-        time.sleep(1.0)
-        assert server.frames.hub(0).pictures - frames_before >= 7          # the hub never waited
+        # The hub never waits on the hung child: it goes on taking the app's pictures (10 a second; a loaded
+        # runner may take longer than 0.7 s to hand out 7).
+        _wait(lambda: server.frames.hub(0).pictures - frames_before >= 7, timeout=10)
         took = _stop_ms(server, run["id"])
         assert took < STOP_MS, took
         began = time.monotonic()

@@ -4,7 +4,6 @@ slow move, the latch and the close. After the stop nothing moves."""
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Iterator
 
 import pytest
@@ -12,6 +11,7 @@ import pytest
 from monorobot.hal.registry import load_adapter
 from monorobot.hal.rpc_protocol import LATCHED_ERROR
 from tests.robots.fake_reachy import FakeReachyDaemon
+from tests.waiting import until
 
 pytestmark = pytest.mark.timeout(60)
 
@@ -41,8 +41,7 @@ def test_a_move_then_a_stop_during_a_slow_move_then_the_close(fake: FakeReachyDa
                                                                                           duration=5.0)),
                                   daemon=True)
         thread.start()
-        time.sleep(0.5)
-        assert fake.moving
+        until(lambda: fake.moving, "the head to move")
         proxy.emergency_stop()
         fake.recorder.wait_for(_is_cancel)
         thread.join(5.0)
