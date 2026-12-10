@@ -776,10 +776,12 @@ def build_mrbot(
     out_dir: Path | None = None,
     author_handle: str = "",
     log: Log | None = None,
+    build_time: int | None = None,
 ) -> Path:
     """Build ``<out_dir>/<name>-<version>.mrbot`` for the app rooted at ``project`` and return its path.
 
-    ``out_dir`` defaults to ``<project>/dist/``. ``log`` receives progress lines and warnings.
+    ``out_dir`` defaults to ``<project>/dist/``. ``log`` receives progress lines and warnings. ``build_time``
+    (Unix seconds) replaces the time taken from ``SOURCE_DATE_EPOCH`` or the files, e.g. an earlier build's.
     """
     say: Log = log or (lambda _msg: None)
     project = project.resolve()
@@ -812,7 +814,7 @@ def build_mrbot(
             say("warning: " + large_weight_advice(entry, name))
 
     members = list(_iter_project_members(project, left_out))
-    stamp = _build_time(members)
+    stamp = _build_time(members, say) if build_time is None else build_time
 
     python_spec = str(
         tool_meta.get("python")
@@ -898,15 +900,18 @@ def build_mrbot(
     return out_path
 
 
-def _build_time(members: list[tuple[Path, str]]) -> int:
+def _build_time(members: list[tuple[Path, str]], say: Log) -> int:
     """When the package was built, in Unix seconds: ``SOURCE_DATE_EPOCH`` when set (the reproducible-builds.org
     convention), else when its newest file last changed. Never the clock, so building again gives the same bytes."""
     env = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
     if env:
-        # The gzip header holds 32 bits.
-        if not env.isascii() or not env.isdigit() or int(env) >= 1 << 32:
-            raise BuildError(f"SOURCE_DATE_EPOCH must be a whole number of seconds since 1970, not {env!r}")
-        return int(env)
+        # The gzip header holds 32 bits: 10 digits at most.
+        if not env.isascii() or not env.isdigit() or len(env) > 10 or int(env) >= 1 << 32:
+            raise BuildError(f"SOURCE_DATE_EPOCH must be a whole number of seconds since 1970, not {env[:40]!r}")
+        stamp = int(env)
+        # Nix shells set it to 1980 for everything: say so, it would go unnoticed.
+        say(f"build time from SOURCE_DATE_EPOCH ({datetime.fromtimestamp(stamp, UTC).isoformat(timespec='seconds')})")
+        return stamp
     newest = 0
     for src, _arc in members:
         try:

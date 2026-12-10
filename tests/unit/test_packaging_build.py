@@ -25,6 +25,12 @@ from .hub_helpers import fake_hub  # noqa: F401 — fixture
 BIG = bytes(range(256)) * 1024
 
 
+@pytest.fixture(autouse=True)
+def _no_source_date_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A shell that sets it (Nix does) would change every build time here."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+
+
 def _prepare_project(tmp_path: Path, *, name: str = "smoke_app") -> Path:
     project = init_project(name, parent=tmp_path)
     weights = project / "weights"
@@ -162,7 +168,9 @@ def test_created_is_when_the_newest_file_changed(tmp_path: Path) -> None:
 def test_source_date_epoch_sets_the_build_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     project = _prepare_project(tmp_path)
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1767225600")
-    out = build_mrbot(project)
+    lines: list[str] = []
+    out = build_mrbot(project, log=lines.append)
+    assert "build time from SOURCE_DATE_EPOCH (2026-01-01T00:00:00+00:00)" in lines
     assert _extract_manifest(out).created == "2026-01-01T00:00:00+00:00"
     with tarfile.open(out, "r:gz") as tar:
         assert {m.mtime for m in tar.getmembers()} == {1_767_225_600}
@@ -171,7 +179,7 @@ def test_source_date_epoch_sets_the_build_time(tmp_path: Path, monkeypatch: pyte
     assert int.from_bytes(header[4:8], "little") == 1_767_225_600
 
 
-@pytest.mark.parametrize("value", ["soon", "-5", "1.5", str(1 << 32)])
+@pytest.mark.parametrize("value", ["soon", "-5", "1.5", str(1 << 32), "9" * 5000])
 def test_a_bad_source_date_epoch_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str,
 ) -> None:
@@ -180,6 +188,19 @@ def test_a_bad_source_date_epoch_is_refused(
     with pytest.raises(BuildError, match="SOURCE_DATE_EPOCH"):
         build_mrbot(project)
     assert not list((project / "dist").glob("*.mrbot*"))
+
+
+def test_a_given_build_time_wins_over_the_files_and_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = _prepare_project(tmp_path)
+    first = build_mrbot(project, out_dir=tmp_path / "a", build_time=1_767_225_600).read_bytes()
+    for path in _all_files(project):
+        os.utime(path, (1_800_000_000, 1_800_000_000))
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    again = build_mrbot(project, out_dir=tmp_path / "b", build_time=1_767_225_600)
+    assert again.read_bytes() == first
+    assert _extract_manifest(again).created == "2026-01-01T00:00:00+00:00"
 
 
 def test_a_repeatable_build_installs(tmp_path: Path) -> None:

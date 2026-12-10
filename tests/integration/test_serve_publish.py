@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import tarfile
 import threading
 import time
@@ -968,3 +969,54 @@ def test_a_publish_the_store_couldnt_list_is_listed_by_publishing_it_again(world
     # Listed now: the same version again is already published, as before.
     error = _failed(_publish(world, folder, visibility="public")[0])
     assert error["code"] == "already_published"
+
+
+def _later(folder: Path, name: str, seconds: int = 60) -> None:
+    """Move a file's time forward, as an editor save with no edits or a checkout does."""
+    path = folder / name
+    stamp = path.stat().st_mtime + seconds
+    os.utime(path, (stamp, stamp))
+
+
+def test_a_touched_file_doesnt_stop_publishing_again_from_listing_it(
+    world: World, store, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The build time comes from the files' times: touched since, the retry still matches the release."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    _sign_in(world)
+    folder = _app(world)
+    store.listing = "post_503"
+    first = _done(_publish(world, folder, visibility="public")[0])
+    assert (first["listed"], first["listed_now"]) == (False, False)
+    uploads = [c for c in world.github.calls if c.startswith("upload_asset")]
+
+    _later(folder, "main.py")
+    store.listing = "live"
+    job = _start(world, "/v0/publish/check", {"folder": str(folder), "visibility": "public"})
+    check = _done(_wait_job(world.server, job["id"]))
+    online = next(line for line in check["checks"] if line["id"] == "online")
+    assert (online["state"], check["ready"]) == ("ok", True), online
+    again = _done(_publish(world, folder, visibility="public")[0])
+    assert (again["listed"], again["listed_now"], again["version"]) == (True, True, "0.1.0")
+    assert [c for c in world.github.calls if c.startswith("upload_asset")] == uploads
+    assert "wizard/desk-lamp" in _apps(world)
+
+
+def test_a_changed_file_is_still_refused_when_publishing_again(
+    world: World, store, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Built at the released time, other sources give other bytes: the retry doesn't list them."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    _sign_in(world)
+    folder = _app(world)
+    store.listing = "post_503"
+    _done(_publish(world, folder, visibility="public")[0])
+
+    (folder / "main.py").write_text("# changed\n", encoding="utf-8")
+    store.listing = "live"
+    job = _start(world, "/v0/publish/check", {"folder": str(folder), "visibility": "public"})
+    online = next(line for line in _done(_wait_job(world.server, job["id"]))["checks"] if line["id"] == "online")
+    assert online.get("code") == "already_published", online
+    error = _failed(_publish(world, folder, visibility="public")[0])
+    assert error["code"] == "already_published"
+    assert "wizard/desk-lamp" not in _apps(world)

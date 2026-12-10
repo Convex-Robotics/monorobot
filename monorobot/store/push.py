@@ -7,6 +7,7 @@ nothing and only refreshes the store listing.
 
 from __future__ import annotations
 
+import tempfile
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -53,6 +54,7 @@ from monorobot.store.hub import check_public
 from monorobot.store.keys import key_is_registered, read_local_key
 from monorobot.store.members import current_login
 from monorobot.store.orgs import org_standing, unknown_words
+from monorobot.store.peek import PeekError, manifest_from_prefix
 from monorobot.store.pull import pick_mrbot_asset
 from monorobot.store.storeapi import (
     HELD_NOTE,
@@ -259,13 +261,13 @@ def _store_lists(handle: str, name: str, version: str, sha256: str) -> bool:
     return listed is not None and listed.sha256.lower() == sha256.lower()
 
 
-def _waiting_for_listing(
-    release: dict[str, Any], asset: dict[str, Any], *, handle: str, name: str, version: str, sha256: str,
-) -> bool:
-    """A release of these very bytes, with its signature, that the store doesn't list yet (its listing failed)."""
+def _same_bytes(asset: dict[str, Any], sha256: str) -> bool:
     digest = str(asset.get("digest") or "")
-    if not digest.startswith("sha256:") or digest[7:].lower() != sha256.lower():
-        return False
+    return digest.startswith("sha256:") and digest[7:].lower() == sha256.lower()
+
+
+def _unlisted_signed(release: dict[str, Any], asset: dict[str, Any], *, handle: str, name: str, version: str) -> bool:
+    """A release with its signature that the store doesn't list yet (its listing failed)."""
     signed = f"{asset.get('name')}{SIG_SUFFIX}" in {a.get("name") for a in release.get("assets") or []}
     if not signed or store_url() is None:
         return False
@@ -274,6 +276,28 @@ def _waiting_for_listing(
     except StoreError:
         return False
     return entry is None or version not in entry.versions
+
+
+def _sha_rebuilt_as_released(source: Path, asset: dict[str, Any], *, publisher: str, log: Log) -> str | None:
+    """sha256 of the project built again with the released package's build time, or None if that can't be read.
+
+    The build time comes from the files' times, so touching a file (a save, a checkout) changes the bytes
+    though nothing else did: built at the released time, the same sources give the released bytes again.
+    """
+    try:
+        released = manifest_from_prefix(str(asset.get("browser_download_url") or ""))
+        stamp = int(datetime.fromisoformat(released.created).timestamp())
+    except (PeekError, ValueError, OverflowError):
+        return None
+    if not 0 <= stamp < 1 << 32:
+        return None
+    log("Building it again with the released package's build time, to compare")
+    with tempfile.TemporaryDirectory(prefix="monorobot-relist-") as out:
+        try:
+            tarball = build_mrbot(source, out_dir=Path(out), author_handle=publisher, build_time=stamp)
+        except BuildError:
+            return None
+        return sha256_file(tarball)[0]
 
 
 def _previously_signed(handle: str, name: str) -> bool | None:
@@ -679,6 +703,7 @@ def push(
     on_step: Step | None = None,
     new_version_only: bool = False,
     check_org: bool = True,
+    project: Path | None = None,
 ) -> PushResult:
     """Publish ``source`` (project dir or built ``.mrbot``) as the token's GitHub login.
 
@@ -687,7 +712,8 @@ def push(
     callable that asks) is consulted only when the repository has to be created. A private app is never listed.
     ``catalog`` False publishes the release without listing it. ``new_version_only`` refuses a version released
     already, but for one released with these bytes and signed that the store doesn't list yet (``relist``: its
-    listing failed), which it lists.
+    listing failed), which it lists. Its bytes are compared built at the released time, from ``source`` or from
+    ``project``, the folder a prebuilt ``source`` came from, so a file touched since doesn't count as a change.
 
     A version that would be listed while the store is off is refused (``StoreOff``) before any repository or
     release is touched. When the store can't take the listing once the release is out, the result says
@@ -800,9 +826,15 @@ def push(
     existing_asset = pick_mrbot_asset(release.get("assets") or [], name) if release else None
     relist = (
         existing_asset is not None and release is not None and catalog and not private and sig is not None
-        and _waiting_for_listing(release, existing_asset, handle=handle, name=name, version=manifest.version,
-                                 sha256=sha256)
+        and _unlisted_signed(release, existing_asset, handle=handle, name=name, version=manifest.version)
     )
+    if relist and existing_asset is not None and not _same_bytes(existing_asset, sha256):
+        # Only a refusal or a check needs to know: a plain rerun refreshes the listing anyway.
+        folder = project or (source if source.is_dir() else None)
+        rebuilt = None
+        if folder is not None and (new_version_only or dry_run):
+            rebuilt = _sha_rebuilt_as_released(folder, existing_asset, publisher=handle, log=log)
+        relist = rebuilt is not None and _same_bytes(existing_asset, rebuilt)
     if existing_asset is not None and new_version_only and not relist:
         raise PushError(
             f"{handle}/{name} {tag} is already released: raise the version in pyproject.toml to publish your changes",
