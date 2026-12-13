@@ -491,6 +491,6 @@ typing-extensions==4.16.0 \
 typing-inspection==0.4.4 \
     --hash=sha256:547274fa6b0a561ccf549cc9524b999a578e737d015d8709d021f9d0d13bea47 \
     --hash=sha256:65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147
-xarm-python-sdk==1.18.12 \
-    --hash=sha256:ac656adba70bbb6bf1c28099003197a04c3ddb30fd5999721d1390a4fda5f51c \
-    --hash=sha256:c845c6bf53e5810149eb19548a5d0f3b1d575d1a523d5bd09ec52430bead613d
+xarm-python-sdk==1.18.15 \
+    --hash=sha256:30fb91d15eb9189fd2fbac549a409ed1d0d7128470f963e01f09111efa3143e1 \
+    --hash=sha256:9e5e561fd082fc163340735efaceb646b56308dcf374c31fc3b0aa3856596dcb
