@@ -13,7 +13,7 @@ Read:     2026-11-14
 Why a copy: the API is not on the Python package index (only on the maker's own server), and its message modules
 were written by an old protobuf compiler (descriptors built from serialized_pb), which protobuf 4 and later refuse.
 This copy keeps the maker's transport, router, session and client code, and its message modules were generated
-again, once, from the maker's .proto files, so it runs on protobuf 6.33.5 (the kinova_gen3 extra).
+again, once, from the maker's .proto files, so it runs on protobuf 6.33 (the kinova_gen3 extra pins 6.33.6).
 
 The compiler: protoc 33.5 (libprotoc 33.5), from grpcio-tools 1.81.0 on the Python package index, run once on
 2026-11-14 in a throwaway environment on the .proto text only:
@@ -38,6 +38,7 @@ The gate: tests/unit/test_kinova_gate.py imports the copy, round-trips a Base me
 transport, router and session against a local stand-in of the Kortex framing. It passed on 2026-11-14 on
 CPython 3.12.12, 3.13.4 and 3.14.2 (macOS arm64) with protobuf 6.33.5 and deprecated 1.2.7.
 It passed again on 2026-12-10 on CPython 3.12.12 (macOS arm64) with protobuf 6.33.5 and deprecated 3.0.1.
+It passed again on 2026-12-13 on CPython 3.12.12 (macOS arm64) with protobuf 6.33.6 and deprecated 3.0.1.
 
 Files from the wheel: the sha256 of the file in the wheel, then its path under kortex_api/. "rewritten" marks
 change 1.

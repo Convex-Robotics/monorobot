@@ -1,4 +1,4 @@
-"""The engine's copy of the Kinova Kortex API runs here with protobuf 6.33.5 and talks to a local Kortex stand-in.
+"""The engine's copy of the Kinova Kortex API runs here with protobuf 6.33.6 and talks to a local Kortex stand-in.
 
 Only a real arm can show that it talks to a Gen3.
 """
@@ -30,7 +30,7 @@ MODULES = [
 def test_the_pinned_protobuf_is_the_one_here() -> None:
     import google.protobuf
 
-    assert google.protobuf.__version__ == "6.33.5"
+    assert google.protobuf.__version__ == "6.33.6"
     assert sys.version_info >= (3, 12)
 
 

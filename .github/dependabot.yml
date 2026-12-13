@@ -21,7 +21,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # The Kinova Gen3's copy of the Kortex API has message modules generated for protobuf 6.33 (protoc 33.5), and
-      # the kinova_gen3 extra pins protobuf 6.33.5. Protobuf 7 means generating them again with a matching protoc and
+      # the kinova_gen3 extra pins protobuf 6.33.6. Protobuf 7 means generating them again with a matching protoc and
       # running the gate again (monorobot/hal/adapters/kinova_sdk/SOURCE.txt), and a protobuf 6 pin also keeps apps
       # whose own packages still need protobuf below 7 installable beside a Kinova arm. Taken by hand.
       - dependency-name: "protobuf"

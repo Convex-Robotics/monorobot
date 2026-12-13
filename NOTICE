@@ -282,7 +282,7 @@ Kinova Kortex API 2.8.0, Python (BSD 3-Clause License, Copyright (c) 2018, Kinov
   Pinned:   9782b6baca1a69a1a5204f9de8924d2dec7159aa (the repository's LICENSE); the wheel by its sha256
   Vendored: monorobot/hal/adapters/kinova_sdk/ (licence text in its LICENSE; the files copied, their sums and the
             two changes in its SOURCE.txt). Its message modules were generated from the maker's .proto files
-            (protos.tar.gz, API 2.8.0) by protoc 33.5; protobuf 6.33.5 is used at runtime via the `kinova_gen3`
+            (protos.tar.gz, API 2.8.0) by protoc 33.5; protobuf 6.33.6 is used at runtime via the `kinova_gen3`
             extra, installed as its own package, never bundled.
 
 Kinova Gen3 description files, kortex_description/arms/gen3/7dof and 6dof (BSD 3-Clause License, Copyright (c) 2018,
