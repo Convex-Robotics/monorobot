@@ -986,19 +986,19 @@ wheels = [
 
 [[package]]
 name = "franky-control"
-version = "2.0.0"
+version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
     { name = "websockets", marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/42/486c7a5bcc2749cb8fb2b3883735b1eb2c6856a05310ea65ba4f30815aaa/franky_control-2.0.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:1d571d45cc84b0df1fb0f961b31cc6d74d4f9721381e9eaef976d10d7c318516", size = 3740439, upload-time = "2026-08-24T15:03:06.962Z" },
-    { url = "https://files.pythonhosted.org/packages/ba/3c/36b71c8e785ccfadf52a03a70cc8158d360289069edd6f541acb080caacf/franky_control-2.0.0-cp312-cp312-manylinux_2_34_x86_64.whl", hash = "sha256:aed8520d9f671db8eabb5738360a1c4bf29a5fd14e493c9f74a3fc2e6959ff2d", size = 3621358, upload-time = "2026-08-24T15:03:08.717Z" },
-    { url = "https://files.pythonhosted.org/packages/2d/20/01edfc81fe28b653bd8a602146a3b4cb0be93a21910be74324b79ad9d2e2/franky_control-2.0.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:a53d41029ecce8773dda9b6792474363f107d8985bfa3c67158b27afe42df07a", size = 3740426, upload-time = "2026-08-24T15:03:10.561Z" },
-    { url = "https://files.pythonhosted.org/packages/17/67/74728837b1d53455fb0c726f3ea29d88171b596d0e6d8217ac54ebc0312e/franky_control-2.0.0-cp313-cp313-manylinux_2_34_x86_64.whl", hash = "sha256:156776cfce42982e9104da1fb7506d9af69fe83cab6bc3e2993656f48cba9617", size = 3621454, upload-time = "2026-08-24T15:03:12.341Z" },
-    { url = "https://files.pythonhosted.org/packages/23/ea/e55b689d91951cf5c7638c0ef75051486bff7ecc0be48cbc29431f0e2b77/franky_control-2.0.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:c789d833125d2cea277551bfa3c70f3ecb2fef0dfe9330a960aac819d919d501", size = 3742204, upload-time = "2026-08-24T15:03:14.132Z" },
-    { url = "https://files.pythonhosted.org/packages/30/50/fa6a9118bcd96b1fa4cb02801d36d87dc8802b4545583f6a17b9faa2e601/franky_control-2.0.0-cp314-cp314-manylinux_2_34_x86_64.whl", hash = "sha256:3e0bb5a72cd9d1ac0960c18cd9309701b84591ba688fa0f46d49ec042f13d936", size = 3623049, upload-time = "2026-08-24T15:03:15.842Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/20/3fa8ae4918576142ef5aa2c29df8b98e7ab3fad2a0159a41db32b5375278/franky_control-2.1.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:d1f9847a4ff79358f723595eaf079e3f26e881f2e4909b39e45166f3528d57f6", size = 3786589, upload-time = "2026-12-02T16:03:03.841Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/9d/0affad65a86ef67d02aab5956a6da2c879d0385dbcb1f2ec77f8ee38d42e/franky_control-2.1.0-cp312-cp312-manylinux_2_34_x86_64.whl", hash = "sha256:f3cd4c8ba8e05d43457a8067ecf92dbaf1c80c0e1ba18dce237b4959e296c43f", size = 3646958, upload-time = "2026-12-02T16:03:05.323Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/ca/3ade91ded575cbccf7856b662ec3c866c668bf92187e293f27c734549f2d/franky_control-2.1.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:a9a120f8f042f6ebfe64cf6d3cf294ab09122e30fc2bc608e3d50fd020b88787", size = 3786623, upload-time = "2026-12-02T16:03:06.75Z" },
+    { url = "https://files.pythonhosted.org/packages/83/3f/494f4405c0408e2c63059cb5f2853ba04718b440161f63ff68d93f8b2794/franky_control-2.1.0-cp313-cp313-manylinux_2_34_x86_64.whl", hash = "sha256:fd2c828f9477a1235e269983d5eeae5c64841bea361dfe1bd05732f2e4c8380c", size = 3646954, upload-time = "2026-12-02T16:03:08.331Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/42/4e62013148927861006f5fe6b7df55256e9da101280bb567ecb06de50583/franky_control-2.1.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:b86b461899b20221454f2cd498cf14fe6edcb2c52f29ecf176bd4f38271a98f3", size = 3789194, upload-time = "2026-12-02T16:03:09.83Z" },
+    { url = "https://files.pythonhosted.org/packages/84/ee/63d31e32792e1d1b1643f2334de9ad2075a1b181516f5a86394af77dc020/franky_control-2.1.0-cp314-cp314-manylinux_2_34_x86_64.whl", hash = "sha256:0426d3864cd4998da150da96e5d0a3df4a1f4c2a1e0b57f135e103d0bd6e5233", size = 3649237, upload-time = "2026-12-02T16:03:11.07Z" },
 ]
 
 [[package]]
@@ -1683,7 +1683,7 @@ requires-dist = [
     { name = "deprecated", marker = "extra == 'kinova-gen3'", specifier = "==3.0.1" },
     { name = "dynamixel-sdk", marker = "extra == 'interbotix-xsarm'", specifier = "==4.1.0" },
     { name = "dynamixel-sdk", marker = "extra == 'robotis-omx'", specifier = "==4.1.0" },
-    { name = "franky-control", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'franka'", specifier = "==2.0.0" },
+    { name = "franky-control", marker = "platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'franka'", specifier = "==2.1.0" },
     { name = "ikpy", specifier = ">=3.3" },
     { name = "lerobot", extras = ["feetech"], marker = "extra == 'hf-so101'", specifier = ">=0.6,<0.7" },
     { name = "lerobot", extras = ["feetech", "kinematics"], marker = "extra == 'hf-so101-ik'", specifier = ">=0.6,<0.7" },
