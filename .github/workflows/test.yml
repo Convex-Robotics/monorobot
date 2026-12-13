@@ -6,6 +6,9 @@ on:
   # staging too, so Dependabot's and contributors' pull requests get the tests.
   pull_request:
     branches: [main, staging]
+  # Started by dependabot-constraints.yml on the commit it adds to a Dependabot pull request: a push with
+  # GITHUB_TOKEN starts no workflow on its own.
+  workflow_dispatch:
 
 permissions:
   contents: read
