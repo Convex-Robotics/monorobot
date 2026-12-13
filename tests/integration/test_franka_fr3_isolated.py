@@ -1,4 +1,4 @@
-"""The FR3 in its own driver process, on the stand-in for franky-control 2.0.0: connect, a move, a stop, the close.
+"""The FR3 in its own driver process, on the stand-in for franky-control 2.1.0: connect, a move, a stop, the close.
 The stop is the last thing sent that could move the arm.
 
 The driver process puts the stand-in in place itself, as if on Linux, and writes everything sent to it to a file,

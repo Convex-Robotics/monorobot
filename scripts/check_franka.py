@@ -1,7 +1,7 @@
 """The Franka FR3 and Panda first owner's checklists: what the arm says about itself, then small checked moves, each
 one asked first.
 
-Preview: the FR3 driver has only run against a stand-in for franky-control 2.0.0, the Panda driver against one for
+Preview: the FR3 driver has only run against a stand-in for franky-control 2.1.0, the Panda driver against one for
 panda-python 1.1.1. Writes a JSON report.
 
     uv run --extra franka python scripts/check_franka.py --host 172.16.0.2

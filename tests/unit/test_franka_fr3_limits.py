@@ -152,7 +152,7 @@ def test_notice_attributes_the_description() -> None:
 def test_the_row_names_its_source() -> None:
     row = ROBOT_TYPES["franka_fr3"]
     assert row.preview is True
-    assert row.tested_against == "a stand-in for franky-control 2.0.0"
+    assert row.tested_against == "a stand-in for franky-control 2.1.0"
     assert row.limits_source is not None
     assert PAGE in row.limits_source and COMMIT in row.limits_source and "rectangular" in row.limits_source
     assert row.joints == franka.JOINT_NAMES
@@ -163,7 +163,7 @@ def test_the_row_names_its_source() -> None:
 
 def test_notice_states_franky_s_licence_as_its_source_does() -> None:
     notice = (REPO / "NOTICE").read_text(encoding="utf-8")
-    entry = notice[notice.index("franky-control 2.0.0"):]
-    assert entry.startswith("franky-control 2.0.0 (MIT License, Copyright (c) 2019-2026 Tim Schneider, Nick Walker, "
+    entry = notice[notice.index("franky-control 2.1.0"):]
+    assert entry.startswith("franky-control 2.1.0 (MIT License, Copyright (c) 2019-2026 Tim Schneider, Nick Walker, "
                             "and Lars Berscheid)")
     assert "installed as its own package, never bundled" in entry.split("\n\n")[0]

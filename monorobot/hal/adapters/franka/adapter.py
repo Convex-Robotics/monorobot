@@ -1,4 +1,4 @@
-"""The Franka FR3 arm over Ethernet to its Control unit, through franky-control 2.0.0 (the Franka Control Interface).
+"""The Franka FR3 arm over Ethernet to its Control unit, through franky-control 2.1.0 (the Franka Control Interface).
 
 Preview: not yet run on a real robot. franky-control bundles the maker's libfranka and runs the arm's 1 kHz loop in
 C++; it has wheels for Linux x86_64 only, and the maker asks for a real-time kernel and a direct cable.
@@ -131,7 +131,7 @@ class FrankaFR3Adapter(ArmRobot):
         "extras": {
             "joint_speed_rad_s": list(JOINT_SPEEDS_RAD_S),
             "gripper_width_m": GRIPPER_WIDTH_M,
-            "interface": "Franka Control Interface, through franky-control 2.0.0",
+            "interface": "Franka Control Interface, through franky-control 2.1.0",
         },
     }
     # Covers the longest move's wait, its settle, a stop and the answer.
