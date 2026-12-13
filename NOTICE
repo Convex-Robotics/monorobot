@@ -65,9 +65,9 @@ Franka FR3 description files, robots/fr3/ and the xacro files they need (Apache 
   Vendored: monorobot/hal/adapters/franka/description/ (licence text in its LICENSE, the upstream NOTICE beside it)
   Derived:  monorobot/hal/adapters/franka/description/fr3.urdf, without meshes (scripts/derive_fr3_urdf.py)
 
-franky-control 2.0.0 (MIT License, Copyright (c) 2019-2026 Tim Schneider, Nick Walker, and Lars Berscheid)
+franky-control 2.1.0 (MIT License, Copyright (c) 2019-2026 Tim Schneider, Nick Walker, and Lars Berscheid)
   Upstream: https://github.com/TimSchneider42/franky
-  Licence:  as its PyPI 2.0.0 metadata and the upstream LICENSE file state (read 2026-11-11)
+  Licence:  as its PyPI 2.1.0 metadata and the upstream LICENSE file state (read 2026-12-13)
   Used at runtime via the `franka` extra, on Linux x86_64 only; installed as its own package, never bundled.
 
 Franka Panda (FER) joint limits, robots/fer/joint_limits.yaml (Apache License 2.0)

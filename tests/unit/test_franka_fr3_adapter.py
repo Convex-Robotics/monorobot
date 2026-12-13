@@ -1,4 +1,4 @@
-"""The FR3 driver on a stand-in for franky-control 2.0.0."""
+"""The FR3 driver on a stand-in for franky-control 2.1.0."""
 
 from __future__ import annotations
 

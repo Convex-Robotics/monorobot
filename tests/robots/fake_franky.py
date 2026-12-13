@@ -1,4 +1,4 @@
-"""A stand-in for franky-control 2.0.0, the parts the FR3 driver uses. No franky, no arm, no network.
+"""A stand-in for franky-control 2.1.0, the parts the FR3 driver uses. No franky, no arm, no network.
 
 ``FakeFranka`` is one FR3 and its Franka Hand: seven joint angles, an end effector pose and the hand's opening.
 ``module(arm)`` builds a ``franky`` module whose ``Robot`` and ``Gripper`` drive it, with ``JointMotion``,
@@ -462,7 +462,7 @@ def module(arm: FakeFranka) -> types.ModuleType:
             arm._grip_halt.set()
             return True
 
-    found = types.ModuleType("franky", "A stand-in for franky-control 2.0.0 (tests/robots/fake_franky.py).")
+    found = types.ModuleType("franky", "A stand-in for franky-control 2.1.0 (tests/robots/fake_franky.py).")
     for name, value in {
         "Robot": Robot, "Gripper": Gripper, "JointMotion": JointMotion, "CartesianMotion": CartesianMotion,
         "Affine": Affine, "RobotPose": RobotPose, "ReferenceType": ReferenceType, "RealtimeConfig": RealtimeConfig,

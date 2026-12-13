@@ -211,13 +211,13 @@ charset-normalizer==3.5.2 ; platform_machine == 'x86_64' and sys_platform == 'li
 colorama==0.4.6 ; sys_platform == 'win32' \
     --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \
     --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
-franky-control==2.0.0 ; platform_machine == 'x86_64' and sys_platform == 'linux' \
-    --hash=sha256:156776cfce42982e9104da1fb7506d9af69fe83cab6bc3e2993656f48cba9617 \
-    --hash=sha256:1d571d45cc84b0df1fb0f961b31cc6d74d4f9721381e9eaef976d10d7c318516 \
-    --hash=sha256:3e0bb5a72cd9d1ac0960c18cd9309701b84591ba688fa0f46d49ec042f13d936 \
-    --hash=sha256:a53d41029ecce8773dda9b6792474363f107d8985bfa3c67158b27afe42df07a \
-    --hash=sha256:aed8520d9f671db8eabb5738360a1c4bf29a5fd14e493c9f74a3fc2e6959ff2d \
-    --hash=sha256:c789d833125d2cea277551bfa3c70f3ecb2fef0dfe9330a960aac819d919d501
+franky-control==2.1.0 ; platform_machine == 'x86_64' and sys_platform == 'linux' \
+    --hash=sha256:0426d3864cd4998da150da96e5d0a3df4a1f4c2a1e0b57f135e103d0bd6e5233 \
+    --hash=sha256:a9a120f8f042f6ebfe64cf6d3cf294ab09122e30fc2bc608e3d50fd020b88787 \
+    --hash=sha256:b86b461899b20221454f2cd498cf14fe6edcb2c52f29ecf176bd4f38271a98f3 \
+    --hash=sha256:d1f9847a4ff79358f723595eaf079e3f26e881f2e4909b39e45166f3528d57f6 \
+    --hash=sha256:f3cd4c8ba8e05d43457a8067ecf92dbaf1c80c0e1ba18dce237b4959e296c43f \
+    --hash=sha256:fd2c828f9477a1235e269983d5eeae5c64841bea361dfe1bd05732f2e4c8380c
 idna==3.20 ; platform_machine == 'x86_64' and sys_platform == 'linux' \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \
     --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c

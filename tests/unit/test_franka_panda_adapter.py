@@ -146,7 +146,7 @@ def test_the_row_shares_the_fr3_s_family_and_extra() -> None:
     assert "franka_panda" not in envs.DRIVER_MODULES
     extras = tomllib.loads((REPO / "pyproject.toml").read_text("utf-8"))["project"]["optional-dependencies"]
     assert "franka_panda" not in extras
-    assert extras["franka"] == ["franky-control==2.0.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    assert extras["franka"] == ["franky-control==2.1.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
                                 "panda-python==1.1.1; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 

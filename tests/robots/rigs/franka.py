@@ -1,4 +1,4 @@
-"""The Franka FR3 on the stand-in for franky-control 2.0.0, and the Panda on the stand-in for panda-python 1.1.1,
+"""The Franka FR3 on the stand-in for franky-control 2.1.0, and the Panda on the stand-in for panda-python 1.1.1,
 each as if on Linux."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""The FR3 first owner's checklist against the stand-in for franky-control 2.0.0: nothing moves before a yes, and the
+"""The FR3 first owner's checklist against the stand-in for franky-control 2.1.0: nothing moves before a yes, and the
 report says what each step saw."""
 
 from __future__ import annotations
