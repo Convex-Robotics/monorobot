@@ -19,7 +19,8 @@
 
 <p align="center">
   <a href="https://convexrobotics.ai/docs/"><strong>Docs</strong></a> · <a href="https://convexrobotics.ai/download/"><strong>Robot App Store</strong></a> ·
-  <a href="https://convexrobotics.ai/docs/robots/"><strong>Supported robots</strong></a> · <a href="https://github.com/Convex-Robotics/monorobot/issues/new"><strong>Report an issue</strong></a>
+  <a href="https://convexrobotics.ai/docs/robots/"><strong>Supported robots</strong></a> · <a href="https://github.com/Convex-Robotics/monorobot/issues/new"><strong>Report an issue</strong></a> ·
+  <a href="https://discord.gg/PXAGdFUgk"><strong>Discord</strong></a> · <a href="https://x.com/convexrobotics"><strong>X</strong></a>
 </p>
 
 **monorobot** is a Python framework for robot apps. You write your control loop once (read the cameras and
