@@ -51,13 +51,15 @@ class Calibration:
 
 @dataclass
 class FakeArm:
-    """One SO arm's six motors. Positions are LeRobot's units; ``connect_fails`` makes the next bus open fail."""
+    """One SO arm's six motors. Positions are LeRobot's units; ``connect_fails`` makes the next bus open fail, and a
+    motor in ``torque_off_refused`` keeps its torque when told to let go (the others still let go, as in 0.7.1)."""
 
     recorder: Records
     present: dict[str, float] = field(default_factory=lambda: {**dict.fromkeys(MOTORS[:-1], 0.0), "gripper": 50.0})
     torque: dict[str, bool] = field(default_factory=lambda: dict.fromkeys(MOTORS, False))
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     limp_goals: list[dict[str, float]] = field(default_factory=list)
     open: bool = False
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -79,6 +81,8 @@ class FakeArm:
 
 # LeRobot 0.7.1's connect() when the port opens and no motor answers (motors_bus.py, _assert_motors_exist).
 _SILENT = ("SerialMotorsBus motor check failed on port '{port}':\n\nMissing motor IDs:\n  - 1 (expected model: 777)")
+# What the stand-in's torque-off raises when some motors kept their torque (0.7.1 names them).
+_TORQUE_OFF_REFUSED = "Failed to disable the torque of motors {motors}"
 
 
 def _raw(degrees: float) -> int:
@@ -101,10 +105,15 @@ class FakeBus:
         self.arm.record("connect")
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        if disable_torque:
-            self.disable_torque()
-        self.arm.open = False
-        self.arm.record("disconnect", disable_torque=disable_torque)
+        """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+        if not self.arm.open:
+            return
+        try:
+            if disable_torque:
+                self.disable_torque(num_retry=5)
+        finally:
+            self.arm.open = False
+            self.arm.record("disconnect", disable_torque=disable_torque)
 
     def _need_open(self) -> None:
         if not self.arm.open:
@@ -139,11 +148,18 @@ class FakeBus:
             self.arm.torque[motor] = True
         self.arm.record("enable_torque", tuple(MOTORS if motors is None else motors))
 
-    def disable_torque(self, motors: Sequence[str] | None = None) -> None:
+    def disable_torque(self, motors: Sequence[str] | None = None, num_retry: int = 0) -> None:
+        """As LeRobot 0.7.1's: every motor is tried, then the ones that refused are named."""
         self._need_open()
+        refused = []
         for motor in MOTORS if motors is None else motors:
-            self.arm.torque[motor] = False
+            if motor in self.arm.torque_off_refused:
+                refused.append(motor)
+            else:
+                self.arm.torque[motor] = False
         self.arm.record("disable_torque", tuple(MOTORS if motors is None else motors))
+        if refused:
+            raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
     def write_calibration(self, calibration: Any) -> None:
         self.arm.record("write_calibration")
@@ -336,6 +352,7 @@ class FakeKiwi:
     calibrated: bool = True
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     open: bool = False
     port: str | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -382,7 +399,7 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
             self.port = port
             self.motors = motors
             self.calibration = calibration or {}
-    
+
         @property
         def is_connected(self) -> bool:
             return kiwi.open
@@ -398,10 +415,15 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
             kiwi.record("connect")
 
         def disconnect(self, disable_torque: bool = True) -> None:
-            if disable_torque:
-                self.disable_torque()
-            kiwi.open = False
-            kiwi.record("disconnect", disable_torque=disable_torque)
+            """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+            if not kiwi.open:
+                return
+            try:
+                if disable_torque:
+                    self.disable_torque(num_retry=5)
+            finally:
+                kiwi.open = False
+                kiwi.record("disconnect", disable_torque=disable_torque)
 
         def _need_open(self) -> None:
             if not kiwi.open:
@@ -481,9 +503,13 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
         def disable_torque(self, motors: Any = None, num_retry: int = 0) -> None:
             self._need_open()
             names = self._names(motors)
+            refused = [motor for motor in names if motor in kiwi.torque_off_refused]
             for motor in names:
-                kiwi.torque[motor] = False
+                if motor not in refused:
+                    kiwi.torque[motor] = False
             kiwi.record("disable_torque", tuple(names))
+            if refused:
+                raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
         def configure_motors(self) -> None:
             self._need_open()
@@ -540,6 +566,7 @@ class FakeServoBus:
     calibrated: bool = True
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     cable_out: bool = False
     open: bool = False
     port: str | None = None
@@ -596,10 +623,15 @@ class _ServoBusDriver:
         self.fake.record("connect")
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        if disable_torque:
-            self.disable_torque()
-        self.fake.open = False
-        self.fake.record("disconnect", disable_torque=disable_torque)
+        """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+        if not self.fake.open:
+            return
+        try:
+            if disable_torque:
+                self.disable_torque(num_retry=5)
+        finally:
+            self.fake.open = False
+            self.fake.record("disconnect", disable_torque=disable_torque)
 
     def _need_open(self) -> None:
         if self.fake.cable_out:
@@ -689,9 +721,13 @@ class _ServoBusDriver:
     def disable_torque(self, motors: Any = None, num_retry: int = 0) -> None:
         self._need_open()
         names = self._names(motors)
+        refused = [motor for motor in names if motor in self.fake.torque_off_refused]
         for motor in names:
-            self.fake.torque[motor] = False
+            if motor not in refused:
+                self.fake.torque[motor] = False
         self.fake.record("disable_torque", tuple(names))
+        if refused:
+            raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
     def write_calibration(self, calibration: Any, cache: bool = True) -> None:
         """As LeRobot 0.7.1's: with ``cache``, the bus then keeps only the entries written."""

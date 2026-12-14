@@ -38,6 +38,7 @@ from monorobot.hal.adapters.hf_so101.follower import (
     _lerobot_calibration_root,
     _lock_port,
     _port_was_busy,
+    _refuse_a_held_port,
     motors_silent,
 )
 from monorobot.hal.base import MobileArmRobot, required_port
@@ -163,10 +164,15 @@ class _ArmBus:
         self._bus.connect()
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        """Close the port. ``disable_torque`` turns the arm's torque off first, never the wheels'."""
-        if disable_torque:
-            self._bus.disable_torque(self._names(None))
-        self._bus.disconnect(disable_torque=False)
+        """Close the port. ``disable_torque`` turns the arm's torque off first, never the wheels'. The port closes even
+        when that fails, as lerobot 0.7.1's own ``disconnect()`` does."""
+        if not self._bus.is_connected:
+            return
+        try:
+            if disable_torque:
+                self._bus.disable_torque(self._names(None), num_retry=5)
+        finally:
+            self._bus.disconnect(disable_torque=False)
 
     def sync_read(self, data_name: str, motors: Sequence[str] | None = None, *, normalize: bool = True,
                   num_retry: int = 0) -> dict[str, Any]:
@@ -309,6 +315,7 @@ class _LeKiwiArm(SharedStopFollower):
         motor's torque on, no setting is written: a motor in another mode is refused, after the wheels are stopped.
         """
         bus = device.lekiwi_bus
+        _refuse_a_held_port(self._port)
         bus.connect()
         _lock_port(bus, self._port, "LeKiwi", warn=notes.append)
         torque = {name: int(value) != 0 for name, value in

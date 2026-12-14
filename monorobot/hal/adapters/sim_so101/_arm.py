@@ -20,7 +20,7 @@ _LO, _HI = _general.limits_arrays(JOINT_LIMITS_DEG)
 def unanswered(label: str) -> str:
     """What lerobot 0.7 says when no motor answers a read, for a simulated arm whose power is off."""
     return (f"{label}: Failed to sync read 'Present_Position' from motor IDs [1, 2, 3, 4, 5, 6] after 3 tries. "
-            "motor 1: Timeout error (simulated: its motors' power is off)")
+            "motor 1: Operation timed out (simulated: its motors' power is off)")
 
 
 def clamp_joints(joints_deg: Any) -> np.ndarray:

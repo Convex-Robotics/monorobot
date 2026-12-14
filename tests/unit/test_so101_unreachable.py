@@ -44,7 +44,7 @@ def lerobot(request):
     return request.getfixturevalue("fake_lerobot")[1]
 
 NO_PACKET = ("Failed to sync read 'Present_Position' from motor IDs [1, 2, 3, 4, 5, 6] after 3 tries. "
-             "motor 1: Timeout error")
+             "motor 1: Operation timed out")
 MISSING = ("SerialMotorsBus motor check failed on port '/dev/null':\n\nMissing motor IDs:\n  - 1 (expected model: "
            "777)\n  - 2 (expected model: 777)")
 
@@ -144,6 +144,9 @@ def test_motors_silent_reads_the_causes_too() -> None:
         assert motors_silent(outer) is True
     assert motors_silent(RuntimeError(MISSING)) is True
     assert motors_silent(OSError("Resource busy")) is False
+    # rustypot's "Timeout error" is a write or flush that failed: the port went away, the motors were not silent.
+    assert motors_silent(ConnectionError(
+        "Failed to write 'Goal_Position' on id_=1 with '2048' after 1 tries. Timeout error")) is False
 
 
 def test_the_proxy_and_the_sdk_pass_unreachable_on() -> None:
@@ -168,7 +171,7 @@ def test_a_simulated_power_cut_fails_every_call_and_the_arm_cant_say_it_holds(tm
     assert arm.move_joints(list(np.radians([10.0, -40.0, 20.0, 20.0, 5.0])))
     update_state(state_path(ROBOT_ID, folder), {"powered": False})
     _wait(lambda: arm._arm.unpowered)
-    with pytest.raises(ConnectionError, match="Timeout error"):
+    with pytest.raises(ConnectionError, match="Operation timed out"):
         arm.send_teleop_action([0.1] * 5, 0.5)
     with pytest.raises(ConnectionError):
         arm.get_joint_positions()

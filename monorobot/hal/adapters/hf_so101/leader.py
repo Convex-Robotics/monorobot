@@ -46,6 +46,7 @@ from monorobot.hal.adapters.hf_so101.follower import (
     _plan_move,
     _port_was_busy,
     _range_units_a_degree,
+    _refuse_a_held_port,
     _RestPathBlocked,
     _stream_plan,
     _stream_to_rest,
@@ -256,6 +257,7 @@ class SO101LeaderAdapter(LeaderArm):
     def _open(self, leader: Any, notes: list[str]) -> None:
         """lerobot 0.7.1's ``SOLeader.connect()`` steps; with ``connect_mode="attach"`` only the first, the bus."""
         bus = leader.bus
+        _refuse_a_held_port(self._port)
         bus.connect()
         _lock_port(bus, self._port, f"{self.ARM.name} leader", warn=notes.append)
         if self._connect_mode == "attach":

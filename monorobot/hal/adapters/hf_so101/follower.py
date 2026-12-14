@@ -266,8 +266,10 @@ def _port_was_busy(exc: BaseException) -> bool:
 
 
 # What lerobot raises when the motors don't answer on a port that opened (their power is off, a cable is out):
-# the connect check's "Missing motor IDs", and lerobot 0.7's read that timed out ("motor 1: Timeout error").
-_SILENT_MARKS = ("Missing motor IDs", "Timeout error", "There is no status packet", "no status packet")
+# the connect check's "Missing motor IDs", and lerobot 0.7's read with no reply, where rustypot passes on the
+# serial port's "Operation timed out" ("motor 1: Operation timed out"). Matched in lower case. rustypot's own
+# "Timeout error" is a write or flush that failed, a port that went away, so it is not one of these.
+_SILENT_MARKS = ("missing motor ids", "operation timed out", "there is no status packet", "no status packet")
 
 
 def motors_silent(exc: BaseException) -> bool:
@@ -275,7 +277,8 @@ def motors_silent(exc: BaseException) -> bool:
     current: BaseException | None = exc
     while current is not None and id(current) not in seen:
         seen.add(id(current))
-        if any(mark in str(current) for mark in _SILENT_MARKS):
+        text = str(current).lower()
+        if any(mark in text for mark in _SILENT_MARKS):
             return True
         current = current.__cause__ or current.__context__
     return False
@@ -296,18 +299,29 @@ def _log_warning(message: str) -> None:
     logger.warning("%s", message)
 
 
+def _refuse_a_held_port(port: str) -> None:
+    """Raise ``SO101PortBusy`` when another program has ``port`` open. Call it before the bus opens.
+
+    lerobot 0.7's bus (rustypot) sets ``TIOCEXCL`` at its open, and gives no file descriptor to clear it with. Left
+    on a port another program already has open, it refuses that program's later opens until it quits, so a port
+    held by another program is refused before the bus opens it. ``_lock_port`` looks again after the open.
+    """
+    holders = port_holders(port)
+    if holders:
+        raise SO101PortBusy(_port_busy_message(port, holders))
+
+
 def _lock_port(bus: Any, port: str, label: str, warn: Callable[[str], None] = _log_warning) -> None:
     """Refuse ``port`` when another program has it open. Call it right after the bus opens.
 
     lerobot 0.7's bus (rustypot) opens the port with ``TIOCEXCL`` and an exclusive ``flock`` itself, so no later
     open can share it, and a second driver fails at the open with a busy error. ``TIOCEXCL`` does not close a port
     that was already open, so this still looks for other holders: raises ``SO101PortBusy`` when there is one.
+    ``_refuse_a_held_port`` before the open catches most of them; this catches one that opened in between.
     ``bus``, ``label`` and ``warn`` are kept for the callers; the bus has no file descriptor to lock any more.
     """
     del bus, label, warn
-    holders = port_holders(port)
-    if holders:
-        raise SO101PortBusy(_port_busy_message(port, holders))
+    _refuse_a_held_port(port)
 
 
 def _torque_on(bus: Any) -> dict[str, bool]:
@@ -1125,6 +1139,7 @@ class SO101FollowerAdapter(ArmRobot, HoldsAtStop):
         taken over instead. Returns ``"configure"``, ``"attach"`` or ``"holding"``.
         """
         bus = follower.bus
+        _refuse_a_held_port(self._port)
         bus.connect()
         _lock_port(bus, self._port, self.ARM.name, warn=notes.append)
         torque = _torque_on(bus)

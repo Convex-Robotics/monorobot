@@ -56,6 +56,7 @@ from monorobot.hal.adapters.hf_so101.follower import (
     _lerobot_calibration_root,
     _lock_port,
     _port_was_busy,
+    _refuse_a_held_port,
     motors_silent,
     require_finite,
 )
@@ -203,10 +204,15 @@ class _ArmBus:
         self._bus.connect()
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        """Close the port. ``disable_torque`` turns the arm's torque off first, never the head's or the wheels'."""
-        if disable_torque:
-            self._bus.disable_torque(self._names(None))
-        self._bus.disconnect(disable_torque=False)
+        """Close the port. ``disable_torque`` turns the arm's torque off first, never the head's or the wheels'.
+        The port closes even when that fails, as lerobot 0.7.1's own ``disconnect()`` does."""
+        if not self._bus.is_connected:
+            return
+        try:
+            if disable_torque:
+                self._bus.disable_torque(self._names(None), num_retry=5)
+        finally:
+            self._bus.disconnect(disable_torque=False)
 
     def sync_read(self, data_name: str, motors: Sequence[str] | None = None, *, normalize: bool = True,
                   num_retry: int = 0) -> dict[str, Any]:
@@ -324,6 +330,7 @@ def _open_right(device: _Side, port: str, calibration: Mapping[str, Any], calibr
     bus = device.xl_bus
     every = list(MOTOR_IDS["right"])
     arm = list(ARM_MOTORS["right"].values())
+    _refuse_a_held_port(port)
     bus.connect()
     _lock_port(bus, port, "XLeRobot right board", warn=notes.append)
     torque = _torque(bus, every)
@@ -370,6 +377,7 @@ def _open_left(device: _Side, port: str, calibration: Mapping[str, Any], calibra
     bus = device.xl_bus
     every = list(MOTOR_IDS["left"])
     arm = list(ARM_MOTORS["left"].values())
+    _refuse_a_held_port(port)
     bus.connect()
     _lock_port(bus, port, "XLeRobot left board", warn=notes.append)
     torque = _torque(bus, every)

@@ -428,6 +428,23 @@ def test_a_port_another_program_opened_exclusively_gives_the_busy_message(
     assert f"Another program is using {port_file}." in caplog.text
 
 
+@pytest.mark.parametrize("make", [_follower, _leader], ids=["follower", "leader"])
+def test_a_port_another_program_holds_is_refused_before_the_bus_opens_it(
+    make, arms, port_file: Path, tiocexcl, caplog, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """lerobot 0.7's bus sets TIOCEXCL at its open and gives no descriptor to clear it with: opened on a port another
+    program holds, it would leave that program unable to open the port again until it quits. So it is never opened."""
+    from monorobot.detect.holders import Holder
+    from monorobot.hal.adapters.hf_so101 import follower as follower_module
+
+    monkeypatch.setattr(follower_module, "port_holders", lambda port: [Holder(4242, "screen")])
+    with caplog.at_level(logging.ERROR):
+        assert make(port_file).connect() is False
+    assert f"Another program is using {port_file}: screen (pid 4242). Quit it, then try again." in caplog.text
+    assert not _held_elsewhere(port_file)
+    assert (arms[0].bus.is_connected, arms[0].bus.closes, arms[0].writes) == (False, [], 0)
+
+
 def test_a_bus_without_a_file_descriptor_connects_with_no_warning(fake_lerobot, caplog) -> None:  # noqa: F811
     """lerobot 0.7's bus gives the driver no file descriptor; it locks the port itself, so there is nothing to say."""
     _, instance = fake_lerobot

@@ -355,3 +355,29 @@ def test_a_lekiwi_without_its_wheels_answering_is_incomplete() -> None:
 def test_an_so101_arm_alone_is_still_offered() -> None:
     result = _probe(follower())
     assert (result.ok, result.type, result.wheels) == (True, "hf_so101_follower", ())
+
+
+def test_a_port_another_program_holds_is_refused_before_the_bus_opens(
+        kit: types.SimpleNamespace, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    """lerobot 0.7's bus sets TIOCEXCL at its open, which would lock the other program out: it is never opened."""
+    from monorobot.detect.holders import Holder
+    from monorobot.hal.adapters.hf_so101 import follower as follower_module
+
+    monkeypatch.setattr(follower_module, "port_holders", lambda port: [Holder(4242, "screen")])
+    with caplog.at_level(logging.ERROR):
+        assert kit.robot().connect() is False
+    assert "Another program is using /dev/fake-lekiwi: screen (pid 4242)" in caplog.text
+    assert "connect" not in _whats(kit.recorder.sent) and kit.kiwi.open is False
+
+
+def test_the_port_closes_even_when_a_servo_keeps_its_torque_and_the_lekiwi_reconnects(
+        kit: types.SimpleNamespace) -> None:
+    """As lerobot 0.7.1's own disconnect: every arm servo is told to let go, and the port closes whatever happens."""
+    robot = _connected(kit.robot(on_exit="release"))
+    kit.kiwi.torque_off_refused = {"arm_wrist_roll"}
+    robot.disconnect()
+    assert kit.kiwi.open is False
+    assert kit.kiwi.torque["arm_wrist_roll"] is True
+    assert not any(kit.kiwi.torque[m] for m in ARM if m != "arm_wrist_roll")
+    kit.kiwi.torque_off_refused = set()
+    _connected(kit.robot())

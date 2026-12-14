@@ -29,6 +29,7 @@ from monorobot.hal.adapters.hf_so101.follower import (
     _lerobot_calibration_root,
     _lock_port,
     _port_was_busy,
+    _refuse_a_held_port,
 )
 
 logger = logging.getLogger(__name__)
@@ -191,6 +192,7 @@ class CalibrationSession:
             raise SessionError("sim_only", "MONOROBOT_SIM_ONLY=1 is set, so no serial port is opened")
         try:
             # The bus only: lerobot's connect() would configure the motors and turn their torque back on.
+            _refuse_a_held_port(self.port)
             self.bus.connect()
             _lock_port(self.bus, self.port, self.label)
         except Exception as exc:  # noqa: BLE001 - sorted into the protocol's codes

@@ -11,7 +11,8 @@ App environments install wheels only (`--no-build`), pinned to exact versions an
 inside the engine's own package (`monorobot/packaging/constraints/`), so a wheel engine reads them from its
 installed wheel. Every pinned package has a wheel today, so nothing is built from source. Until lerobot 0.7 the
 SO-101 servo SDK (`feetech-servo-sdk`, source only) was the one exception; lerobot 0.7 drives the servos through
-rustypot, which has wheels. The rule stays for a package with no wheel: the app carries a wheel of it beside the
+rustypot, which has wheels (on Linux for Python 3.12 and 3.13 only, so the SO-101 family needs one of those
+there). The rule stays for a package with no wheel: the app carries a wheel of it beside the
 engine wheel, built once from its hash-checked source package, and the engine's constraint files list that wheel's
 hash, so the app's engine still builds nothing (`--no-build` with `--find-links`). An engine without that wheel,
 such as a checkout, builds that one package from its source package, only after uv checks its hash, and its log

@@ -175,4 +175,7 @@ hal_ports = [5595, 5596]
 # What the env check imports after a build: the family's driver (its bytecode is written then).
 driver_modules = { hf_so101 = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"], hf_so101_ik = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"] }
 
-# Packages of each extra with no wheel on that OS: none since lerobot 0.7 (rustypot has wheels for both).
+# Packages of each extra with no wheel on that OS: none since lerobot 0.7, on Python 3.12 and 3.13. rustypot 1.16.0
+# has wheels for macOS and Linux there; on Python 3.14 only for macOS (and Windows), so on Linux the family needs an
+# app environment on Python 3.12 or 3.13: with 3.14 the build stops at "rustypot has no ready-made package".
+# Building it from source would need a Rust toolchain on the user's computer, so it is not a build exception.

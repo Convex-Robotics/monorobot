@@ -245,7 +245,7 @@ class SimSO101FollowerAdapter(ArmRobot, HoldsAtStop):
         if unpowered and not unplugged and keep_torque:
             logger.warning(
                 "%s: its motors don't answer (%s), so whether the arm still holds can't be told. Support the arm, "
-                "then check its power supply and its cable.", arm.label, self._freeze_failure or "Timeout error",
+                "then check its power supply and its cable.", arm.label, self._freeze_failure or "Operation timed out",
             )
         arm.stop()
 

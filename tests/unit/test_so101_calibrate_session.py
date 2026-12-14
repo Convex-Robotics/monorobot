@@ -395,6 +395,23 @@ def test_a_command_out_of_order_ends_the_session_and_writes_nothing(
 
 
 @pytest.mark.usefixtures("past_the_interlock", "lerobot_motors", "tiocexcl")
+def test_a_port_another_program_opened_without_a_lock_is_never_opened(
+    port: Path, calibration_root: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """lerobot 0.7's bus sets TIOCEXCL at its open, which would lock the other program out until it quits."""
+    from monorobot.detect.holders import Holder
+    from monorobot.hal.adapters.hf_so101 import follower as follower_module
+
+    monkeypatch.setattr(follower_module, "port_holders", lambda device: [Holder(4242, "screen")])
+    bus = FakeBus(port)
+    run = Driver(bus, calibration_file("hf_so101_follower", "usb-5B3D050214"), port)
+    error = run.next()
+    assert (error["event"], error["code"]) == ("error", "port_busy")
+    assert run.end() == 1
+    assert (bus.writes, bus.closes, bus.is_connected) == ([], [], False)
+
+
+@pytest.mark.usefixtures("past_the_interlock", "lerobot_motors", "tiocexcl")
 def test_a_port_another_program_holds_is_left_alone(port: Path, calibration_root: Path) -> None:
     bus = FakeBus(port)
     fd = os.open(port, os.O_RDWR)

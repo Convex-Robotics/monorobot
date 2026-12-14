@@ -50,8 +50,9 @@ lynxmotion_al5d = []                             # pyserial is a core dependency
 irobot_create2  = []                             # pyserial is a core dependency
 softbank_pepper = ["qi>=3.1"]                    # LibQi Python 3 bindings (NAOqi)
 # The SO-101 driver: the adapters use lerobot's internals (calibration files, SOFollower, its serial bus), so the
-# bound stops at the next minor version. lerobot 0.7 drives the Feetech servos through rustypot (Rust, wheels). torch and torchvision are lerobot's; they are named here so
-# that [tool.uv.sources] below can take them from PyTorch's CPU index on Linux x86_64.
+# bound stops at the next minor version. lerobot 0.7 drives the Feetech servos through rustypot (Rust, wheels).
+# torch and torchvision are lerobot's; they are named here so that [tool.uv.sources] below can take them from
+# PyTorch's CPU index on Linux x86_64.
 hf_so101        = ["lerobot[feetech]>=0.7.1,<0.8", "torch", "torchvision"]    # HuggingFace lerobot + rustypot, its Feetech STS3215 bus (SO-arm bus)
 hf_so101_ik     = ["lerobot[feetech,kinematics]>=0.7.1,<0.8", "torch", "torchvision"]  # + placo/pinocchio for FK/IK on SO-101 (adds ~30 C++ deps via cmeel wheels)
 # The Unitree Go2 and Go2-W: the engine keeps its own copy of the maker's Python SDK, on cyclonedds 11.0.1, which has
