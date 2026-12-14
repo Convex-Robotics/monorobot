@@ -57,7 +57,7 @@ capabilities = ["arm", "gripper"]
 adapter = "monorobot.hal.adapters.hf_so101:SO100FollowerAdapter"
 hal_ports = [5581, 5582]
 preview = true
-tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.6.1"
+tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.7.1"
 limits_source = "TheRobotStudio/SO-ARM100 Simulation/SO100/so100.urdf at a758567c3978dfeefe282ede0500085a48fe8f78 (Apache-2.0) and MuJoCo Menagerie trs_so_arm100 at 370c43965323c0944b433b202aac5058b5f907a9, the tighter of the two, each counted from the middle of its range; read 2026-11-11"
 
 [[robot]]
@@ -72,7 +72,7 @@ capabilities = ["arm"]
 adapter = "monorobot.hal.adapters.hf_so101:SO100LeaderAdapter"
 hal_ports = [5583, 5584]
 preview = true
-tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.6.1"
+tested_against = "the SO-101 driver's tests, with stand-ins for LeRobot 0.7.1"
 limits_source = "TheRobotStudio/SO-ARM100 Simulation/SO100/so100.urdf at a758567c3978dfeefe282ede0500085a48fe8f78 (Apache-2.0) and MuJoCo Menagerie trs_so_arm100 at 370c43965323c0944b433b202aac5058b5f907a9, the tighter of the two, each counted from the middle of its range; read 2026-11-11"
 
 # Two SO-101 followers (or two leaders) as one robot, each arm on its own board and port. Made in the app from two
@@ -93,7 +93,7 @@ capabilities = ["arm", "gripper"]
 joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
           "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
 preview = true
-tested_against = "two SO-101 follower drivers on stand-ins for LeRobot 0.6.1"
+tested_against = "two SO-101 follower drivers on stand-ins for LeRobot 0.7.1"
 limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm"
 adapter = "monorobot.hal.adapters.hf_so101:SO101BimanualAdapter"
 hal_ports = [5585, 5586]
@@ -112,7 +112,7 @@ capabilities = ["arm"]
 joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
           "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
 preview = true
-tested_against = "two SO-101 leader drivers on stand-ins for LeRobot 0.6.1"
+tested_against = "two SO-101 leader drivers on stand-ins for LeRobot 0.7.1"
 limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm"
 adapter = "monorobot.hal.adapters.hf_so101:SO101BimanualLeaderAdapter"
 hal_ports = [5587, 5588]
@@ -136,7 +136,7 @@ stop_effect = "holds"
 capabilities = ["base", "gripper"]
 joints = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
 preview = true
-tested_against = "a stand-in for LeRobot 0.6.1's Feetech bus with nine servos"
+tested_against = "a stand-in for LeRobot 0.7.1's Feetech bus with nine servos"
 limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf: the arm of a LeKiwi is an SO-101 follower; LeKiwi.urdf of https://github.com/SIGRobotics-UIUC/LeKiwi at efa608d7ee5a495a4803b1d28cd0c955b4f1e033 gives no limits"
 adapter = "monorobot.hal.adapters.hf_so101:LeKiwiAdapter"
 hal_ports = [5589, 5590]
@@ -166,7 +166,7 @@ capabilities = ["base", "gripper"]
 joints = ["left_shoulder_pan", "left_shoulder_lift", "left_elbow_flex", "left_wrist_flex", "left_wrist_roll",
           "right_shoulder_pan", "right_shoulder_lift", "right_elbow_flex", "right_wrist_flex", "right_wrist_roll"]
 preview = true
-tested_against = "stand-ins for LeRobot 0.6.1's Feetech bus with eight and with nine servos"
+tested_against = "stand-ins for LeRobot 0.7.1's Feetech bus with eight and with nine servos"
 limits_source = "TheRobotStudio/SO-ARM100 at 7629d2ad9853d10fb903093a33ef6114099d97e5 (Apache-2.0), vendored as monorobot/hal/adapters/hf_so101/urdf/so101_new_calib.urdf, for each arm; the head is held still and never moved; https://github.com/Vector-Wangel/XLeRobot at b017b5e6354bd9f61f4247a920c72622ca0aade0 gives the bus layout and no limits for the real servos"
 adapter = "monorobot.hal.adapters.hf_so101:XLeRobotAdapter"
 hal_ports = [5595, 5596]
@@ -175,7 +175,7 @@ hal_ports = [5595, 5596]
 # What the env check imports after a build: the family's driver (its bytecode is written then).
 driver_modules = { hf_so101 = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"], hf_so101_ik = ["lerobot.robots.so_follower", "lerobot.teleoperators.so_leader"] }
 
-# Packages of each extra with no wheel on that OS.
-[env.needs_a_build]
-macos = { hf_so101 = ["feetech-servo-sdk"], hf_so101_ik = ["feetech-servo-sdk"] }
-linux = { hf_so101 = ["feetech-servo-sdk"], hf_so101_ik = ["feetech-servo-sdk"] }
+# Packages of each extra with no wheel on that OS: none since lerobot 0.7, on Python 3.12 and 3.13. rustypot 1.16.0
+# has wheels for macOS and Linux there; on Python 3.14 only for macOS (and Windows), so on Linux the family needs an
+# app environment on Python 3.12 or 3.13: with 3.14 the build stops at "rustypot has no ready-made package".
+# Building it from source would need a Rust toolchain on the user's computer, so it is not a build exception.

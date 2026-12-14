@@ -1,4 +1,4 @@
-"""The two-arm SO-101 set in its own driver process, on the stand-in for LeRobot 0.6.1. Each arm has its own fake
+"""The two-arm SO-101 set in its own driver process, on the stand-in for LeRobot 0.7.1. Each arm has its own fake
 bus, and everything sent to either is written to a file the test reads."""
 
 from __future__ import annotations

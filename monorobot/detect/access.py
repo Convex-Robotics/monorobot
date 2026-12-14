@@ -56,6 +56,9 @@ def denied_errno(exc: BaseException | None) -> bool:
         seen.add(id(current))
         if isinstance(current, PermissionError) or getattr(current, "errno", None) in DENIED_ERRNOS:
             return True
+        # lerobot 0.7's serial port (rustypot) raises an OSError with no errno, only EACCES's message.
+        if isinstance(current, OSError) and current.errno is None and "permission denied" in str(current).lower():
+            return True
         current = current.__cause__ or current.__context__
     return False
 

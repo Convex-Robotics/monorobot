@@ -62,7 +62,7 @@ def test_the_follower_logs_nothing_while_it_holds_the_bus(fake_lerobot, instant_
     device.get_observation.side_effect = servos.read
     device.registers["present"] = servos.present
     device.send_action.side_effect = servos.write
-    # Connect writes the file's calibration (a warning) and can't lock the fake port (a warning).
+    # Connect writes the file's calibration (a warning).
     device.is_calibrated = False
     device.calibration = {"shoulder_pan": object()}
 
@@ -88,7 +88,7 @@ def test_the_follower_logs_nothing_while_it_holds_the_bus(fake_lerobot, instant_
     again.disconnect()
 
     messages = [message for message, _ in watch.records]
-    for expected in ("could not lock", "writing the file's calibration", "cut to 10 degrees", "emergency stop: frozen",
+    for expected in ("writing the file's calibration", "cut to 10 degrees", "emergency stop: frozen",
                      "at rest", "emergency_stop failed", "disconnect raised"):
         assert any(expected in message for message in messages), expected
     assert watch.under_lock() == []
@@ -143,7 +143,7 @@ def test_the_leader_logs_nothing_while_it_holds_the_bus(fake_leader, instant_mov
     arm.disconnect()
 
     messages = [message for message, _ in watch.records]
-    for expected in ("could not lock", "writing the file's calibration", "emergency stop: torque disabled",
+    for expected in ("writing the file's calibration", "emergency stop: torque disabled",
                      "emergency_stop failed", "disconnect raised"):
         assert any(expected in message for message in messages), expected
     assert watch.under_lock() == []

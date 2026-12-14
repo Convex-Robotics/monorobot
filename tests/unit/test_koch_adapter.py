@@ -201,7 +201,7 @@ def test_the_servos_and_ids_are_lerobots() -> None:
 
 def test_the_notice_names_the_cited_lerobot_files_and_the_koch_repository() -> None:
     notice = " ".join((Path(koch.__file__).resolve().parents[4] / "NOTICE").read_text(encoding="utf-8").split())
-    assert "LeRobot 0.6.1 Koch v1.1 numbers (Apache License 2.0)" in notice
+    assert "LeRobot 0.7.1 Koch v1.1 numbers (Apache License 2.0)" in notice
     for cited in ("lerobot/robots/koch_follower/koch_follower.py", "lerobot/teleoperators/koch_leader/koch_leader.py",
                   "lerobot/scripts/lerobot_calibrate.py", "monorobot/hal/adapters/robotis_omx/koch.py",
                   f"https://github.com/jess-moss/koch-v1-1 (Apache License 2.0), read at {KOCH_COMMIT}",

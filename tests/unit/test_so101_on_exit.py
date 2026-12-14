@@ -1,6 +1,6 @@
 """What an SO-101 does when its app ends: the ``on_exit`` setting of both adapters.
 
-LeRobot 0.6.1 turns torque off on disconnect, so a follower left as it is goes limp and falls onto the table.
+LeRobot 0.7.1 turns torque off on disconnect, so a follower left as it is goes limp and falls onto the table.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""XLeRobot in its own driver process, on the stand-in for LeRobot 0.6.1's two Feetech buses, which logs
+"""XLeRobot in its own driver process, on the stand-in for LeRobot 0.7.1's two Feetech buses, which logs
 everything sent to either bus to a file."""
 
 from __future__ import annotations

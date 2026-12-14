@@ -1,6 +1,6 @@
 """The SO-100 first owner's checklist: what the arm says about itself, then small checked moves, each one asked first.
 
-Preview: not yet run on a real robot. The SO-100 driver has only been run against stand-ins for LeRobot 0.6.1.
+Preview: not yet run on a real robot. The SO-100 driver has only been run against stand-ins for LeRobot 0.7.1.
 This script is for the first person who runs it on a real SO-100: it checks what the stand-ins could not (the
 arm's own readings, which way each joint turns, how a stop ends a move) and writes a small JSON report.
 

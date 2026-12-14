@@ -9,11 +9,14 @@ the app does.
 
 App environments install wheels only (`--no-build`), pinned to exact versions and hashes by the constraint files
 inside the engine's own package (`monorobot/packaging/constraints/`), so a wheel engine reads them from its
-installed wheel. The SO-101 servo SDK (`feetech-servo-sdk`) has no wheel for macOS on the package index, yet the
-app's engine builds nothing. The app carries a wheel of the SDK beside the engine wheel, built once from its
-hash-checked source package, and the engine's constraint files list that wheel's hash. So every install takes the
-SDK from that folder (`--no-build` with `--find-links`). An engine without that wheel, such as a checkout, builds
-this one package from its source package, only after uv checks its hash, and its log names the package.
+installed wheel. Every pinned package has a wheel today, so nothing is built from source. Until lerobot 0.7 the
+SO-101 servo SDK (`feetech-servo-sdk`, source only) was the one exception; lerobot 0.7 drives the servos through
+rustypot, which has wheels (on Linux for Python 3.12 and 3.13 only, so the SO-101 family needs one of those
+there). The rule stays for a package with no wheel: the app carries a wheel of it beside the
+engine wheel, built once from its hash-checked source package, and the engine's constraint files list that wheel's
+hash, so the app's engine still builds nothing (`--no-build` with `--find-links`). An engine without that wheel,
+such as a checkout, builds that one package from its source package, only after uv checks its hash, and its log
+names the package.
 
 The variables, what every child process gets from the engine's environment, the test switches and the checks of
 an engine build are in the sections below.

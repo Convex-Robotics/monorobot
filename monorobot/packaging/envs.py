@@ -1141,12 +1141,10 @@ _SCAN_LINES = 200
 _KILL_AFTER_S = 3.0
 _WATCH_S = 0.1
 
-# Pinned packages with no wheel on any OS, such as the Feetech servo SDK: built from hash-pinned source, the one
-# exception to --no-build. The desktop build reads this with ast.literal_eval, so it stays a plain dict literal.
-BUILD_EXCEPTIONS: dict[str, tuple[str, ...]] = {
-    "hf_so101": ("feetech-servo-sdk",),
-    "hf_so101_ik": ("feetech-servo-sdk",),
-}
+# Extra to the pinned packages with no wheel on any OS: built from hash-pinned source, the one exception to
+# --no-build. None today: lerobot 0.7 replaced the Feetech servo SDK (source only) with rustypot, which has wheels.
+# The desktop build reads this with ast.literal_eval, so it stays a plain dict literal.
+BUILD_EXCEPTIONS: dict[str, tuple[str, ...]] = {}
 # The same for a package with no wheel on one OS only, keyed by platform.system(). The desktop build does not read
 # this one, so a bundled engine carries no wheel of these and builds them.
 BUILD_EXCEPTIONS_ON: dict[str, dict[str, tuple[str, ...]]] = {
@@ -1414,7 +1412,7 @@ def _stop_group(child: subprocess.Popen, drained: threading.Event) -> None:
 
 
 def _package_name(text: str) -> str | None:
-    """``feetech-servo-sdk`` out of ``feetech-servo-sdk==1.0.0 @ registry+https://...``."""
+    """``rustypot`` out of ``rustypot==1.16.0 @ registry+https://...``."""
     name = _NAME_END_RE.split(text.strip(), maxsplit=1)[0]
     return name or None
 

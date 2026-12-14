@@ -69,8 +69,9 @@ MOST_S_MARGIN_S = 10.0
 EXIT_TIMEOUT_S = 3.0
 KILL_TIMEOUT_S = 2.0
 STDERR_LINES = 20
-# What lerobot logs when an arm's port opens but its motors don't answer.
-SILENT_MARKS = ("Missing motor IDs", "There is no status packet")
+# What lerobot logs when an arm's port opens but its motors don't answer, matched in lower case (lerobot 0.7's
+# read with no reply says "motor 1: Operation timed out"; rustypot's "Timeout error" is a port that went away).
+SILENT_MARKS = ("missing motor ids", "operation timed out", "there is no status packet")
 
 CONNECT_WORDS = {"release": "Taking over the arm as it holds", "hold": "Reaching the arm's controller"}
 LOWER_WORDS = "Lowering the arm to its rest pose"
@@ -830,7 +831,7 @@ class _Helper:
                 if text:
                     self._ctx.log(text)
                     self._stderr = [*self._stderr[-(STDERR_LINES - 1):], text]
-                    if any(mark in text for mark in SILENT_MARKS):
+                    if any(mark in text.lower() for mark in SILENT_MARKS):
                         self._silent_motors = True
         except (OSError, ValueError):
             pass

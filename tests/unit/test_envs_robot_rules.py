@@ -174,11 +174,13 @@ def test_a_build_exception_is_a_package_that_needs_a_build_on_that_os(system: st
 def test_an_exception_on_one_os_is_built_there_only(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     import platform
 
+    # No package is a build exception on every OS today: rustypot stands in for one, as the Feetech SDK was.
+    every = {"hf_so101": ("rustypot",), "hf_so101_ik": ("rustypot",)}
+    monkeypatch.setattr(envs, "BUILD_EXCEPTIONS", every)
     monkeypatch.setattr(envs, "BUILD_EXCEPTIONS_ON", {"Darwin": {}, "Linux": {"hf_so101": ("evdev",)}})
-    assert envs.build_exceptions("Linux") == {"hf_so101": ("feetech-servo-sdk", "evdev"),
-                                              "hf_so101_ik": ("feetech-servo-sdk",)}
-    assert envs.build_exceptions("Darwin") == before.BUILD_EXCEPTIONS
-    for system, built in (("Linux", ["evdev", "feetech-servo-sdk"]), ("Darwin", ["feetech-servo-sdk"])):
+    assert envs.build_exceptions("Linux") == {"hf_so101": ("rustypot", "evdev"), "hf_so101_ik": ("rustypot",)}
+    assert envs.build_exceptions("Darwin") == every
+    for system, built in (("Linux", ["evdev", "rustypot"]), ("Darwin", ["rustypot"])):
         monkeypatch.setattr(platform, "system", lambda system=system: system)
         assert _built_from_source(tmp_path, ("hf_so101",)) == built, system
 

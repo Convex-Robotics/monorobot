@@ -1,4 +1,4 @@
-"""LeKiwi in its own driver process, on a stand-in for LeRobot 0.6.1's Feetech bus that logs everything sent to it."""
+"""LeKiwi in its own driver process, on a stand-in for LeRobot 0.7.1's Feetech bus that logs everything sent to it."""
 
 
 from __future__ import annotations

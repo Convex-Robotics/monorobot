@@ -129,6 +129,8 @@ class RobotKinematicsWrapper:
             np.rad2deg(q0),
             target_pose,
             orientation_weight=orientation_weight,
+            # lerobot 0.7 runs 8 placo steps a call by default; one keeps a step a tick and ik_converge's stall check.
+            max_iters=1,
         )
         return np.deg2rad(np.asarray(q_next_deg, dtype=float))
 

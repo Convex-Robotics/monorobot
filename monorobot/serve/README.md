@@ -1395,7 +1395,7 @@ or giving it back, and answers `{"robot": Robot}`. Serve writes `connected` or `
   is out.
 - `plug`: the robot is connected again and `robots` `found` goes out. An app connects to it again on its next run.
 - `power_off`: the robot stays connected; an app driving the arm finds its motors silent, as a real arm whose
-  12 V supply cut out: every call but a stop fails with lerobot's "There is no status packet!", a stop can't freeze
+  12 V supply cut out: every call but a stop fails with lerobot's "Timeout error" (its read gets no answer), a stop can't freeze
   it, and its run ends `after: "hold_unknown"`. A connect (a run, Lower and release) finds no motor ("Missing motor
   IDs"). `power_on`: the motors answer again, torque off.
 - Asking for what already is (an unplug of an unplugged arm) changes nothing and sends no event.

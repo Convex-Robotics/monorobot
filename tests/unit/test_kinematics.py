@@ -199,3 +199,50 @@ class TestFullPipeline:
             )
         final_err_m = float(np.linalg.norm(wrapper.fk(q)[:3, 3] - T_target[:3, 3]))
         assert final_err_m < 1e-3, f"path convergence err={final_err_m*1000:.3f}mm > 1mm"
+
+
+def test_ik_step_asks_lerobot_for_one_placo_step() -> None:
+    """lerobot 0.7's ``inverse_kinematics`` runs 8 placo steps a call unless told otherwise; ``ik_step`` and the
+    stall check of ``ik_converge`` count one."""
+    from monorobot.hal.kinematics import RobotKinematicsWrapper
+
+    asked: list[dict] = []
+
+    class _Kin:
+        def inverse_kinematics(self, q_deg, target, **kwargs):
+            asked.append(kwargs)
+            return q_deg
+
+    wrapper = object.__new__(RobotKinematicsWrapper)
+    wrapper._kin = _Kin()
+    wrapper.joint_names = list(ARM_JOINT_NAMES)
+    wrapper.ik_step(np.eye(4), np.zeros(5))
+    assert asked == [{"orientation_weight": 0.01, "max_iters": 1}]
+
+
+@skip_no_placo
+def test_ik_step_is_one_placo_step_of_lerobots_solver() -> None:
+    """Step for step the joints of lerobot's own solver asked for one step a call (as lerobot 0.6 always ran),
+    and not those of its default 8. placo keeps state between calls, so each side gets a fresh solver."""
+    from lerobot.model.kinematics import RobotKinematics
+
+    from monorobot.hal.kinematics import RobotKinematicsWrapper
+
+    def fresh() -> RobotKinematicsWrapper:
+        return RobotKinematicsWrapper(urdf_path=_URDF, joint_names=ARM_JOINT_NAMES, target_frame="gripper_frame_link")
+
+    def lerobots() -> RobotKinematics:
+        return RobotKinematics(str(_URDF.resolve()), target_frame_name="gripper_frame_link",
+                               joint_names=list(ARM_JOINT_NAMES))
+
+    target = fresh().fk(np.deg2rad([10.0, -10.0, 20.0, 30.0, 0.0]))
+    ours, theirs, eight = fresh(), lerobots(), lerobots()
+    q_ours = np.deg2rad([0.0, -30.0, 40.0, 20.0, 0.0])
+    q_theirs = np.rad2deg(q_ours)
+    for _ in range(4):
+        q_ours = ours.ik_step(target, q_ours)
+        q_theirs = theirs.inverse_kinematics(q_theirs, target, orientation_weight=0.01, max_iters=1)
+        np.testing.assert_allclose(q_ours, np.deg2rad(q_theirs), atol=1e-9)
+    first = np.deg2rad(eight.inverse_kinematics(np.array([0.0, -30.0, 40.0, 20.0, 0.0]), target,
+                                                orientation_weight=0.01))
+    assert not np.allclose(first, fresh().ik_step(target, np.deg2rad([0.0, -30.0, 40.0, 20.0, 0.0])), atol=1e-6)

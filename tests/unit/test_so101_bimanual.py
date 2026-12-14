@@ -1,4 +1,4 @@
-"""The two-arm SO-101 sets, two followers or two leaders on their own ports, on the LeRobot 0.6.1 stand-in."""
+"""The two-arm SO-101 sets, two followers or two leaders on their own ports, on the LeRobot 0.7.1 stand-in."""
 
 from __future__ import annotations
 

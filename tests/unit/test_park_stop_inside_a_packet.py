@@ -85,9 +85,10 @@ def test_ctrl_c_inside_a_sync_read_while_a_lower_waits_for_arrival_holds_the_blo
 
 
 class _GuardedSO101:
-    """The SO-101 stand-in's bus with the Feetech SDK's port guard (``scservo_sdk/protocol_packet_handler.py``: a
-    packet while the port is in use is refused, which LeRobot raises as a ConnectionError), and a shoulder that
-    can't get below ``floor`` degrees. ``in_read`` runs inside each read, with the port in use."""
+    """The SO-101 stand-in's bus with a port guard: a packet while the port is in use is refused, as LeRobot 0.6's
+    Feetech SDK did (``scservo_sdk/protocol_packet_handler.py``, raised as a ConnectionError). LeRobot 0.7's rustypot
+    waits instead; the guard stays, so a second packet sent mid-read still shows. A shoulder that can't get below
+    ``floor`` degrees. ``in_read`` runs inside each read, with the port in use."""
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, arm: fake_lerobot.FakeArm, floor: float) -> None:
         self.in_use = False

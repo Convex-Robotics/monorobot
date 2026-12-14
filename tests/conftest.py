@@ -318,6 +318,24 @@ def _store_off(monkeypatch):
     monkeypatch.setenv("MONOROBOT_STORE_URL", "off")
 
 
+@pytest.fixture(autouse=True)
+def _dev_null_is_no_robot_port(monkeypatch):
+    """The SO-101 drivers' tests open their stand-in buses on ``/dev/null``, which most programs hold open. The
+    drivers look for other holders of the port before and after it opens; for ``/dev/null`` they find none here.
+    Every other port is looked up for real, and a test can still set ``port_holders`` itself. The module is imported
+    here, so a test that imports the driver first in its own body is covered too."""
+    from monorobot.hal.adapters.hf_so101 import follower
+
+    real = follower.port_holders
+
+    def holders(port, *args, **kwargs):
+        if os.path.realpath(port) == os.devnull:
+            return []
+        return real(port, *args, **kwargs)
+
+    monkeypatch.setattr(follower, "port_holders", holders)
+
+
 @pytest.fixture
 def switch_env(monkeypatch):
     """Set test switch variables for this test, then read them again: ``switch_env(MONOROBOT_SIM_ONLY=None)``.

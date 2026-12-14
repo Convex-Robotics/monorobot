@@ -131,7 +131,7 @@ _FIELDS = Calibration._fields
 
 
 def lerobot_calibration_root() -> Path:
-    """LeRobot 0.6.1's calibration folder, found as ``lerobot/utils/constants.py`` does: ``$HF_LEROBOT_CALIBRATION``,
+    """LeRobot 0.7.1's calibration folder, found as ``lerobot/utils/constants.py`` does: ``$HF_LEROBOT_CALIBRATION``,
     else ``$HF_LEROBOT_HOME/calibration``, else ``$HF_HOME/lerobot/calibration``."""
     cache = os.getenv("XDG_CACHE_HOME", str(Path.home() / ".cache"))
     hf_home = os.path.expandvars(os.path.expanduser(os.getenv("HF_HOME", os.path.join(cache, "huggingface"))))

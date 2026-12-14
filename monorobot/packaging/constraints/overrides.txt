@@ -1,1 +1,2 @@
 opencv-python; sys_platform == 'never'
+click>=8.4.2

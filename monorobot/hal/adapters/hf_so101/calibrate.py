@@ -29,6 +29,7 @@ from monorobot.hal.adapters.hf_so101.follower import (
     _lerobot_calibration_root,
     _lock_port,
     _port_was_busy,
+    _refuse_a_held_port,
 )
 
 logger = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ MOTOR_IDS: dict[str, int] = {name: i + 1 for i, name in enumerate(MOTORS)}
 FULL_TURN_MOTOR = "wrist_roll"
 FULL_TURN: tuple[int, int] = (0, 4095)
 MAX_POSITION = 4095                  # an STS3215 counts 4096 steps a turn
-POSITION_MODE = 0                    # lerobot's feetech OperatingMode.POSITION
+POSITION_MODE = 0                    # the STS3215's Operating_Mode for lerobot's set_operating_mode("position")
 LIVE_INTERVAL_S = 0.05
 COMMANDS: tuple[str, ...] = ("middle", "range", "range_done", "rest", "save")
 ERROR_CODES: tuple[str, ...] = (
@@ -100,7 +101,11 @@ def open_device(type_slug: str, port: str, robot_id: str) -> Any:
     return SOLeader(SOLeaderTeleopConfig(port=port, id=robot_id, calibration_dir=folder))
 
 
-def _errno_in_chain(exc: BaseException, numbers: set[int]) -> bool:
+# lerobot 0.7's serial port (rustypot) raises an OSError with no errno, only the message of ENOENT, ENXIO or ENODEV.
+_GONE_TEXTS = ("no such file or directory", "no such device or address", "no such device", "device not configured")
+
+
+def _errno_in_chain(exc: BaseException, numbers: set[int], texts: tuple[str, ...] = ()) -> bool:
     seen: set[int] = set()
     current: BaseException | None = exc
     while current is not None and id(current) not in seen:
@@ -108,6 +113,9 @@ def _errno_in_chain(exc: BaseException, numbers: set[int]) -> bool:
         if isinstance(current, FileNotFoundError) or (
             isinstance(current, OSError) and current.errno in numbers
         ):
+            return True
+        if texts and isinstance(current, OSError) and current.errno is None \
+                and any(text in str(current).lower() for text in texts):
             return True
         current = current.__cause__ or current.__context__
     return False
@@ -120,7 +128,7 @@ def connect_error_code(exc: BaseException) -> str:
 
     if denied_errno(exc):
         return "port_denied"
-    if _errno_in_chain(exc, {errno.ENOENT, errno.ENXIO, errno.ENODEV}):
+    if _errno_in_chain(exc, {errno.ENOENT, errno.ENXIO, errno.ENODEV}, _GONE_TEXTS):
         return "port_gone"
     text = str(exc)
     if isinstance(exc, RuntimeError) and ("motor check failed" in text or "Missing motor" in text):
@@ -184,6 +192,7 @@ class CalibrationSession:
             raise SessionError("sim_only", "MONOROBOT_SIM_ONLY=1 is set, so no serial port is opened")
         try:
             # The bus only: lerobot's connect() would configure the motors and turn their torque back on.
+            _refuse_a_held_port(self.port)
             self.bus.connect()
             _lock_port(self.bus, self.port, self.label)
         except Exception as exc:  # noqa: BLE001 - sorted into the protocol's codes

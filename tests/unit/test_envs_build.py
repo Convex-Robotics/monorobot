@@ -168,12 +168,43 @@ def test_uv_commands_from_a_checkout_install_it_last_with_no_deps(tmp_path: Path
                            "-e", str(CHECKOUT)]
 
 
-def test_the_so101_driver_builds_only_the_feetech_sdk_from_source(tmp_path: Path) -> None:
+def test_the_so101_driver_builds_nothing_from_source(tmp_path: Path) -> None:
+    """lerobot 0.7 dropped the Feetech SDK (source only) for rustypot, which has wheels."""
+    req = requirements_for(_project(tmp_path), _manifest(["hf_so101_follower"]))
+    install = uv_commands(tmp_path / "env", req, uv="uv", python="py")[1]
+    assert "--no-build" in install
+    assert "--only-binary" not in install and "--no-binary" not in install
+    assert install.count("-c") == len(req.constraints) == 2
+
+
+# No package is a build exception today; the rule stays for the next one. These tests make rustypot, a package the
+# SO-101 extra pins with its hashes, one, as the Feetech SDK was until lerobot 0.7.
+SOURCE_ONLY = "rustypot"
+
+
+@pytest.fixture
+def source_only(monkeypatch: pytest.MonkeyPatch) -> str:
+    monkeypatch.setattr(envs, "BUILD_EXCEPTIONS", {"hf_so101": (SOURCE_ONLY,), "hf_so101_ik": (SOURCE_ONLY,)})
+    return SOURCE_ONLY
+
+
+def _source_only_version() -> str:
+    text = constraints.constraint_file("hf_so101").read_text()
+    found = re.search(rf"(?m)^{SOURCE_ONLY}==(\S+)", text)
+    assert found, f"{SOURCE_ONLY} is not pinned in constraints-hf_so101.txt"
+    return found.group(1)
+
+
+def _source_only_wheel_name() -> str:
+    return f"{SOURCE_ONLY.replace('-', '_')}-{_source_only_version()}-py3-none-any.whl"
+
+
+def test_a_build_exception_is_built_from_source_with_only_binary_for_the_rest(tmp_path: Path, source_only) -> None:
     req = requirements_for(_project(tmp_path), _manifest(["hf_so101_follower"]))
     install = uv_commands(tmp_path / "env", req, uv="uv", python="py")[1]
     assert "--no-build" not in install
     at = install.index("--only-binary")
-    assert install[at:at + 4] == ["--only-binary", ":all:", "--no-binary", "feetech-servo-sdk"]
+    assert install[at:at + 4] == ["--only-binary", ":all:", "--no-binary", SOURCE_ONLY]
     assert install.count("-c") == len(req.constraints) == 2
 
 
@@ -205,7 +236,7 @@ def _payload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, prebuilt: bool)
     wheel.write_bytes(b"the engine wheel")
     shutil.copytree(constraints.CONSTRAINTS_DIR, folder / "constraints", ignore=shutil.ignore_patterns("*.py", "__*"))
     if prebuilt:
-        _wheel(folder, "feetech-servo-sdk", "1.0.0")
+        _wheel(folder, SOURCE_ONLY, _source_only_version())
     monkeypatch.setenv(envs.ENGINE_WHEEL_ENV, str(wheel))
     return folder.resolve()
 
@@ -216,7 +247,7 @@ def _staged_constraints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prebuil
     shutil.copytree(constraints.CONSTRAINTS_DIR, folder, ignore=shutil.ignore_patterns("*.py", "__*"))
     for path in folder.glob("constraints-*.txt"):
         text = path.read_text()
-        path.write_text(re.sub(r"(?m)^(feetech-servo-sdk==\S+)", rf"\1 --hash=sha256:{digest}", text))
+        path.write_text(re.sub(rf"(?m)^({SOURCE_ONLY}==\S+)", rf"\1 --hash=sha256:{digest}", text))
     monkeypatch.setattr(constraints, "CONSTRAINTS_DIR", folder)
     return folder
 
@@ -243,11 +274,11 @@ def test_find_links_names_the_wheel_folder_on_both_attempts(
     assert installs and not any("--find-links" in argv for argv in installs)
 
 
-def test_a_bundled_engine_installs_the_prebuilt_feetech_wheel_and_builds_nothing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+def test_a_bundled_engine_installs_the_prebuilt_wheel_of_an_exception_and_builds_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, source_only,
 ) -> None:
     folder = _payload(tmp_path, monkeypatch, prebuilt=True)
-    staged = _staged_constraints(tmp_path, monkeypatch, folder / "feetech_servo_sdk-1.0.0-py3-none-any.whl")
+    staged = _staged_constraints(tmp_path, monkeypatch, folder / _source_only_wheel_name())
     caplog.set_level(logging.INFO, logger="monorobot.envs")
     req = requirements_for(_project(tmp_path), _manifest(["hf_so101_follower"]))
     assert (req.engine_source, req.extras) == ("wheel", ("hf_so101",))
@@ -266,8 +297,8 @@ def test_a_bundled_engine_installs_the_prebuilt_feetech_wheel_and_builds_nothing
 
 @pytest.mark.parametrize("case", ["staged_before_4b", "hash_not_listed",
                                   pytest.param("checkout", marks=pytest.mark.source_tree)])
-def test_without_a_prebuilt_wheel_the_feetech_sdk_is_built_from_source(
-    case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+def test_without_a_prebuilt_wheel_an_exception_is_built_from_source(
+    case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, source_only,
 ) -> None:
     if case != "checkout":
         _payload(tmp_path, monkeypatch, prebuilt=case == "hash_not_listed")
@@ -278,10 +309,10 @@ def test_without_a_prebuilt_wheel_the_feetech_sdk_is_built_from_source(
     install = uv_commands(tmp_path / "env", req, uv="uv", python="py")[1]
     assert "--no-build" not in install
     at = install.index("--only-binary")
-    assert install[at:at + 4] == ["--only-binary", ":all:", "--no-binary", "feetech-servo-sdk"]
+    assert install[at:at + 4] == ["--only-binary", ":all:", "--no-binary", SOURCE_ONLY]
     assert _flag_values(install, "-c") == [str(p) for p in constraints.constraint_files(["hf_so101"])]
     built = [r.getMessage() for r in caplog.records if "source package" in r.getMessage()]
-    assert len(built) == 1 and "building feetech-servo-sdk" in built[0]
+    assert len(built) == 1 and f"building {SOURCE_ONLY}" in built[0]
 
 
 def test_the_engine_page_says_the_apps_engine_builds_none_of_the_exceptions() -> None:
@@ -326,10 +357,10 @@ def test_a_prebuilt_wheel_counts_only_when_every_file_that_pins_it_lists_its_has
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
 def test_uv_installs_the_prebuilt_wheel_with_no_build_offline_and_checks_its_hash(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source_only,
 ) -> None:
     folder = _payload(tmp_path, monkeypatch, prebuilt=True)
-    _staged_constraints(tmp_path, monkeypatch, folder / "feetech_servo_sdk-1.0.0-py3-none-any.whl")
+    _staged_constraints(tmp_path, monkeypatch, folder / _source_only_wheel_name())
     uv = shutil.which("uv") or "uv"
     env_dir = tmp_path / "env"
     req = requirements_for(_project(tmp_path), _manifest(["hf_so101_follower"]))
@@ -343,17 +374,17 @@ def test_uv_installs_the_prebuilt_wheel_with_no_build_offline_and_checks_its_has
                               check=False)
 
     assert run(venv).returncode == 0
-    (env_dir / envs.REQUIREMENTS_FILE).write_text("feetech-servo-sdk\n")
+    (env_dir / envs.REQUIREMENTS_FILE).write_text(f"{SOURCE_ONLY}\n")
     (env_dir / envs.OVERRIDES_FILE).write_text("")
     local = [*install, "--no-index"]
 
     done = run(local)
     assert done.returncode == 0, done.stderr
-    assert list(env_dir.glob("lib/python*/site-packages/feetech_servo_sdk-1.0.0.dist-info"))
+    assert list(env_dir.glob(f"lib/python*/site-packages/{SOURCE_ONLY}-{_source_only_version()}.dist-info"))
 
     shutil.rmtree(env_dir)
     assert run(venv).returncode == 0
-    (env_dir / envs.REQUIREMENTS_FILE).write_text("feetech-servo-sdk\n")
+    (env_dir / envs.REQUIREMENTS_FILE).write_text(f"{SOURCE_ONLY}\n")
     (env_dir / envs.OVERRIDES_FILE).write_text("")
     exported = str(LOCK_CONSTRAINTS / "constraints-hf_so101.txt")
     swapped = [exported if arg == str(constraints.constraint_file("hf_so101")) else arg for arg in local]
@@ -842,8 +873,7 @@ def test_a_driver_env_holds_monorobot_with_the_familys_extra_and_nothing_else(tm
     assert (req.lines, req.extras, req.engine_source) == ((), ("hf_so101",), "checkout")
     assert req.constraints == (constraints.constraint_file("base"), constraints.constraint_file("hf_so101"))
     install = uv_commands(tmp_path / "env", req, uv="uv", python="py")[1]
-    at = install.index("--only-binary")
-    assert install[at:at + 4] == ["--only-binary", ":all:", "--no-binary", "feetech-servo-sdk"]
+    assert "--no-build" in install and "--only-binary" not in install
 
     switch_env(MONOROBOT_ENV_NO_ROBOT_EXTRAS="1")
     assert envs.driver_requirements("hf_so101").extras == ()

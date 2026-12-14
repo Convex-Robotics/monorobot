@@ -121,7 +121,7 @@ def test_a_power_cut_during_a_run_ends_hold_unknown_and_released_by_hand_lets_fo
         arm, done = _cut_mid_run(server, tmp_path)
         log = run_log(done["id"])
         assert (done["state"], done["after"]) == ("failed", "hold_unknown"), log
-        assert "There is no status packet" in log
+        assert "Operation timed out" in log
         assert "Holding its position, torque on" not in log
         assert "Its motors don't answer, so whether it holds can't be told: support the arm." in log
         found = robot(server, arm)

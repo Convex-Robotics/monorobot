@@ -11,10 +11,8 @@ import fcntl
 import logging
 import os
 import sys
-import termios
 import threading
 import time
-import types
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -182,12 +180,11 @@ def arm(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[str]:
 
 
 class _Bus:
-    """The adapter's bus with the port open, as lerobot leaves it (``bus.port_handler.ser.fileno()``)."""
+    """The adapter's bus with the port open in this process, as lerobot 0.7 leaves it: rustypot keeps the file
+    descriptor out of the driver's reach."""
 
     def __init__(self, path: str) -> None:
         self.fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        ser = types.SimpleNamespace(fileno=lambda: self.fd)
-        self.port_handler = types.SimpleNamespace(ser=ser)
 
     def close(self) -> None:
         os.close(self.fd)
@@ -229,8 +226,8 @@ def test_the_probes_open_refuses_a_port_another_program_holds_and_names_it(
 def test_the_drivers_lock_refuses_a_port_another_program_opened_first(
     arm: str, tmp_path: Path, child_home: Path,
 ) -> None:
-    """The other program keeps the port's tty alive past the driver's close, and so would a ``TIOCEXCL`` left set:
-    on Linux every later open, that program's own included, would fail with ``EBUSY`` until it quit."""
+    """``TIOCEXCL`` (lerobot 0.7 sets it at its open) refuses only later opens: a program that opened the port first
+    is found among its holders. The driver sets no exclusive mode of its own, so none is left behind."""
     with another_program_holding(arm, tmp_path / "holder", child_home) as child:
         bus = _Bus(arm)
         try:
@@ -248,20 +245,23 @@ def test_the_drivers_lock_refuses_a_port_another_program_opened_first(
         bus.close()
 
 
-def test_the_drivers_refused_lock_ends_the_exclusive_mode_it_set(
+def test_the_drivers_check_takes_no_lock_and_sets_no_exclusive_mode_of_its_own(
     device: str, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """macOS's pseudo-terminals don't refuse a second open, so the ioctls are recorded on a file here."""
-    asked: list[int] = []
+    """lerobot 0.7's bus locks the port at its open; the driver only looks for other holders."""
+    asked: list[object] = []
     monkeypatch.setattr(fcntl, "ioctl", lambda fd, request, *args: asked.append(request))
+    monkeypatch.setattr(fcntl, "flock", lambda fd, how: asked.append(how))
     monkeypatch.setattr(follower_module, "port_holders", lambda port: [Holder(4242, HOLDER_PROGRAM)])
     bus = _Bus(device)
     try:
         with pytest.raises(SO101PortBusy, match=f"{HOLDER_PROGRAM} \\(pid 4242\\)"):
             _lock_port(bus, device, "SO-101", warn=lambda _: None)
+        monkeypatch.setattr(follower_module, "port_holders", lambda port: [])
+        _lock_port(bus, device, "SO-101", warn=lambda _: None)
     finally:
         bus.close()
-    assert asked == [termios.TIOCEXCL, termios.TIOCNXCL]
+    assert asked == []
 
 
 @on_macos

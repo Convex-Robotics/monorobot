@@ -1,5 +1,6 @@
-"""A stand-in for LeRobot 0.6.1's SO arm classes, its Feetech bus and its kinematics, for the SO-101, SO-100, LeKiwi
-and XLeRobot drivers, with no lerobot installed. ``modules()`` returns the modules; ``install()`` puts them in place.
+"""A stand-in for LeRobot 0.7.1's SO arm classes, its serial motor bus and its kinematics, for the SO-101, SO-100,
+LeKiwi and XLeRobot drivers, with no lerobot installed. ``modules()`` returns the modules; ``install()`` puts them
+in place.
 """
 
 from __future__ import annotations
@@ -50,13 +51,15 @@ class Calibration:
 
 @dataclass
 class FakeArm:
-    """One SO arm's six motors. Positions are LeRobot's units; ``connect_fails`` makes the next bus open fail."""
+    """One SO arm's six motors. Positions are LeRobot's units; ``connect_fails`` makes the next bus open fail, and a
+    motor in ``torque_off_refused`` keeps its torque when told to let go (the others still let go, as in 0.7.1)."""
 
     recorder: Records
     present: dict[str, float] = field(default_factory=lambda: {**dict.fromkeys(MOTORS[:-1], 0.0), "gripper": 50.0})
     torque: dict[str, bool] = field(default_factory=lambda: dict.fromkeys(MOTORS, False))
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     limp_goals: list[dict[str, float]] = field(default_factory=list)
     open: bool = False
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -76,6 +79,12 @@ class FakeArm:
                 self.limp_goals.append(limp)
 
 
+# LeRobot 0.7.1's connect() when the port opens and no motor answers (motors_bus.py, _assert_motors_exist).
+_SILENT = ("SerialMotorsBus motor check failed on port '{port}':\n\nMissing motor IDs:\n  - 1 (expected model: 777)")
+# What the stand-in's torque-off raises when some motors kept their torque (0.7.1 names them).
+_TORQUE_OFF_REFUSED = "Failed to disable the torque of motors {motors}"
+
+
 def _raw(degrees: float) -> int:
     return int(round(degrees * STEPS / 360 + STEPS / 2))
 
@@ -84,7 +93,6 @@ class FakeBus:
     def __init__(self, arm: FakeArm) -> None:
         self.arm = arm
         self.calibration = {motor: Calibration(id=i + 1) for i, motor in enumerate(MOTORS)}
-        self.port_handler = types.SimpleNamespace(ser=None)    # no file to lock: the driver warns and goes on
 
     @property
     def is_connected(self) -> bool:
@@ -92,15 +100,20 @@ class FakeBus:
 
     def connect(self) -> None:
         if self.arm.connect_fails:
-            raise ConnectionError("Could not connect on port '/dev/fake'. There is no status packet!")
+            raise RuntimeError(_SILENT.format(port="/dev/fake"))
         self.arm.open = True
         self.arm.record("connect")
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        if disable_torque:
-            self.disable_torque()
-        self.arm.open = False
-        self.arm.record("disconnect", disable_torque=disable_torque)
+        """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+        if not self.arm.open:
+            return
+        try:
+            if disable_torque:
+                self.disable_torque(num_retry=5)
+        finally:
+            self.arm.open = False
+            self.arm.record("disconnect", disable_torque=disable_torque)
 
     def _need_open(self) -> None:
         if not self.arm.open:
@@ -135,11 +148,18 @@ class FakeBus:
             self.arm.torque[motor] = True
         self.arm.record("enable_torque", tuple(MOTORS if motors is None else motors))
 
-    def disable_torque(self, motors: Sequence[str] | None = None) -> None:
+    def disable_torque(self, motors: Sequence[str] | None = None, num_retry: int = 0) -> None:
+        """As LeRobot 0.7.1's: every motor is tried, then the ones that refused are named."""
         self._need_open()
+        refused = []
         for motor in MOTORS if motors is None else motors:
-            self.arm.torque[motor] = False
+            if motor in self.arm.torque_off_refused:
+                refused.append(motor)
+            else:
+                self.arm.torque[motor] = False
         self.arm.record("disable_torque", tuple(MOTORS if motors is None else motors))
+        if refused:
+            raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
     def write_calibration(self, calibration: Any) -> None:
         self.arm.record("write_calibration")
@@ -196,7 +216,7 @@ def _follower_classes(arm: FakeArm, by_port: Mapping[str, FakeArm] | None = None
             super().__init__(config, _pick(arm, by_port, config.port))
 
         def configure(self) -> None:
-            # LeRobot 0.6.1's SOFollower.configure() writes inside bus.torque_disabled(), which turns torque back
+            # LeRobot 0.7.1's SOFollower.configure() writes inside bus.torque_disabled(), which turns torque back
             # on for all six motors on the way out.
             super().configure()
             self.bus.enable_torque()
@@ -259,7 +279,8 @@ class _Frames:
 
 
 class RobotKinematics:
-    """LeRobot's placo-based solver, in degrees, on ``tests/robots/urdf_chain``: FK, and one IK step per call."""
+    """LeRobot's placo-based solver, in degrees, on ``tests/robots/urdf_chain``: FK, and ``max_iters`` IK steps per
+    call. ``calls`` keeps each call's ``max_iters``."""
 
     def __init__(self, urdf_path: str, target_frame_name: str = "gripper_frame_link",
                  joint_names: list[str] | None = None) -> None:
@@ -269,6 +290,7 @@ class RobotKinematics:
         self.target = target_frame_name
         self.joint_names = list(joint_names or [])
         self.robot = _Frames(self.chain)
+        self.calls: list[int] = []
 
     def _angles(self, q_deg: Sequence[float]) -> dict[str, float]:
         return {name: math.radians(float(v)) for name, v in zip(self.joint_names, q_deg, strict=True)}
@@ -278,8 +300,16 @@ class RobotKinematics:
         return self.chain.transform(self.target, self.robot.angles)
 
     def inverse_kinematics(self, q_deg: Sequence[float], target: np.ndarray, *, position_weight: float = 1.0,
-                           orientation_weight: float = 0.01) -> np.ndarray:
-        """One damped least-squares step toward ``target``'s position, joints kept inside the URDF's limits."""
+                           orientation_weight: float = 0.01, max_iters: int = 8) -> np.ndarray:
+        """``max_iters`` damped least-squares steps toward ``target``'s position (LeRobot 0.7.1 runs 8 placo steps
+        a call by default), joints kept inside the URDF's limits."""
+        self.calls.append(max_iters)
+        q_deg = np.asarray(q_deg, dtype=float)
+        for _ in range(max_iters):
+            q_deg = self._one_step(q_deg, target)
+        return q_deg
+
+    def _one_step(self, q_deg: np.ndarray, target: np.ndarray) -> np.ndarray:
         q = np.radians(np.asarray(q_deg, dtype=float))
         here = self.chain.position(self.target, dict(zip(self.joint_names, q, strict=True)))
         jacobian = np.zeros((3, len(q)))
@@ -322,6 +352,7 @@ class FakeKiwi:
     calibrated: bool = True
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     open: bool = False
     port: str | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -358,7 +389,7 @@ class OperatingMode(enum.Enum):
 
 
 def _feetech_bus_class(kiwi: FakeKiwi) -> type:
-    class FeetechMotorsBus:
+    class SerialMotorsBus:
         def __init__(self, port: str, motors: dict[str, Motor], calibration: dict[str, Any] | None = None) -> None:
             assert {name: m.id for name, m in motors.items()} == KIWI_IDS, "not LeKiwi's nine motors"
             assert all(m.model == "sts3215" for m in motors.values())
@@ -368,7 +399,6 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
             self.port = port
             self.motors = motors
             self.calibration = calibration or {}
-            self.port_handler = types.SimpleNamespace(ser=None)    # no file to lock: the driver warns and goes on
 
         @property
         def is_connected(self) -> bool:
@@ -380,15 +410,20 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
 
         def connect(self, handshake: bool = True) -> None:
             if kiwi.connect_fails:
-                raise ConnectionError("Could not connect on port '/dev/fake'. There is no status packet!")
+                raise RuntimeError(_SILENT.format(port="/dev/fake"))
             kiwi.open, kiwi.port = True, self.port
             kiwi.record("connect")
 
         def disconnect(self, disable_torque: bool = True) -> None:
-            if disable_torque:
-                self.disable_torque()
-            kiwi.open = False
-            kiwi.record("disconnect", disable_torque=disable_torque)
+            """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+            if not kiwi.open:
+                return
+            try:
+                if disable_torque:
+                    self.disable_torque(num_retry=5)
+            finally:
+                kiwi.open = False
+                kiwi.record("disconnect", disable_torque=disable_torque)
 
         def _need_open(self) -> None:
             if not kiwi.open:
@@ -468,9 +503,13 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
         def disable_torque(self, motors: Any = None, num_retry: int = 0) -> None:
             self._need_open()
             names = self._names(motors)
+            refused = [motor for motor in names if motor in kiwi.torque_off_refused]
             for motor in names:
-                kiwi.torque[motor] = False
+                if motor not in refused:
+                    kiwi.torque[motor] = False
             kiwi.record("disable_torque", tuple(names))
+            if refused:
+                raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
         def configure_motors(self) -> None:
             self._need_open()
@@ -481,7 +520,7 @@ def _feetech_bus_class(kiwi: FakeKiwi) -> type:
             kiwi.record("write_calibration")
             kiwi.calibrated = True
 
-    return FeetechMotorsBus
+    return SerialMotorsBus
 
 
 def new_kiwi(recorder: Recorder | None = None) -> FakeKiwi:
@@ -527,6 +566,7 @@ class FakeServoBus:
     calibrated: bool = True
     volts: float = 12.1
     connect_fails: bool = False
+    torque_off_refused: set[str] = field(default_factory=set)
     cable_out: bool = False
     open: bool = False
     port: str | None = None
@@ -556,7 +596,7 @@ def _norm_mode(bus: FakeServoBus, name: str) -> MotorNormMode:
 
 
 class _ServoBusDriver:
-    """LeRobot 0.6.1's ``FeetechMotorsBus``, as far as the drivers use it, on one ``FakeServoBus``."""
+    """LeRobot 0.7.1's ``SerialMotorsBus``, as far as the drivers use it, on one ``FakeServoBus``."""
 
     def __init__(self, fake: FakeServoBus, port: str, motors: dict[str, Motor],
                  calibration: dict[str, Any] | None = None) -> None:
@@ -567,7 +607,6 @@ class _ServoBusDriver:
         self.port = port
         self.motors = motors
         self.calibration = calibration or {}
-        self.port_handler = types.SimpleNamespace(ser=None)    # no file to lock: the driver warns and goes on
 
     @property
     def is_connected(self) -> bool:
@@ -579,15 +618,20 @@ class _ServoBusDriver:
 
     def connect(self, handshake: bool = True) -> None:
         if self.fake.connect_fails:
-            raise ConnectionError(f"Could not connect on port '{self.port}'. There is no status packet!")
+            raise RuntimeError(_SILENT.format(port=self.port))
         self.fake.open, self.fake.port = True, self.port
         self.fake.record("connect")
 
     def disconnect(self, disable_torque: bool = True) -> None:
-        if disable_torque:
-            self.disable_torque()
-        self.fake.open = False
-        self.fake.record("disconnect", disable_torque=disable_torque)
+        """As LeRobot 0.7.1's: nothing on a closed bus, and the port closes even when the torque-off fails."""
+        if not self.fake.open:
+            return
+        try:
+            if disable_torque:
+                self.disable_torque(num_retry=5)
+        finally:
+            self.fake.open = False
+            self.fake.record("disconnect", disable_torque=disable_torque)
 
     def _need_open(self) -> None:
         if self.fake.cable_out:
@@ -677,12 +721,16 @@ class _ServoBusDriver:
     def disable_torque(self, motors: Any = None, num_retry: int = 0) -> None:
         self._need_open()
         names = self._names(motors)
+        refused = [motor for motor in names if motor in self.fake.torque_off_refused]
         for motor in names:
-            self.fake.torque[motor] = False
+            if motor not in refused:
+                self.fake.torque[motor] = False
         self.fake.record("disable_torque", tuple(names))
+        if refused:
+            raise ConnectionError(_TORQUE_OFF_REFUSED.format(motors=refused))
 
     def write_calibration(self, calibration: Any, cache: bool = True) -> None:
-        """As LeRobot 0.6.1's: with ``cache``, the bus then keeps only the entries written."""
+        """As LeRobot 0.7.1's: with ``cache``, the bus then keeps only the entries written."""
         self._need_open()
         names = self._names(calibration)
         assert not [m for m in names if self.fake.torque[m]], "a calibration is written to servos with torque off"
@@ -693,14 +741,14 @@ class _ServoBusDriver:
 
 
 def _servo_buses_class(buses: Mapping[str, FakeServoBus]) -> type:
-    """A ``FeetechMotorsBus`` that drives the fake bus of the port it is opened on."""
+    """A ``SerialMotorsBus`` that drives the fake bus of the port it is opened on."""
 
-    class FeetechMotorsBus(_ServoBusDriver):
+    class SerialMotorsBus(_ServoBusDriver):
         def __init__(self, port: str, motors: dict[str, Motor], calibration: dict[str, Any] | None = None) -> None:
             assert port in buses, f"no stand-in bus on {port}"
             super().__init__(buses[port], port, motors, calibration)
 
-    return FeetechMotorsBus
+    return SerialMotorsBus
 
 
 def new_xlerobot(recorder: Recorder | None = None) -> dict[str, FakeServoBus]:
@@ -736,10 +784,10 @@ def modules(arm: FakeArm, *, kinematics: bool = True, by_port: Mapping[str, Fake
             buses: Mapping[str, FakeServoBus] | None = None) -> dict[str, types.ModuleType]:
     """``lerobot.robots.so_follower``, ``lerobot.teleoperators.so_leader`` and their parents on ``arm`` (on the arm
     of each port of ``by_port``); with ``kinematics``, also ``lerobot.model.kinematics`` and a ``placo`` the driver
-    can find; with ``kiwi``, also ``lerobot.motors`` and ``lerobot.motors.feetech`` on it; with ``buses`` (port to
-    ``FakeServoBus``) instead, those two on each port's bus."""
+    can find; with ``kiwi``, also ``lerobot.motors`` and ``lerobot.motors.feetech`` (its deprecated alias) on it;
+    with ``buses`` (port to ``FakeServoBus``) instead, those two on each port's bus."""
     if kiwi is not None and buses is not None:
-        raise ValueError("give kiwi or buses, not both: one FeetechMotorsBus is put in place")
+        raise ValueError("give kiwi or buses, not both: one SerialMotorsBus is put in place")
     follower_config, follower = _follower_classes(arm, by_port)
     leader_config, leader = _leader_classes(arm, by_port)
     found = {
@@ -751,16 +799,12 @@ def modules(arm: FakeArm, *, kinematics: bool = True, by_port: Mapping[str, Fake
         "lerobot.teleoperators.so_leader": _module("lerobot.teleoperators.so_leader", SOLeader=leader,
                                                    SOLeaderTeleopConfig=leader_config),
     }
-    if kiwi is not None:
+    bus_class = _feetech_bus_class(kiwi) if kiwi is not None else _servo_buses_class(buses) if buses else None
+    if bus_class is not None:
         found["lerobot.motors"] = _module("lerobot.motors", Motor=Motor, MotorCalibration=MotorCalibration,
-                                          MotorNormMode=MotorNormMode)
-        found["lerobot.motors.feetech"] = _module("lerobot.motors.feetech", FeetechMotorsBus=_feetech_bus_class(kiwi),
-                                                  OperatingMode=OperatingMode)
-    if buses is not None:
-        found["lerobot.motors"] = _module("lerobot.motors", Motor=Motor, MotorCalibration=MotorCalibration,
-                                          MotorNormMode=MotorNormMode)
-        found["lerobot.motors.feetech"] = _module("lerobot.motors.feetech",
-                                                  FeetechMotorsBus=_servo_buses_class(buses),
+                                          MotorNormMode=MotorNormMode, SerialMotorsBus=bus_class)
+        # LeRobot 0.7.1 keeps FeetechMotorsBus as a deprecated alias; the drivers use SerialMotorsBus.
+        found["lerobot.motors.feetech"] = _module("lerobot.motors.feetech", FeetechMotorsBus=bus_class,
                                                   OperatingMode=OperatingMode)
     if kinematics:
         found["lerobot.model"] = _module("lerobot.model")

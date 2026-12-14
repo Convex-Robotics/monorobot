@@ -54,4 +54,4 @@ def test_the_row_is_a_preview_naming_the_vendored_urdf_at_its_pin(slug: str) -> 
 def test_the_notice_carries_the_urdf_pin_and_lerobots_lekiwi_numbers() -> None:
     notice = (REPO / "NOTICE").read_text(encoding="utf-8")
     assert f"Pinned:   {PIN}" in notice
-    assert "LeRobot 0.6.1 LeKiwi" in notice and "lerobot/robots/lekiwi/lekiwi.py" in notice
+    assert "LeRobot 0.7.1 LeKiwi" in notice and "lerobot/robots/lekiwi/lekiwi.py" in notice
