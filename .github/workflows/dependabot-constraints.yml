@@ -1,0 +1,122 @@
+name: dependabot constraints
+
+# Dependabot updates uv.lock but not the constraint files made from it (monorobot/packaging/constraints,
+# scripts/export_constraints.py), so its pull requests failed the tests until someone made them by hand. This makes
+# them on its pull requests: the lock again with the pinned uv, then the constraint files, committed to the pull
+# request, then the tests on that commit.
+#
+# Two jobs, so nothing from the pull request runs with a token that can write. `make` runs the pull request's code
+# and its new packages (uv sync builds the project) with a read-only token and hands over a patch. `commit` runs no
+# code from the pull request: it applies the patch, only if it touches uv.lock and the constraint files, and pushes.
+# A push with GITHUB_TOKEN starts no workflow, so `commit` starts the tests on the new commit itself.
+#
+# After that commit Dependabot no longer rebases the pull request on its own (it was edited); comment
+# "@dependabot recreate" to have it made again from scratch, which runs this again.
+
+on:
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-constraints-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  make:
+    name: make the constraint files
+    # Dependabot's own branches in this repository only.
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.18"  # the uv that writes uv.lock and the constraint files; bump together (test.yml)
+          python-version: "3.12"
+
+      # The lock again with the pinned uv: a lock another uv wrote is rewritten as ours would be.
+      - run: uv lock
+      - run: uv run --locked python scripts/export_constraints.py
+
+      - id: diff
+        run: |
+          git add -A -- uv.lock monorobot/packaging/constraints
+          other=$(git status --porcelain --untracked-files=all | grep -v '^[AMD]  \(uv\.lock\|monorobot/packaging/constraints/\)' || true)
+          if [ -n "$other" ]; then
+            echo "::error::regenerating changed files other than uv.lock and the constraint files:"
+            echo "$other"
+            exit 1
+          fi
+          git diff --cached --binary > constraints.patch
+          if [ -s constraints.patch ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "uv.lock and the constraint files already match."
+          fi
+
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: constraints-patch
+          path: constraints.patch
+          retention-days: 3
+
+  commit:
+    name: commit them
+    needs: make
+    if: needs.make.outputs.changed == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # push the commit to Dependabot's branch
+      actions: write    # start the tests on it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: constraints-patch
+          path: ${{ runner.temp }}/patch
+
+      - name: Apply, commit and push
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PATCH: ${{ runner.temp }}/patch/constraints.patch
+        run: |
+          # The branch moved since `make` (Dependabot pushed again): that push runs this again.
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "The branch moved on; its own run handles it."
+            exit 0
+          fi
+          bad=$(git apply --numstat "$PATCH" | cut -f3 | grep -v -x -e 'uv.lock' -e 'monorobot/packaging/constraints/[^/]*' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::the patch touches other files: $bad"
+            exit 1
+          fi
+          git apply --index "$PATCH"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "deps: uv.lock and the constraint files, made with the pinned uv" \
+                     -m "scripts/export_constraints.py after uv lock (uv 0.9.18), by .github/workflows/dependabot-constraints.yml."
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+      - name: Start the tests on the new commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: gh workflow run test.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
