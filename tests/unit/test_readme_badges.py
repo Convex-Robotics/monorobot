@@ -79,7 +79,7 @@ def test_the_platform_badge_names_the_operating_system_classifiers() -> None:
 
 
 def test_the_badge_row_is_short() -> None:
-    assert sorted(_badges()) == ["License", "Platform", "Python", "Status"]   # and PyPI's own version badge
+    assert sorted(_badges()) == ["Discord", "License", "Platform", "Python", "Status", "X"]   # and PyPI's own version badge
     assert "## Install" in README.splitlines(), "the Platform badge links #install"
 
 
