@@ -14,12 +14,15 @@
 [![Status](https://img.shields.io/badge/status-alpha-2f4fe0)](https://github.com/Convex-Robotics/monorobot/blob/main/pyproject.toml)
 [![PyPI](https://img.shields.io/pypi/v/monorobot?color=2f4fe0)](https://pypi.org/project/monorobot/)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-2f4fe0)](https://github.com/Convex-Robotics/monorobot/blob/main/README.md#install)
+[![Discord](https://img.shields.io/badge/Discord-join-2f4fe0?logo=discord&logoColor=white)](https://discord.gg/PXAGdFUgk)
+[![X](https://img.shields.io/badge/X-%40convexrobotics-2f4fe0?logo=x&logoColor=white)](https://x.com/convexrobotics)
 
 </div>
 
 <p align="center">
   <a href="https://convexrobotics.ai/docs/"><strong>Docs</strong></a> · <a href="https://convexrobotics.ai/download/"><strong>Robot App Store</strong></a> ·
-  <a href="https://convexrobotics.ai/docs/robots/"><strong>Supported robots</strong></a> · <a href="https://github.com/Convex-Robotics/monorobot/issues/new"><strong>Report an issue</strong></a>
+  <a href="https://convexrobotics.ai/docs/robots/"><strong>Supported robots</strong></a> · <a href="https://github.com/Convex-Robotics/monorobot/issues/new"><strong>Report an issue</strong></a> ·
+  <a href="https://discord.gg/PXAGdFUgk"><strong>Discord</strong></a> · <a href="https://x.com/convexrobotics"><strong>X</strong></a>
 </p>
 
 **monorobot** is a Python framework for robot apps. You write your control loop once (read the cameras and
