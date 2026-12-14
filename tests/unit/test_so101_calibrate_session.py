@@ -59,12 +59,13 @@ class MotorCalibration:
 
 
 class FakeBus:
-    """lerobot's Feetech bus on a temporary file, with scripted actual positions per motor."""
+    """lerobot 0.7's serial motor bus on a temporary file, with scripted actual positions per motor. Its open takes
+    the file's exclusive ``flock``, as rustypot does, and keeps the descriptor to itself."""
 
     def __init__(self, port: Path, *, connect_error: BaseException | None = None) -> None:
         self.port = port
         self.connect_error = connect_error
-        self.port_handler = types.SimpleNamespace(ser=None)
+        self._fd: int | None = None
         self.is_connected = False
         self.actual = dict(MIDDLE)
         self.homing = dict.fromkeys(MOTORS, 0)
@@ -78,14 +79,23 @@ class FakeBus:
 
     def connect(self, handshake: bool = True) -> None:
         fd = os.open(self.port, os.O_RDWR)
-        self.port_handler.ser = types.SimpleNamespace(fileno=lambda: fd, fd=fd)
-        self.is_connected = True
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(fd)
+            refused = ConnectionError(f"Could not connect on port '{self.port}'.")
+            raise refused from OSError("Unable to acquire exclusive lock on serial port")
         if self.connect_error is not None:
-            raise self.connect_error      # as lerobot's handshake: the port is open, the motors are not right
+            os.close(fd)                  # as lerobot 0.7's failed handshake: the port is closed again
+            raise self.connect_error
+        self._fd = fd
+        self.is_connected = True
 
     def disconnect(self, disable_torque: bool = True) -> None:
         self.closes.append(disable_torque)
-        os.close(self.port_handler.ser.fd)
+        assert self._fd is not None
+        os.close(self._fd)
+        self._fd = None
         self.is_connected = False
 
     def write(self, data_name: str, motor: str, value: int, normalize: bool = True, num_retry: int = 0) -> None:
@@ -243,7 +253,7 @@ def test_a_calibration_turns_torque_off_writes_homings_at_middle_and_the_file_on
 
     assert run.next() == {"event": "connected", "motors": list(MOTORS)}
     assert _held_elsewhere(port)                 # the port is locked to the session
-    assert tiocexcl and tiocexcl[0][0] == bus.port_handler.ser.fd
+    assert tiocexcl == []                        # lerobot 0.7's bus sets the exclusive mode itself
     assert [w for w in bus.writes if w[0] == "Torque_Enable"] == [("Torque_Enable", m, 0) for m in MOTORS]
     assert [w for w in bus.writes if w[0] == "Operating_Mode"] == [("Operating_Mode", m, 0) for m in MOTORS]
     assert not any(w[0] == "Homing_Offset" for w in bus.writes)
@@ -398,7 +408,7 @@ def test_a_port_another_program_holds_is_left_alone(port: Path, calibration_root
     finally:
         os.close(fd)
     assert bus.writes == []          # not one write: torque stays as the other program left it
-    assert bus.closes == [False]
+    assert bus.closes == []          # lerobot 0.7's open itself was refused: the port never opened
 
 
 @pytest.mark.usefixtures("past_the_interlock", "lerobot_motors", "tiocexcl")
@@ -415,7 +425,7 @@ def test_an_arm_found_holding_is_left_holding(port: Path, calibration_root: Path
 
 
 @pytest.mark.parametrize(("exc", "code"), [
-    (RuntimeError("FeetechMotorsBus motor check failed on port '/dev/x':\n\nMissing motor IDs:\n  - 4"), "no_answer"),
+    (RuntimeError("SerialMotorsBus motor check failed on port '/dev/x':\n\nMissing motor IDs:\n  - 4"), "no_answer"),
     (ConnectionError("Could not connect on port"), "failed"),
 ])
 @pytest.mark.usefixtures("past_the_interlock", "lerobot_motors", "tiocexcl")
@@ -426,7 +436,7 @@ def test_motors_that_dont_answer_say_so(exc: BaseException, code: str, port: Pat
     assert (error["event"], error["code"]) == ("error", code)
     assert run.end() == 1
     assert bus.writes == []
-    assert bus.closes == [False]       # the port lerobot opened is closed again
+    assert bus.closes == []            # lerobot 0.7 closed the port itself after its failed handshake
 
 
 def _wrapped(cause: BaseException) -> ConnectionError:
@@ -439,7 +449,13 @@ def _wrapped(cause: BaseException) -> ConnectionError:
     (_wrapped(serial.SerialException(2, "could not open port /dev/cu.x: No such file or directory")), "port_gone"),
     (_wrapped(FileNotFoundError("/dev/cu.x")), "port_gone"),
     (_wrapped(serial.SerialException(16, "could not open port /dev/cu.x: Resource busy")), "port_busy"),
-    (RuntimeError("FeetechMotorsBus motor check failed on port"), "no_answer"),
+    (RuntimeError("SerialMotorsBus motor check failed on port"), "no_answer"),
+    # lerobot 0.7: rustypot's OSError has the message only, no errno.
+    (_wrapped(OSError("No such file or directory")), "port_gone"),
+    (_wrapped(OSError("No such device or address")), "port_gone"),
+    (_wrapped(OSError("Device or resource busy")), "port_busy"),
+    (_wrapped(OSError("Unable to acquire exclusive lock on serial port")), "port_busy"),
+    (_wrapped(OSError("Permission denied")), "port_denied"),
     (RuntimeError("Some motors use an incompatible protocol."), "failed"),
 ])
 def test_connect_error_codes(exc: BaseException, code: str) -> None:

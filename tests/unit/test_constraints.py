@@ -245,16 +245,20 @@ def _sdist(folder: Path, name: str, version: str) -> Path:
 
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
-def test_the_feetech_build_exception_still_checks_the_hash(tmp_path: Path) -> None:
+def test_a_build_exception_still_checks_the_hash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No package is a build exception since lerobot 0.7 dropped the Feetech SDK (source only); the rule stays, so
+    it is checked here on a package of the SO-101 extra, rustypot, as if it had no wheel."""
     import sys
 
     from monorobot.packaging import envs
 
+    name, version = "rustypot", _pin(_entries("hf_so101")["rustypot"])
+    monkeypatch.setattr(envs, "BUILD_EXCEPTIONS", {"hf_so101": (name,)})
     links = tmp_path / "links"
     links.mkdir()
-    fake = _sdist(links, "feetech-servo-sdk", "1.0.0")
+    fake = _sdist(links, name, version)
     fake_hash = hashlib.sha256(fake.read_bytes()).hexdigest()
-    assert fake_hash not in re.findall(r"sha256:([0-9a-f]{64})", _entries("hf_so101")["feetech-servo-sdk"])
+    assert fake_hash not in re.findall(r"sha256:([0-9a-f]{64})", _entries("hf_so101")[name])
 
     env_dir = tmp_path / "env"
     uv = shutil.which("uv") or "uv"
@@ -263,7 +267,7 @@ def test_the_feetech_build_exception_still_checks_the_hash(tmp_path: Path) -> No
         constraints=tuple(constraints.constraint_files(["hf_so101"])),
     )
     venv, install = envs.uv_commands(env_dir, req, uv=uv, python=sys.executable)
-    assert "--no-build" not in install and install[install.index("--no-binary") + 1] == "feetech-servo-sdk"
+    assert "--no-build" not in install and install[install.index("--no-binary") + 1] == name
     environ = {k: v for k, v in os.environ.items() if not k.startswith("UV_") and k != "VIRTUAL_ENV"}
     environ.update(UV_NO_CONFIG="1", UV_CACHE_DIR=str(tmp_path / "cache"), UV_PYTHON_DOWNLOADS="never")
 
@@ -273,29 +277,30 @@ def test_the_feetech_build_exception_still_checks_the_hash(tmp_path: Path) -> No
 
     made = run(venv)
     assert made.returncode == 0, made.stderr
-    (env_dir / envs.REQUIREMENTS_FILE).write_text("feetech-servo-sdk\n")
+    (env_dir / envs.REQUIREMENTS_FILE).write_text(f"{name}\n")
     (env_dir / envs.OVERRIDES_FILE).write_text("")
     local = [*install, "--no-index", "--find-links", str(links)]
 
     refused = run(local)
     assert refused.returncode != 0
-    assert "Hash mismatch" in refused.stderr and "feetech-servo-sdk" in refused.stderr, refused.stderr
-    assert not list(env_dir.glob("lib/python*/site-packages/feetech*"))
+    assert "Hash mismatch" in refused.stderr and name in refused.stderr, refused.stderr
+    assert not list(env_dir.glob(f"lib/python*/site-packages/{name}*"))
 
     # With the fake's own hash the same command passes the check and goes on to a build, which fails
     # offline for want of setuptools.
     own = tmp_path / "own-hash.txt"
-    own.write_text(f"feetech-servo-sdk==1.0.0 \\\n    --hash=sha256:{fake_hash}\n")
+    own.write_text(f"{name}=={version} \\\n    --hash=sha256:{fake_hash}\n")
     locked = str(constraints.constraint_file("hf_so101"))
     swapped = [str(own) if arg == locked else arg for arg in local]
     assert swapped != local
     assert "Hash mismatch" not in run(swapped).stderr
 
 
-def test_the_so101_driver_is_lerobot_below_0_7() -> None:
+def test_the_so101_driver_is_lerobot_0_7_from_0_7_1() -> None:
     for name in ("hf_so101", "hf_so101_ik"):
         version = Version(_pin(_entries(name)["lerobot"]))
-        assert Version("0.6") <= version < Version("0.7"), name
+        assert Version("0.7.1") <= version < Version("0.8"), name
+        assert "feetech-servo-sdk" not in _entries(name), name
 
 
 _LINUX_ARM64 = {**_LINUX_X86_64, "platform_machine": "aarch64"}

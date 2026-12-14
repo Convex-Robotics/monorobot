@@ -1,7 +1,9 @@
 """SO-101 adapters share one lerobot serial bus between two threads, and keep its port to themselves.
 
-lerobot is faked with an arm whose bus opens a temporary file where the serial port would be, so the ``flock`` is
-real. A plain file has no exclusive mode, so ``TIOCEXCL`` is recorded instead of applied.
+lerobot is faked with an arm whose bus opens a temporary file where the serial port would be and takes its exclusive
+``flock`` there, as lerobot 0.7's bus (rustypot, on the Rust serialport crate) does at its open, so the lock is
+real. A second open fails as rustypot's does: an OSError with its message and no errno, in lerobot's
+``ConnectionError``. A plain file has no exclusive mode, so ``TIOCEXCL`` is left out.
 """
 
 from __future__ import annotations
@@ -11,7 +13,6 @@ import errno
 import fcntl
 import logging
 import os
-import termios
 import threading
 import time
 from pathlib import Path
@@ -252,12 +253,12 @@ def _held_elsewhere(path: Path) -> bool:
 
 
 class _FakeBus:
-    """lerobot's motor bus: ``connect()`` opens the "port" (a temporary file) as lerobot opens the real one."""
+    """lerobot 0.7's motor bus: ``connect()`` opens the "port" (a temporary file) and locks it as rustypot does."""
 
     def __init__(self, path: Path, open_error: BaseException | None = None) -> None:
         self.path = path
         self.open_error = open_error
-        self.port_handler = SimpleNamespace(ser=None)
+        self._fd: int | None = None             # rustypot's: out of the driver's reach
         self.is_connected = False
         self.closes: list[bool] = []
 
@@ -265,12 +266,20 @@ class _FakeBus:
         if self.open_error is not None:
             raise self.open_error
         fd = os.open(self.path, os.O_RDWR)
-        self.port_handler.ser = SimpleNamespace(fileno=lambda: fd, fd=fd)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(fd)
+            refused = ConnectionError(f"Could not connect on port '{self.path}'.")
+            raise refused from OSError("Unable to acquire exclusive lock on serial port")
+        self._fd = fd
         self.is_connected = True
 
     def disconnect(self, disable_torque: bool = True) -> None:
         self.closes.append(disable_torque)
-        os.close(self.port_handler.ser.fd)
+        assert self._fd is not None
+        os.close(self._fd)
+        self._fd = None
         self.is_connected = False
 
     def sync_read(self, data_name: str, motors=None, **kwargs) -> dict[str, int]:
@@ -360,10 +369,9 @@ def test_a_second_adapter_on_the_same_port_fails_with_the_busy_message(
         assert second.connect() is False
     assert f"Another program is using {port_file}. Quit it, then try again." in caplog.text
     assert second.is_connected() is False
-    # It stopped right after its port opened: nothing was written to the motors, and the port
-    # closed without a torque change.
+    # Its port never opened: nothing was written to the motors, and nothing was closed.
     assert arms[1].writes == 0
-    assert arms[1].bus.closes == [False]
+    assert arms[1].bus.closes == []
     assert first.is_connected() is True
     first.disconnect()
 
@@ -387,10 +395,10 @@ def test_the_lock_is_taken_before_lerobot_writes(make, arms, port_file: Path, ti
 
 
 @pytest.mark.parametrize("make", [_follower, _leader], ids=["follower", "leader"])
-def test_tiocexcl_is_set_on_the_open_port(make, arms, port_file: Path, tiocexcl) -> None:
+def test_the_driver_leaves_the_exclusive_mode_to_lerobots_bus(make, arms, port_file: Path, tiocexcl) -> None:
     adapter = make(port_file)
     assert adapter.connect() is True
-    assert tiocexcl == [(arms[0].bus.port_handler.ser.fd, termios.TIOCEXCL)]
+    assert tiocexcl == []
     adapter.disconnect()
 
 
@@ -405,22 +413,14 @@ def test_the_lock_ends_with_the_port(make, arms, port_file: Path, tiocexcl) -> N
     again.disconnect()
 
 
-def test_a_port_with_no_exclusive_mode_is_only_locked(arms, port_file: Path, caplog) -> None:
-    adapter = _follower(port_file)
-    with caplog.at_level(logging.WARNING):
-        assert adapter.connect() is True       # a plain file refuses TIOCEXCL for real here
-    assert "has no exclusive mode" in caplog.text
-    assert _held_elsewhere(port_file)
-    adapter.disconnect()
-
-
 @pytest.mark.parametrize("make", [_follower, _leader], ids=["follower", "leader"])
 def test_a_port_another_program_opened_exclusively_gives_the_busy_message(
     make, fake_lerobot, fake_leader, port_file: Path, caplog,  # noqa: F811
 ) -> None:
-    # lerobot's own open fails with EBUSY when another program set TIOCEXCL, wrapped in a ConnectionError.
+    # lerobot 0.7's own open fails with EBUSY when another program set TIOCEXCL: rustypot raises an OSError with
+    # the message only, which lerobot wraps in a ConnectionError.
     refused = ConnectionError(f"Could not connect on port '{port_file}'.")
-    refused.__cause__ = serial.SerialException(errno.EBUSY, f"could not open port {port_file}: Resource busy")
+    refused.__cause__ = OSError("Device or resource busy")
     fake_lerobot[0].side_effect = lambda config: _FakeArm(port_file, open_error=refused)
     fake_leader[0].side_effect = lambda config: _FakeArm(port_file, open_error=refused)
     with caplog.at_level(logging.ERROR):
@@ -428,14 +428,14 @@ def test_a_port_another_program_opened_exclusively_gives_the_busy_message(
     assert f"Another program is using {port_file}." in caplog.text
 
 
-def test_a_bus_without_a_file_descriptor_still_connects_with_a_warning(fake_lerobot, caplog) -> None:  # noqa: F811
-    """The plain ``fake_lerobot`` bus is a MagicMock with no real file: the run goes on, unlocked."""
+def test_a_bus_without_a_file_descriptor_connects_with_no_warning(fake_lerobot, caplog) -> None:  # noqa: F811
+    """lerobot 0.7's bus gives the driver no file descriptor; it locks the port itself, so there is nothing to say."""
     _, instance = fake_lerobot
     instance.get_observation.return_value = _pose()
     adapter = SO101FollowerAdapter(port="/dev/cu.fake", calibrate_on_connect=False, on_exit="release")
     with caplog.at_level(logging.WARNING):
         assert adapter.connect() is True
-    assert "could not lock /dev/cu.fake" in caplog.text
+    assert "could not lock" not in caplog.text
     adapter.disconnect()
 
 
@@ -451,6 +451,13 @@ def _wrapped(cause: BaseException) -> ConnectionError:
     (BlockingIOError(errno.EWOULDBLOCK, "Resource temporarily unavailable"), True),
     (_wrapped(serial.SerialException(errno.EBUSY, "could not open port")), True),
     (_wrapped(serial.SerialException(errno.ENOENT, "could not open port")), False),
+    # lerobot 0.7: rustypot's OSError has the message only (serialport's TIOCEXCL EBUSY, then its flock).
+    (_wrapped(OSError("Device or resource busy")), True),
+    (_wrapped(OSError("Resource busy")), True),
+    (_wrapped(OSError("Unable to acquire exclusive lock on serial port")), True),
+    (_wrapped(OSError("No such file or directory")), False),
+    (_wrapped(OSError("Permission denied")), False),
+    (_wrapped(OSError(errno.ENOENT, "Device or resource busy")), False),
     (ConnectionError("Could not connect on port"), False),
     (RuntimeError("Motor 'gripper' was not found"), False),
 ])

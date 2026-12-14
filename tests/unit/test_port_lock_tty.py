@@ -1,4 +1,5 @@
-"""Port ownership on a real tty: ``flock``, then ``TIOCEXCL``, on a pseudo-terminal of the test's own.
+"""Port ownership on a real tty, on a pseudo-terminal of the test's own. lerobot 0.7's bus (rustypot, on the Rust
+serialport crate) opens the port with ``TIOCEXCL`` and an exclusive ``flock``; the stand-in here does the same.
 
 A real port's ``TIOCEXCL`` ends at its last close, when the kernel frees its tty. A pseudo-terminal's slave has no
 last close while its master is open, so on Linux its ``TIOCEXCL`` outlives the driver's close; a test that checks
@@ -8,8 +9,10 @@ the port is free again calls ``usb_fakes.last_close`` first.
 from __future__ import annotations
 
 import errno
+import fcntl
 import os
 import sys
+import termios
 import types
 from collections.abc import Iterator
 
@@ -18,7 +21,7 @@ import pytest
 from monorobot.detect import so101
 from monorobot.detect.ports import port_busy
 from monorobot.detect.serial_open import PortBusy, _open_port, busy_message, open_quiet
-from monorobot.hal.adapters.hf_so101.follower import SO101PortBusy, _lock_port
+from monorobot.hal.adapters.hf_so101.follower import _lock_port, _port_was_busy
 
 from .usb_fakes import PTY_SKIP, last_close, past_the_interlock, pseudo_terminal, pty_required, pty_skip_note
 
@@ -26,12 +29,18 @@ pytestmark = pytest.mark.unit
 
 
 class _Held:
-    """The adapter's bus with the tty open, as lerobot leaves it (``bus.port_handler.ser.fileno()``)."""
+    """The adapter's bus with the tty open as lerobot 0.7 opens it (serialport's ``TTYPort::open``): ``TIOCEXCL``,
+    then an exclusive ``flock``. Its file descriptor is out of the driver's reach, as rustypot's is."""
 
     def __init__(self, tty: str) -> None:
         self.fd = os.open(tty, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        ser = types.SimpleNamespace(fileno=lambda: self.fd)
-        self.bus = types.SimpleNamespace(port_handler=types.SimpleNamespace(ser=ser))
+        try:
+            fcntl.ioctl(self.fd, termios.TIOCEXCL)
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(self.fd)
+            raise
+        self.bus = types.SimpleNamespace()
 
     def close(self) -> None:
         os.close(self.fd)
@@ -49,7 +58,7 @@ def held(tty: str) -> Iterator[_Held]:
     warnings: list[str] = []
     try:
         _lock_port(holder.bus, tty, "SO-101", warn=warnings.append)
-        assert warnings == []                   # a real tty takes TIOCEXCL: no "locked only" warning
+        assert warnings == []
         yield holder
     finally:
         holder.close()
@@ -95,15 +104,16 @@ def test_open_quiet_itself_answers_port_busy(tty: str, held: _Held, switch_env) 
     assert str(refused.value) == busy_message(tty)
 
 
-def test_a_second_driver_that_opened_the_tty_first_meets_the_lock(tty: str) -> None:
-    first, second = _Held(tty), _Held(tty)
-    try:
-        _lock_port(first.bus, tty, "SO-101", warn=lambda _: None)
-        with pytest.raises(SO101PortBusy, match=f"Another program is using {tty}"):
-            _lock_port(second.bus, tty, "SO-101", warn=lambda _: None)
-    finally:
-        second.close()
-        first.close()
+def test_a_second_driver_meets_the_first_ones_lock_at_its_open_and_reads_it_as_busy(tty: str, held: _Held) -> None:
+    """The second open fails as lerobot 0.7's would (EBUSY from TIOCEXCL on Linux, the flock elsewhere); lerobot
+    hands on rustypot's message alone, in an OSError with no errno, which the driver still reads as busy."""
+    with pytest.raises(OSError) as refused:
+        _Held(tty)
+    assert refused.value.errno in (errno.EBUSY, errno.EAGAIN, errno.EWOULDBLOCK)
+    texts = {errno.EBUSY: "Device or resource busy"}
+    wrapped = ConnectionError(f"Could not connect on port '{tty}'.")
+    wrapped.__cause__ = OSError(texts.get(refused.value.errno, "Unable to acquire exclusive lock on serial port"))
+    assert _port_was_busy(wrapped)
 
 
 def _no_pty() -> tuple[int, int]:

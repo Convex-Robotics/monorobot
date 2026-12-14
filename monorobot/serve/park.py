@@ -69,8 +69,9 @@ MOST_S_MARGIN_S = 10.0
 EXIT_TIMEOUT_S = 3.0
 KILL_TIMEOUT_S = 2.0
 STDERR_LINES = 20
-# What lerobot logs when an arm's port opens but its motors don't answer.
-SILENT_MARKS = ("Missing motor IDs", "There is no status packet")
+# What lerobot logs when an arm's port opens but its motors don't answer (lerobot 0.7's timed-out read says
+# "motor 1: Timeout error").
+SILENT_MARKS = ("Missing motor IDs", "Timeout error", "There is no status packet")
 
 CONNECT_WORDS = {"release": "Taking over the arm as it holds", "hold": "Reaching the arm's controller"}
 LOWER_WORDS = "Lowering the arm to its rest pose"

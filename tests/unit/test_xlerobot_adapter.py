@@ -1,6 +1,6 @@
-"""XLeRobot with its omni base on the stand-in for LeRobot 0.6.1's Feetech bus: two arms, the head and three wheels.
+"""XLeRobot with its omni base on the stand-in for LeRobot 0.7.1's Feetech bus: two arms, the head and three wheels.
 
-The wheel speeds are checked against LeRobot 0.6.1's own kinematics, written out below.
+The wheel speeds are checked against LeRobot 0.7.1's own kinematics, written out below.
 """
 
 from __future__ import annotations
@@ -355,7 +355,7 @@ def test_xlerobots_own_setup_never_reaches_a_robot_found_holding(kit: types.Simp
 
 def _lerobot_body_to_wheel_raw(x: float, y: float, theta: float, wheel_radius: float = 0.05,
                                base_radius: float = 0.125, max_raw: int = 3000) -> dict[str, int]:
-    """LeRobot 0.6.1's ``LeKiwi._body_to_wheel_raw`` (XLeRobot's has the same numbers), ``theta`` in degrees a
+    """LeRobot 0.7.1's ``LeKiwi._body_to_wheel_raw`` (XLeRobot's has the same numbers), ``theta`` in degrees a
     second, as there."""
     velocity_vector = np.array([x, y, theta * (np.pi / 180.0)])
     angles = np.radians(np.array([240, 0, 120]) - 90)

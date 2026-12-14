@@ -5315,32 +5315,6 @@
    ]
   }
  },
- "build_exceptions_order": [
-  "hf_so101",
-  "hf_so101_ik"
- ],
- "build_exceptions": {
-  "hf_so101": {
-   "value": [
-    "feetech-servo-sdk"
-   ],
-   "type": [
-    "tuple",
-    [
-     "str"
-    ]
-   ]
-  },
-  "hf_so101_ik": {
-   "value": [
-    "feetech-servo-sdk"
-   ],
-   "type": [
-    "tuple",
-    [
-     "str"
-    ]
-   ]
-  }
- }
+ "build_exceptions_order": [],
+ "build_exceptions": {}
 }

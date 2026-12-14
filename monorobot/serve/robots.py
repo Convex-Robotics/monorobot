@@ -102,7 +102,7 @@ _PACKAGED_CALIBRATIONS = Path(__file__).resolve().parent.parent / "hal" / "adapt
 
 
 def lerobot_calibration_root() -> Path:
-    """lerobot's calibration folder, found as lerobot 0.6 does, without importing it.
+    """lerobot's calibration folder, found as lerobot 0.7 does, without importing it.
 
     ``$HF_LEROBOT_CALIBRATION``, else ``$HF_LEROBOT_HOME/calibration``, else ``$HF_HOME/lerobot/calibration``.
     A test keeps it in step with the SO-101 adapters' ``_lerobot_calibration_root``.

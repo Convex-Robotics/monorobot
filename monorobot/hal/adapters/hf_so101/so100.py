@@ -1,7 +1,7 @@
 """SO-100 adapters: the SO-101's driver with the SO-100's URDF, joint limits and rest pose.
 
 Preview: not yet run on a real robot. The SO-100 is the SO-101's first version: the same six Feetech STS3215
-servos on the same board, driven through the same LeRobot classes (LeRobot 0.6.1 sets ``SO100Follower =
+servos on the same board, driven through the same LeRobot classes (LeRobot 0.7.1 sets ``SO100Follower =
 SOFollower`` and ``SO100Leader = SOLeader``), with the same joints in the same order. What differs is held in
 ``SO100``: the URDF (``urdf/so100_middle_zero.urdf``, written from the maker's ``urdf/so100.urdf``), the joint
 limits, the rest pose, the tip frame and LeRobot's type names. ``urdf/SO100_SOURCE.txt`` says where each number

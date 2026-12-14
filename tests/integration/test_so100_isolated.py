@@ -1,4 +1,4 @@
-"""The SO-100 follower in its own driver process, on the stand-in for LeRobot 0.6.1: a stop is its last motion.
+"""The SO-100 follower in its own driver process, on the stand-in for LeRobot 0.7.1: a stop is its last motion.
 
 The driver process puts the stand-in in place itself and writes everything sent to it to a file, so the test reads
 what the arm would have been sent. A target past the SO-100's limits is refused before it leaves this process.

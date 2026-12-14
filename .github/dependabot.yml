@@ -35,6 +35,11 @@ updates:
       # 2.1.0's build (2026-12-13). A new franky is read against the driver and the stand-in and that check is run
       # again on a Linux x86_64 machine, by hand.
       - dependency-name: "franky-control"
+      # The SO-101 family's drivers use lerobot's internals (its serial bus, calibration files, SOFollower), so
+      # pyproject.toml bounds it below the next minor version, and a new minor is read against the drivers and
+      # tests/robots/fake_lerobot.py by hand, as 0.7 was (December 2026). Patch releases come as usual.
+      - dependency-name: "lerobot"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "staging"

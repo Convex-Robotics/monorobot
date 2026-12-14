@@ -22,7 +22,7 @@ from monorobot.hal.adapters.interbotix_xsarm.adapter import (
 
 DESCRIPTION = Path(__file__).resolve().parent / "description"
 JOINT_NAMES = ("joint1", "joint2", "joint3", "joint4", "joint5")
-# The gripper's Goal Current in current-based position mode, as LeRobot 0.6.1's OMX leader trigger (Current_Limit 100).
+# The gripper's Goal Current in current-based position mode, as LeRobot 0.7.1's OMX leader trigger (Current_Limit 100).
 GRIP_CURRENT = 100
 # Joint ranges in degrees from the maker's hardware page (ai.robotis.com/omx/hardware_omx.html).
 SPEC_DEG = ((-270.0, 360.0), (-120.0, 90.0), (-120.0, 90.0), (-100.0, 100.0), (-270.0, 270.0))

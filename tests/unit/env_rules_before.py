@@ -16,11 +16,10 @@ DISK_NEEDED: dict[tuple[str, str], int] = {
     ("Linux", "x86_64"): 3 * 1024**3,
 }
 DISK_UNMEASURED = 7 * 1024**3
-# The same on every OS.
-BUILD_EXCEPTIONS: dict[str, tuple[str, ...]] = {
-    "hf_so101": ("feetech-servo-sdk",),
-    "hf_so101_ik": ("feetech-servo-sdk",),
-}
+# The same on every OS. The one change made here on purpose, with the rule itself and not to make a test pass:
+# hf_so101 and hf_so101_ik built feetech-servo-sdk from source until lerobot 0.7 (December 2026) dropped that SDK
+# for rustypot, which has wheels, so neither extra builds anything from source any more.
+BUILD_EXCEPTIONS: dict[str, tuple[str, ...]] = {}
 # serve/driver_python.py's map, typed by hand.
 DRIVER_PACKAGES: dict[str, str] = {"hf_so101": "lerobot"}
 

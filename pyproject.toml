@@ -49,11 +49,11 @@ i2rt_yam_pro_ik = ["mink==0.0.13"]
 lynxmotion_al5d = []                             # pyserial is a core dependency
 irobot_create2  = []                             # pyserial is a core dependency
 softbank_pepper = ["qi>=3.1"]                    # LibQi Python 3 bindings (NAOqi)
-# The SO-101 driver: the adapters use lerobot's internals (calibration files, SOFollower), so the
-# bound stops at the next minor version. torch and torchvision are lerobot's; they are named here so
+# The SO-101 driver: the adapters use lerobot's internals (calibration files, SOFollower, its serial bus), so the
+# bound stops at the next minor version. lerobot 0.7 drives the Feetech servos through rustypot (Rust, wheels). torch and torchvision are lerobot's; they are named here so
 # that [tool.uv.sources] below can take them from PyTorch's CPU index on Linux x86_64.
-hf_so101        = ["lerobot[feetech]>=0.6,<0.7", "torch", "torchvision"]      # HuggingFace lerobot + Feetech STS3215 servo SDK (SO-arm bus)
-hf_so101_ik     = ["lerobot[feetech,kinematics]>=0.6,<0.7", "torch", "torchvision"]  # + placo/pinocchio for FK/IK on SO-101 (adds ~30 C++ deps via cmeel wheels)
+hf_so101        = ["lerobot[feetech]>=0.7.1,<0.8", "torch", "torchvision"]    # HuggingFace lerobot + rustypot, its Feetech STS3215 bus (SO-arm bus)
+hf_so101_ik     = ["lerobot[feetech,kinematics]>=0.7.1,<0.8", "torch", "torchvision"]  # + placo/pinocchio for FK/IK on SO-101 (adds ~30 C++ deps via cmeel wheels)
 # The Unitree Go2 and Go2-W: the engine keeps its own copy of the maker's Python SDK, on cyclonedds 11.0.1, which has
 # wheels for macOS and Linux x86_64 on Python 3.12 and 3.13 only; elsewhere the extra installs no cyclonedds.
 unitree_go2     = ["cyclonedds==11.0.1; python_version < '3.14' and (sys_platform != 'linux' or platform_machine != 'aarch64')", "opencv-python-headless>=4.9,<4.14"]
@@ -121,7 +121,7 @@ i2rt_yam_pro_ik = [{ include-group = "i2rt_yam_pro" }]
 # these exact pins (and their hashes in uv.lock). No default group: `uv sync` leaves them out.
 compile = [
     "cython==3.3.2",
-    "setuptools==81.0.0",
+    "setuptools==84.2.1",
 ]
 
 [project.urls]
@@ -149,7 +149,11 @@ exclude = [".github", ".python-version"]
 # own dependency, say) on the one headless OpenCV wheel the extras use, which gives the same cv2 module.
 # scripts/export_constraints.py copies this list to monorobot/packaging/constraints/overrides.txt, which
 # app envs pass with --override.
-override-dependencies = ["opencv-python; sys_platform == 'never'"]
+#
+# lerobot 0.7 needs huggingface-hub 1.31 or later, which needs click 8.4.2 or later. The pinned I2RT SDK asks for
+# click<8.2.0, but nothing in its installed package imports click (only its own scripts in the repository do), so
+# the override lifts that cap and lets an SO-101 and a YAM Pro share one env.
+override-dependencies = ["opencv-python; sys_platform == 'never'", "click>=8.4.2"]
 
 # The SO-101 driver's torch on Linux x86_64: the CPU build, from PyTorch's own index, not PyPI's CUDA
 # build (about 2.9 GB with its CUDA and Triton wheels; the driver never uses a GPU). macOS and every other

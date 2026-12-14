@@ -193,10 +193,6 @@ class _ArmBus:
         self._arm = dict(names)
 
     @property
-    def port_handler(self) -> Any:
-        return self._bus.port_handler
-
-    @property
     def is_connected(self) -> bool:
         return bool(self._bus.is_connected)
 
@@ -428,13 +424,12 @@ class _XLeRobotArm(SharedStopFollower):
         self._freeze_failure = None
         self.motors_unreachable = False
         try:
-            from lerobot.motors import Motor, MotorNormMode
-            from lerobot.motors.feetech import FeetechMotorsBus
+            from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
         except ImportError:
             logger.error("lerobot is not installed. " + install_hint("hf_so101"))
             return False
-        bus = FeetechMotorsBus(port=self._port, motors=_motors(self.side, Motor, MotorNormMode),
-                               calibration=dict(self.calibration))
+        bus = SerialMotorsBus(port=self._port, motors=_motors(self.side, Motor, MotorNormMode),
+                              calibration=dict(self.calibration))
         device = _Side(self.side, bus, self._cache_calibration_path())
         self._follower = device  # type: ignore[assignment]
         opener = _open_left if self.side == "left" else _open_right

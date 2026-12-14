@@ -1,6 +1,6 @@
 """LeKiwi, wired: an SO-101 follower arm and three omni wheels on one Feetech bus, on the computer's USB cable.
 
-The arm is servos 1 to 6 and the wheels 7 to 9, as in LeRobot 0.6.1's ``lekiwi.py``. LeRobot's ``LeKiwi.connect()``
+The arm is servos 1 to 6 and the wheels 7 to 9, as in LeRobot 0.7.1's ``lekiwi.py``. LeRobot's ``LeKiwi.connect()``
 is never called: its ``configure()`` turns torque off on all nine motors first, which drops a holding arm. If the
 driver stops or the cable comes out, the wheels keep their last speed until the robot's power is cut.
 """
@@ -50,26 +50,26 @@ logger = logging.getLogger(__name__)
 
 ROBOT_TYPE = "lerobot_lekiwi"
 
-# LeRobot 0.6.1's motor names: the arm's are the SO-101's with "arm_" in front.
+# LeRobot 0.7.1's motor names: the arm's are the SO-101's with "arm_" in front.
 ARM_MOTORS: dict[str, str] = {name: f"arm_{name}" for name in _MOTORS}
 WHEELS: tuple[str, ...] = ("base_left_wheel", "base_back_wheel", "base_right_wheel")
 MOTOR_IDS: dict[str, int] = {**{ARM_MOTORS[name]: i + 1 for i, name in enumerate(_MOTORS)},
                              **{wheel: i + 7 for i, wheel in enumerate(WHEELS)}}
 ALL_MOTORS: tuple[str, ...] = tuple(MOTOR_IDS)
 
-# The STS3215's Operating_Mode values (LeRobot 0.6.1's OperatingMode).
+# The STS3215's Operating_Mode values (LeRobot 0.7.1's OperatingMode).
 POSITION_MODE = 0
 VELOCITY_MODE = 1
-# LeKiwi's arm gains, written by LeRobot 0.6.1's LeKiwi.configure(): P lower than the servo's 32, to avoid shaking.
+# LeKiwi's arm gains, written by LeRobot 0.7.1's LeKiwi.configure(): P lower than the servo's 32, to avoid shaking.
 ARM_GAINS: dict[str, int] = {"P_Coefficient": 16, "I_Coefficient": 0, "D_Coefficient": 32}
 
-# LeRobot 0.6.1's wheel kinematics (LeKiwi._body_to_wheel_raw).
+# LeRobot 0.7.1's wheel kinematics (LeKiwi._body_to_wheel_raw).
 WHEEL_ANGLES_DEG: tuple[float, ...] = (240.0, 0.0, 120.0)   # each minus 90, in WHEELS order
 WHEEL_RADIUS_M = 0.05
 BASE_RADIUS_M = 0.125
 MAX_WHEEL_STEPS_S = 3000
 STEPS_A_DEGREE = 4096.0 / 360.0
-# The SO-101 follower's gripper caps, written by LeRobot 0.6.1's SOFollower.configure() but not LeKiwi.configure().
+# The SO-101 follower's gripper caps, written by LeRobot 0.7.1's SOFollower.configure() but not LeKiwi.configure().
 GRIPPER_CAPS: dict[str, int] = {"Max_Torque_Limit": 500, "Protection_Current": 250, "Overload_Torque": 25}
 # LeRobot's stop_base() tries its zero speed write this many more times.
 STOP_RETRIES = 5
@@ -87,7 +87,7 @@ class LeKiwiSetupError(RuntimeError):
 
 
 def wheel_steps(vx: float, vy: float, vyaw: float) -> dict[str, int]:
-    """Each wheel's steps a second for ``vx``, ``vy`` m/s (forward, left) and ``vyaw`` rad/s (left), as LeRobot 0.6.1.
+    """Each wheel's steps a second for ``vx``, ``vy`` m/s (forward, left) and ``vyaw`` rad/s (left), as LeRobot 0.7.1.
 
     Past ``MAX_WHEEL_STEPS_S`` on any wheel all three are scaled down together, so the base keeps its heading.
     """
@@ -99,7 +99,7 @@ def wheel_steps(vx: float, vy: float, vyaw: float) -> dict[str, int]:
     biggest = max(abs(d) * STEPS_A_DEGREE for d in degps)
     if biggest > MAX_WHEEL_STEPS_S:
         degps = [d * MAX_WHEEL_STEPS_S / biggest for d in degps]
-    steps = [max(-0x8000, min(0x7FFF, int(round(d * STEPS_A_DEGREE)))) for d in degps]
+    steps = [max(-0x7FFF, min(0x7FFF, int(round(d * STEPS_A_DEGREE)))) for d in degps]
     return dict(zip(WHEELS, steps, strict=True))
 
 
@@ -151,10 +151,6 @@ class _ArmBus:
 
     def __init__(self, bus: Any) -> None:
         self._bus = bus
-
-    @property
-    def port_handler(self) -> Any:
-        return self._bus.port_handler
 
     @property
     def is_connected(self) -> bool:
@@ -253,8 +249,7 @@ class _LeKiwiArm(SharedStopFollower):
         self._freeze_failure = None
         self.motors_unreachable = False
         try:
-            from lerobot.motors import Motor, MotorCalibration, MotorNormMode
-            from lerobot.motors.feetech import FeetechMotorsBus
+            from lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus
         except ImportError:
             logger.error("lerobot is not installed. " + install_hint("hf_so101"))
             return False
@@ -267,7 +262,7 @@ class _LeKiwiArm(SharedStopFollower):
                 "calibration is for one SO-101 arm only.", why, self._calibrate_command(),
             )
             return False
-        bus = FeetechMotorsBus(port=self._port, motors=_motors(Motor, MotorNormMode), calibration=calibration)
+        bus = SerialMotorsBus(port=self._port, motors=_motors(Motor, MotorNormMode), calibration=calibration)
         device = _LeKiwiDevice(bus, path)
         self._follower = device  # type: ignore[assignment]
 
@@ -310,7 +305,7 @@ class _LeKiwiArm(SharedStopFollower):
     def _open_lekiwi(self, device: _LeKiwiDevice, calibration: Mapping[str, Any], notes: list[str]) -> str:
         """Open the bus and set the motors up; ``"configure"`` or ``"holding"``.
 
-        A limp arm is set up as LeRobot 0.6.1's ``LeKiwi.configure()`` does, then holds where it is. With any arm
+        A limp arm is set up as LeRobot 0.7.1's ``LeKiwi.configure()`` does, then holds where it is. With any arm
         motor's torque on, no setting is written: a motor in another mode is refused, after the wheels are stopped.
         """
         bus = device.lekiwi_bus
@@ -380,7 +375,7 @@ def _check_modes(modes: Mapping[str, Any]) -> None:
 
 
 def _configure_motor(bus: Any, name: str) -> None:
-    """Set up one limp motor as LeRobot 0.6.1's ``configure_motors()`` does.
+    """Set up one limp motor as LeRobot 0.7.1's ``configure_motors()`` does.
 
     Clearing bit 4 of Phase makes the STS3215 read its angle from 0 to 4095.
     """

@@ -569,7 +569,7 @@ def test_calibration_path_takes_priority_over_default(empty_home):
             sys.modules.pop(name, None)
 
 
-# lerobot 0.6.1 registers the arm as so101_follower; hf_so101_follower is only monorobot's slug.
+# lerobot 0.7.1 registers the arm as so101_follower; hf_so101_follower is only monorobot's slug.
 _CALIBRATE_COMMAND = (
     "lerobot-calibrate --robot.type=so101_follower --robot.port=/dev/null --robot.id=hf_so101_follower"
 )
@@ -594,7 +594,7 @@ def no_terminal(monkeypatch):
     return prompts
 
 def _lerobot_calibration_flow(instance: MagicMock, *, file_calibration: dict, motors_match: bool) -> None:
-    """Make the fake behave like lerobot 0.6.1's SOFollower around calibration.
+    """Make the fake behave like lerobot 0.7.1's SOFollower around calibration.
 
     Its connect() calls calibrate() when the motors' stored calibration differs from the file (or
     there is no file, ``is_calibrated``), and calibrate() asks for ENTER on stdin before writing the
@@ -653,7 +653,7 @@ def test_connect_without_any_calibration_fails_with_instructions_instead_of_prom
     follower_instance.bus.disconnect.assert_called_once()  # the serial port is closed again
 
 def test_failed_connect_closes_the_port_and_the_cameras(fake_lerobot):
-    """lerobot 0.6.1's connect() opens the bus, then the cameras, then configure()s the motors."""
+    """lerobot 0.7.1's connect() opens the bus, then the cameras, then configure()s the motors."""
     _, follower_instance = fake_lerobot
     camera = MagicMock(is_connected=False)
     camera.connect.side_effect = lambda: setattr(camera, "is_connected", True)
@@ -1280,7 +1280,7 @@ def test_max_relative_target_rejects_values_lerobot_cannot_use(bad):
         SO101FollowerAdapter(port="/dev/null", max_relative_target=bad)
 
 
-# lerobot 0.6.1 keeps calibration in lerobot.utils.constants.HF_LEROBOT_CALIBRATION, which these move.
+# lerobot 0.7.1 keeps calibration in lerobot.utils.constants.HF_LEROBOT_CALIBRATION, which these move.
 _CALIBRATION_ROOTS = [
     ({"HF_LEROBOT_CALIBRATION": "{tmp}/cal"}, "{tmp}/cal"),
     ({"HF_LEROBOT_HOME": "{tmp}/lerobot_home"}, "{tmp}/lerobot_home/calibration"),

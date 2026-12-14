@@ -150,7 +150,7 @@ def port_busy(device: str) -> bool:
     """Whether another program holds ``device``: ``TIOCEXCL`` or a held ``flock``. A port that is gone is not busy."""
     if switches.sim_only():
         return False
-    # lerobot and serial terminals hold a port with no lock.
+    # Serial terminals and lerobot before 0.7 hold a port with no lock (lerobot 0.7 takes TIOCEXCL and a flock).
     if port_holders(device):
         return True
     try:

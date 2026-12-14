@@ -3,7 +3,7 @@
     python scripts/derive_so100_urdf.py           # writes so100_middle_zero.urdf next to so100.urdf
     python scripts/derive_so100_urdf.py --check   # exit 0 when that file is what this writes, else 1
 
-The maker's so100.urdf counts each joint from a pose of its own. LeRobot 0.6.1 counts degrees from the middle of
+The maker's so100.urdf counts each joint from a pose of its own. LeRobot 0.7.1 counts degrees from the middle of
 the range it recorded at calibration, the middle of the sweep the person made between the arm's end stops. Assuming
 the maker's limits are those end stops (not checked on a real SO-100), the written file moves each arm joint's zero
 to the middle of its range. Its limits become plus and minus half the range, or half of MuJoCo Menagerie's range

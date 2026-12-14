@@ -43,9 +43,9 @@ def lerobot(request):
     """The fake lerobot follower (``test_so101_follower_adapter.fake_lerobot``)."""
     return request.getfixturevalue("fake_lerobot")[1]
 
-NO_PACKET = ("Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 3 tries. [TxRxResult] "
-             "There is no status packet!")
-MISSING = ("FeetechMotorsBus motor check failed on port '/dev/null':\n\nMissing motor IDs:\n  - 1 (expected model: "
+NO_PACKET = ("Failed to sync read 'Present_Position' from motor IDs [1, 2, 3, 4, 5, 6] after 3 tries. "
+             "motor 1: Timeout error")
+MISSING = ("SerialMotorsBus motor check failed on port '/dev/null':\n\nMissing motor IDs:\n  - 1 (expected model: "
            "777)\n  - 2 (expected model: 777)")
 
 
@@ -168,7 +168,7 @@ def test_a_simulated_power_cut_fails_every_call_and_the_arm_cant_say_it_holds(tm
     assert arm.move_joints(list(np.radians([10.0, -40.0, 20.0, 20.0, 5.0])))
     update_state(state_path(ROBOT_ID, folder), {"powered": False})
     _wait(lambda: arm._arm.unpowered)
-    with pytest.raises(ConnectionError, match="There is no status packet"):
+    with pytest.raises(ConnectionError, match="Timeout error"):
         arm.send_teleop_action([0.1] * 5, 0.5)
     with pytest.raises(ConnectionError):
         arm.get_joint_positions()

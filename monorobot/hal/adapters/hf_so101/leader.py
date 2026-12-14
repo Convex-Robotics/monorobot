@@ -80,7 +80,7 @@ class SO101LeaderAdapter(LeaderArm):
     ``robot_id`` names lerobot's calibration file, ``teleoperators/so_leader/<id>.json``; the calibration settings,
     ``on_exit`` and ``rest_pose_deg`` are as on ``SO101FollowerAdapter``, the last two in HOLD or TRACK only.
     ``initial_torque_mode`` is applied right after ``connect()``. ``connect_mode="configure"`` turns torque off for a
-    moment (lerobot 0.6.1), so a held arm can sag; ``"attach"`` only opens the bus.
+    moment (lerobot 0.7.1), so a held arm can sag; ``"attach"`` only opens the bus.
     """
 
     ARM: ClassVar[ArmModel] = SO101
@@ -254,7 +254,7 @@ class SO101LeaderAdapter(LeaderArm):
         return True
 
     def _open(self, leader: Any, notes: list[str]) -> None:
-        """lerobot 0.6.1's ``SOLeader.connect()`` steps; with ``connect_mode="attach"`` only the first, the bus."""
+        """lerobot 0.7.1's ``SOLeader.connect()`` steps; with ``connect_mode="attach"`` only the first, the bus."""
         bus = leader.bus
         bus.connect()
         _lock_port(bus, self._port, f"{self.ARM.name} leader", warn=notes.append)

@@ -1,5 +1,5 @@
 """Rigs for the SO-101 and SO-100 pairs, the two-arm SO-101 sets, LeKiwi and XLeRobot, on the stand-in for LeRobot
-0.6.1.
+0.7.1.
 
 The arms are built with ``on_exit="hold"``, so a disconnect sends no fold to rest; the fold has tests of its own.
 The stand-in reaches each goal at once, so ``grip`` checks that a stop right after a gripper command holds it.

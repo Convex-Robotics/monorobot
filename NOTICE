@@ -154,8 +154,9 @@ LeRobot (Apache License 2.0), Copyright The HuggingFace Inc. team
             and a second reading of the Damiao motors' messages (src/lerobot/motors/damiao/); no code of it is
             copied. python-can 4.5.0, above, is also used at runtime via the `enactic_openarm` extra.
 
-LeRobot 0.6.1 LeKiwi numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
-  Upstream: https://pypi.org/project/lerobot/0.6.1/ (lerobot/robots/lekiwi/lekiwi.py)
+LeRobot 0.7.1 LeKiwi numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
+  Upstream: https://pypi.org/project/lerobot/0.7.1/ (lerobot/robots/lekiwi/lekiwi.py; first read in 0.6.1, the
+            same numbers in 0.7.1)
   Used for: LeKiwi's motor names and ids, the arm's gains, the wheels' velocity mode and the wheel kinematics
             (wheel angles, wheel and base radii, the 3000 steps a second cap) the LeKiwi driver speaks
             (monorobot/hal/adapters/hf_so101/lekiwi.py); its formulas are written out again, no code of it is
@@ -217,8 +218,9 @@ ROBOTIS dynamixel_hardware_interface (Apache License 2.0), Copyright ROBOTIS CO.
   Used for: how a servo's ticks map to the OMX joints' radians (param/dxl_model/*.model,
             dynamixel_info.hpp); no code of it is copied.
 
-LeRobot 0.6.1 Koch v1.1 numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
-  Upstream: https://pypi.org/project/lerobot/0.6.1/ (lerobot/robots/koch_follower/koch_follower.py,
+LeRobot 0.7.1 Koch v1.1 numbers (Apache License 2.0), Copyright The HuggingFace Inc. team
+  Upstream: https://pypi.org/project/lerobot/0.7.1/ (first read in 0.6.1, the same numbers in 0.7.1;
+            lerobot/robots/koch_follower/koch_follower.py,
             lerobot/teleoperators/koch_leader/koch_leader.py, lerobot/scripts/lerobot_calibrate.py,
             lerobot/motors/, lerobot/utils/constants.py)
   Used for: the Koch v1.1 follower's and leader's motor names, IDs and servo models, the leader's reversed elbow,

@@ -414,7 +414,7 @@ def test_init_accepts_a_supported_torque_mode_string(fake_leader):
     instance.bus.enable_torque.assert_called()
 
 
-# lerobot 0.6.1 registers the arm as so101_leader; hf_so101_leader is only monorobot's slug.
+# lerobot 0.7.1 registers the arm as so101_leader; hf_so101_leader is only monorobot's slug.
 _CALIBRATE_COMMAND = (
     "lerobot-calibrate --teleop.type=so101_leader --teleop.port=/dev/null --teleop.id=hf_so101_leader"
 )
@@ -441,7 +441,7 @@ def no_terminal(monkeypatch):
     return prompts
 
 def _lerobot_calibration_flow(instance: MagicMock, *, file_calibration: dict, motors_match: bool) -> None:
-    """Make the fake behave like lerobot 0.6.1's SOLeader around calibration (see the follower's)."""
+    """Make the fake behave like lerobot 0.7.1's SOLeader around calibration (see the follower's)."""
     instance.calibration = file_calibration
     instance.calibration_fpath = Path("/cache/teleoperators/so_leader/hf_so101_leader.json")
     instance.is_calibrated = motors_match

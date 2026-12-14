@@ -78,8 +78,8 @@ def _engine_extras(lines: list[str]) -> set[str]:
 def _wheels_only(argv: list[str]) -> bool:
     """No package code runs at install: ``--no-build``.
 
-    The one exception (``envs.BUILD_EXCEPTIONS``): for the SO-101 extra, ``--only-binary :all:``
-    with ``--no-binary`` for the hash-pinned Feetech servo SDK only.
+    The exceptions (``envs.BUILD_EXCEPTIONS``) would get ``--only-binary :all:`` with ``--no-binary`` for each
+    hash-pinned package. There are none since lerobot 0.7 dropped the Feetech servo SDK (source only).
     """
     if "--no-build" in argv:
         return True
@@ -87,7 +87,7 @@ def _wheels_only(argv: list[str]) -> bool:
         return False
     no_binary = {argv[i + 1] for i, arg in enumerate(argv) if arg == "--no-binary"}
     allowed = {package for packages in envs.BUILD_EXCEPTIONS.values() for package in packages}
-    assert allowed == {"feetech-servo-sdk"}, f"the engine builds more packages from source: {sorted(allowed)}"
+    assert allowed == set(), f"the engine builds packages from source: {sorted(allowed)}"
     return bool(no_binary) and no_binary <= allowed
 
 

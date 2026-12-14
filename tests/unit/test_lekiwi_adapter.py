@@ -1,6 +1,6 @@
-"""LeKiwi, its arm and three wheels on one bus, on the stand-in for LeRobot 0.6.1's Feetech bus.
+"""LeKiwi, its arm and three wheels on one bus, on the stand-in for LeRobot 0.7.1's Feetech bus.
 
-The wheel speeds are checked against LeRobot 0.6.1's own ``LeKiwi._body_to_wheel_raw``, written out again below.
+The wheel speeds are checked against LeRobot 0.7.1's own ``LeKiwi._body_to_wheel_raw``, written out again below.
 """
 
 from __future__ import annotations
@@ -187,7 +187,7 @@ def test_lerobots_lekiwi_class_is_never_used(kit: types.SimpleNamespace) -> None
 
 def _lerobot_body_to_wheel_raw(x: float, y: float, theta: float, wheel_radius: float = 0.05,
                                base_radius: float = 0.125, max_raw: int = 3000) -> dict[str, int]:
-    """LeRobot 0.6.1's ``LeKiwi._body_to_wheel_raw``, with ``theta`` in degrees a second, as there."""
+    """LeRobot 0.7.1's ``LeKiwi._body_to_wheel_raw``, with ``theta`` in degrees a second, as there."""
     theta_rad = theta * (np.pi / 180.0)
     velocity_vector = np.array([x, y, theta_rad])
     angles = np.radians(np.array([240, 0, 120]) - 90)

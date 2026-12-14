@@ -210,7 +210,7 @@ def _new_kinematics(arm: ArmModel = SO101) -> Any:
 
 
 def _lerobot_calibration_root() -> Path:
-    """lerobot 0.6.1's calibration directory, without importing lerobot.
+    """lerobot 0.7's calibration directory, without importing lerobot.
 
     ``$HF_LEROBOT_CALIBRATION``, else ``$HF_LEROBOT_HOME/calibration``, else ``$HF_HOME/lerobot/calibration``.
     """
@@ -235,10 +235,21 @@ def _port_busy_message(port: str, holders: Sequence[Holder] = ()) -> str:
 
 
 _BUSY_ERRNOS = frozenset({errno.EBUSY, errno.EAGAIN, errno.EWOULDBLOCK})
+# lerobot 0.7's serial port (rustypot, on the Rust serialport crate) raises an OSError with no errno, only the
+# message: TIOCEXCL's EBUSY when another program has the port open in exclusive mode, the flock's when another
+# program holds the port's lock.
+_BUSY_TEXTS = ("resource busy", "unable to acquire exclusive lock")
+
+
+def _no_errno_text(exc: BaseException) -> str | None:
+    """The lowercase message of an ``OSError`` that carries no errno, as rustypot raises; else None."""
+    if isinstance(exc, OSError) and exc.errno is None:
+        return str(exc).lower()
+    return None
 
 
 def _port_was_busy(exc: BaseException) -> bool:
-    """lerobot wraps the open's ``EBUSY`` in a ``ConnectionError``."""
+    """lerobot wraps the open's failure in a ``ConnectionError``: an ``EBUSY``, or rustypot's message for it."""
     seen: set[int] = set()
     current: BaseException | None = exc
     while current is not None and id(current) not in seen:
@@ -247,12 +258,16 @@ def _port_was_busy(exc: BaseException) -> bool:
             return True
         if isinstance(current, OSError) and current.errno in _BUSY_ERRNOS:
             return True
+        text = _no_errno_text(current)
+        if text is not None and any(mark in text for mark in _BUSY_TEXTS):
+            return True
         current = current.__cause__ or current.__context__
     return False
 
 
-# What lerobot raises when the motors don't answer on a port that opened (their power is off, a cable is out).
-_SILENT_MARKS = ("Missing motor IDs", "There is no status packet", "no status packet")
+# What lerobot raises when the motors don't answer on a port that opened (their power is off, a cable is out):
+# the connect check's "Missing motor IDs", and lerobot 0.7's read that timed out ("motor 1: Timeout error").
+_SILENT_MARKS = ("Missing motor IDs", "Timeout error", "There is no status packet", "no status packet")
 
 
 def motors_silent(exc: BaseException) -> bool:
@@ -282,43 +297,16 @@ def _log_warning(message: str) -> None:
 
 
 def _lock_port(bus: Any, port: str, label: str, warn: Callable[[str], None] = _log_warning) -> None:
-    """Keep ``port`` to this process with an ``flock``, then ``TIOCEXCL``. Call it right after the bus opens.
+    """Refuse ``port`` when another program has it open. Call it right after the bus opens.
 
-    Raises ``SO101PortBusy`` when another program holds the lock or already has the port open: ``TIOCEXCL`` does
-    not close a port that is already open.
+    lerobot 0.7's bus (rustypot) opens the port with ``TIOCEXCL`` and an exclusive ``flock`` itself, so no later
+    open can share it, and a second driver fails at the open with a busy error. ``TIOCEXCL`` does not close a port
+    that was already open, so this still looks for other holders: raises ``SO101PortBusy`` when there is one.
+    ``bus``, ``label`` and ``warn`` are kept for the callers; the bus has no file descriptor to lock any more.
     """
-    try:
-        import fcntl
-        import termios
-    except ImportError:     # Windows: a COM port is exclusive already
-        return
-    try:
-        fd = bus.port_handler.ser.fileno()
-    except Exception:  # noqa: BLE001 - a lerobot without this attribute path: warn, never fail the run
-        fd = None
-    if isinstance(fd, bool) or not isinstance(fd, int):
-        warn(f"{label}: could not lock {port}, so another program could open it during this run.")
-        return
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError as exc:
-        if exc.errno in _BUSY_ERRNOS:
-            raise SO101PortBusy(_port_busy_message(port)) from exc
-        raise
-    exclusive = False
-    try:
-        fcntl.ioctl(fd, termios.TIOCEXCL)
-        exclusive = True
-    except OSError as exc:
-        warn(f"{label}: {port} has no exclusive mode ({exc}); it is locked only.")
+    del bus, label, warn
     holders = port_holders(port)
     if holders:
-        if exclusive:
-            # A TIOCEXCL left on a port another program has open refuses every later open until that program quits.
-            try:
-                fcntl.ioctl(fd, termios.TIOCNXCL)
-            except OSError:
-                pass
         raise SO101PortBusy(_port_busy_message(port, holders))
 
 
@@ -375,7 +363,9 @@ def _write_file_calibration(
 ) -> None:
     """Write the calibration file to the motors, as ENTER at lerobot's prompt does.
 
-    lerobot's ``calibrate()`` waits on ``input()`` and would hang an isolated driver.
+    lerobot's ``calibrate()`` waits on ``input()`` and would hang an isolated driver. As lerobot 0.7's own
+    ``_keep_calibration_file``, torque goes off first, which also unlocks the servos' EEPROM for the write; this
+    runs only on the way to ``configure()``, which turns torque off anyway.
     """
     if not device.calibration:
         raise SO101CalibrationError(
@@ -386,6 +376,7 @@ def _write_file_calibration(
         f"{label} motors' stored calibration differs from {device.calibration_fpath}; "
         "writing the file's calibration to the motors."
     )
+    device.bus.disable_torque()
     device.bus.write_calibration(device.calibration)
 
 
@@ -442,7 +433,7 @@ def rest_target(current_deg: np.ndarray, rest_pose_deg: np.ndarray | None, arm: 
 
 
 def _step_limit(value: Any, name: str) -> float:
-    # lerobot 0.6.1's ensure_safe_goal_position raises TypeError on an int, which is how YAML reads `10`.
+    # lerobot 0.7.1's ensure_safe_goal_position raises TypeError on an int, which is how YAML reads `10`.
     if isinstance(value, bool) or not isinstance(value, numbers.Real) or not (
         math.isfinite(value) and value > 0
     ):
@@ -1128,7 +1119,7 @@ class SO101FollowerAdapter(ArmRobot, HoldsAtStop):
         return True
 
     def _open(self, follower: Any, notes: list[str]) -> str:
-        """lerobot 0.6.1's ``SOFollower.connect()`` steps, with a torque read before ``configure()``.
+        """lerobot 0.7.1's ``SOFollower.connect()`` steps, with a torque read before ``configure()``.
 
         ``configure()`` turns torque off while it writes, which drops a holding arm, so one found with torque on is
         taken over instead. Returns ``"configure"``, ``"attach"`` or ``"holding"``.
@@ -1170,7 +1161,7 @@ class SO101FollowerAdapter(ArmRobot, HoldsAtStop):
             closed = False
             try:
                 if self._follower.is_connected:
-                    # lerobot 0.6.1 turns torque off on disconnect unless its config says otherwise.
+                    # lerobot 0.7.1 turns torque off on disconnect unless its config says otherwise.
                     self._follower.config.disable_torque_on_disconnect = not keep_torque
                     self._follower.disconnect()
                     closed = True

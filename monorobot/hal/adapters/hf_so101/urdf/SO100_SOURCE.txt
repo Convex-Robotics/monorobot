@@ -12,7 +12,7 @@ so100.urdf
 
 so100_middle_zero.urdf
     Written from so100.urdf by scripts/derive_so100_urdf.py (run it with --check to compare). The same links and
-    joints, with these changes, meant to count each joint as LeRobot 0.6.1 does. That holds only if the maker's
+    joints, with these changes, meant to count each joint as LeRobot 0.7.1 does. That holds only if the maker's
     limits are the arm's real end stops, which nobody has checked on a real SO-100: LeRobot's zero is the middle
     of the sweep the person makes between the stops at calibration, not the middle of the URDF's range.
     - Each arm joint's zero is moved to the middle of its range, and its limits become plus and minus half the

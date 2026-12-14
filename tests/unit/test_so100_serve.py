@@ -226,7 +226,7 @@ def test_the_calibration_session_names_the_so100(calibration_root: Path, caplog,
     assert calibrate.model_label("hf_so100_follower") == "SO-100" == calibrate.model_label("hf_so100_leader")
     assert calibrate.model_label("hf_so101_follower") == "SO-101"
     switch_env(MONOROBOT_SIM_ONLY=None)        # a stand-in bus: no serial port is opened
-    bus = types.SimpleNamespace(connect=lambda: None, port_handler=types.SimpleNamespace(ser=None),
+    bus = types.SimpleNamespace(connect=lambda: None,
                                 sync_read=lambda *a, **k: dict.fromkeys(calibrate.MOTORS, 0),
                                 disable_torque=lambda: None, write=lambda *a, **k: None)
     session = calibrate.CalibrationSession(

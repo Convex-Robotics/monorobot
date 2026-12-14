@@ -37,7 +37,7 @@ URDF_DIR = Path(__file__).resolve().parents[2] / "monorobot" / "hal" / "adapters
 MAKER = URDF_DIR / "so100.urdf"
 DERIVED = URDF_DIR / "so100_middle_zero.urdf"
 FOLLOWER, LEADER = "hf_so100_follower", "hf_so100_leader"
-TESTED_AGAINST = "the SO-101 driver's tests, with stand-ins for LeRobot 0.6.1"
+TESTED_AGAINST = "the SO-101 driver's tests, with stand-ins for LeRobot 0.7.1"
 
 # Typed here from MuJoCo Menagerie's trs_so_arm100/so_arm100.xml at 370c43965323c0944b433b202aac5058b5f907a9
 # (Rotation, Pitch, Elbow, Wrist_Pitch, Wrist_Roll), apart from the driver's own copy.
