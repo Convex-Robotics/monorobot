@@ -440,9 +440,9 @@ huggingface-hub==1.16.1 \
 idna==3.20 \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \
     --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
-ikpy==4.6.0 \
-    --hash=sha256:1565d6c0a464832e5e77e3a3f8404cf6afb908dd845ae90a2334628a40b26260 \
-    --hash=sha256:aa4f76506a7899fef86a04a9ec6701421ccf61477aecd59d8a4d7327ae0b76ab
+ikpy==4.8.0 \
+    --hash=sha256:22d9d73fc069364277d5f1d913fd78b24daa1b0324596eacf87f264b9476d73f \
+    --hash=sha256:91563dd53b8c4ae948986b2b2011430d8afffcc067074b48c9bea6aad404b780
 ipython==9.17.1 \
     --hash=sha256:6d1645743cfd1a07eb695d85aa2b5fa66721f8cbae9431d4049f7084bbf06509 \
     --hash=sha256:8919be8c27f20a6f4423145028063f6637b42a03ce57665bb12015ee1f073529
@@ -1234,14 +1234,9 @@ torch==2.11.0 ; platform_machine != 'x86_64' or sys_platform != 'linux' \
     --hash=sha256:f99924682ef0aa6a4ab3b1b76f40dc6e273fca09f367d15a524266db100a723f \
     --hash=sha256:fbf39280699d1b869f55eac536deceaa1b60bd6788ba74f399cc67e60a5fab10
 torch==2.11.0+cpu ; platform_machine == 'x86_64' and sys_platform == 'linux' \
-    --hash=sha256:2db3ae5404e32cb42b5fcbd94f13607761eaec0cf1687fde95095289d1e26cfb \
     --hash=sha256:45025d7752dbc6b4c784c03afaee9c5f19730ce084b2e43fc9a2fe1677d9ff86 \
-    --hash=sha256:65d427a196ab0abe359b93c5bffedd76ded02df2b1b1d2d9f11a2609b69f426a \
     --hash=sha256:768f22924a25cad2adeb9c6cbac5159e71067c8d4019b1511960d7435a5ca652 \
-    --hash=sha256:825f1596878280a3a4c861441674888bc2d792e4ab7b045cb35feeab3f4f5dd7 \
     --hash=sha256:8713bb8679376ea0ec25742100b6cfb8447e0904c48bddefb9eb0ac1abbfa60a \
-    --hash=sha256:c9a14c367f470623b978e273a4e1915995b4ba7a0ae999178b06c273eea3536f \
-    --hash=sha256:d1eff25ccc454faf21c9666c81bfab8e405e87c12d300708d4559620bc191a36 \
     --hash=sha256:f82e2ae20c1545bb03997d1cc3143d94e14b800038669ee1aca45808a9acc338 \
     --hash=sha256:f8481ea9088e4e5b81178a75aabdbb658bde8639bc1a15fd5d8f930abc966735
 torchvision==0.26.0 ; platform_machine != 'x86_64' or sys_platform != 'linux' \
